@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---Effective Modern C++(六)：条款32 使用初始化捕获将对象移入闭包 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="条款32：使用初始化捕获将对象移入闭包C++11 的捕获列表只支持按值拷贝和按引用捕获，不支持“移动捕获”。如果想把只移类型（如 std::unique_ptr、std::future）或拷贝昂贵的对象移进闭包，C++14 直接用初始化捕获（init capture），C++11 则可以用手写类或 std::bind 模拟。 1. C++11 的痛点与 C++14 的初始化捕获有时候你有一个只移对">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---Effective Modern C++(六)：条款32 使用初始化捕获将对象移入闭包">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/emc-6-32/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="条款32：使用初始化捕获将对象移入闭包C++11 的捕获列表只支持按值拷贝和按引用捕获，不支持“移动捕获”。如果想把只移类型（如 std::unique_ptr、std::future）或拷贝昂贵的对象移进闭包，C++14 直接用初始化捕获（init capture），C++11 则可以用手写类或 std::bind 模拟。 1. C++11 的痛点与 C++14 的初始化捕获有时候你有一个只移对">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-28T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-28T07:44:10.473Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="现代C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-11-28T18:00:00+08:00">
+      November 28, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---Effective Modern C++(六)：条款32 使用初始化捕获将对象移入闭包</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="条款32：使用初始化捕获将对象移入闭包"><a href="#条款32：使用初始化捕获将对象移入闭包" class="headerlink" title="条款32：使用初始化捕获将对象移入闭包"></a>条款32：使用初始化捕获将对象移入闭包</h1><p>C++11 的捕获列表只支持按值拷贝和按引用捕获，不支持“移动捕获”。如果想把只移类型（如 <code>std::unique_ptr</code>、<code>std::future</code>）或拷贝昂贵的对象移进闭包，C++14 直接用初始化捕获（init capture），C++11 则可以用手写类或 <code>std::bind</code> 模拟。</p>
+<h2 id="1-C-11-的痛点与-C-14-的初始化捕获"><a href="#1-C-11-的痛点与-C-14-的初始化捕获" class="headerlink" title="1. C++11 的痛点与 C++14 的初始化捕获"></a>1. C++11 的痛点与 C++14 的初始化捕获</h2><p>有时候你有一个只移对象（比如 <code>std::unique_ptr</code>），想把它放进 lambda 里异步执行。按值捕获编不过（不能拷贝），按引用捕获又会导致生命周期问题。</p>
+<p>C++14 引入了<strong>初始化捕获</strong>（init capture，也叫广义 lambda 捕获 generalized lambda capture），彻底解决了这个问题。它允许你直接指定闭包类的数据成员名字，以及初始化该成员的表达式：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Widget</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  ...</span><br><span class="line">  <span class="function"><span class="type">bool</span> <span class="title">isValidated</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">  <span class="function"><span class="type">bool</span> <span class="title">isProcessed</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">  <span class="function"><span class="type">bool</span> <span class="title">isArchived</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">auto</span> pw = std::<span class="built_in">make_unique</span>&lt;Widget&gt;();</span><br><span class="line">...                                     <span class="comment">// 配置 *pw</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">auto</span> func = [pw = std::<span class="built_in">move</span>(pw)]        <span class="comment">// C++14：用 std::move(pw) 初始化闭包成员 pw</span></span><br><span class="line">            &#123; <span class="keyword">return</span> pw-&gt;<span class="built_in">isValidated</span>()</span><br><span class="line">                     &amp;&amp; pw-&gt;<span class="built_in">isArchived</span>(); &#125;;</span><br></pre></td></tr></table></figure>
+
+<p>注意 <code>[pw = std::move(pw)]</code> 里等号两边的 <code>pw</code> 处于<strong>不同的作用域</strong>：</p>
+<ul>
+<li><strong>等号左边</strong>：是编译器生成的闭包类内部的数据成员名（你想叫什么都行）。</li>
+<li><strong>等号右边</strong>：是初始化表达式，作用域和定义 lambda 处的外围作用域相同（这里是上面的局部变量 <code>pw</code>）。</li>
+</ul>
+<p>如果创建完 <code>make_unique</code> 不需要中间配置，甚至可以连外面的局部变量都省掉，直接在捕获列表里生成：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> func = [pw = std::<span class="built_in">make_unique</span>&lt;Widget&gt;()]</span><br><span class="line">            &#123; <span class="keyword">return</span> pw-&gt;<span class="built_in">isValidated</span>()</span><br><span class="line">                     &amp;&amp; pw-&gt;<span class="built_in">isArchived</span>(); &#125;;</span><br></pre></td></tr></table></figure>
+
+<p>可见，C++14 的“初始化捕获”比单纯的“移动捕获”更强大——只要是一个合法表达式，都能用来初始化闭包成员。</p>
+<h2 id="2-在-C-11-中怎么实现移动捕获？"><a href="#2-在-C-11-中怎么实现移动捕获？" class="headerlink" title="2. 在 C++11 中怎么实现移动捕获？"></a>2. 在 C++11 中怎么实现移动捕获？</h2><p>如果你的编译器只支持 C++11，有两种办法可以实现移动捕获。</p>
+<h3 id="2-1-方案一：手写一个函数对象类"><a href="#2-1-方案一：手写一个函数对象类" class="headerlink" title="2.1 方案一：手写一个函数对象类"></a>2.1 方案一：手写一个函数对象类</h3><p>lambda 本质上就是编译器帮你生成的一个带 <code>operator()</code> 的类。直接用仿函数</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">IsValAndArch</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  <span class="keyword">using</span> DataType = std::unique_ptr&lt;Widget&gt;;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">explicit</span> <span class="title">IsValAndArch</span><span class="params">(DataType&amp;&amp; ptr)</span></span></span><br><span class="line"><span class="function">  : pw(std::move(ptr)) &#123;</span>&#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="type">bool</span> <span class="title">operator</span><span class="params">()</span><span class="params">()</span> <span class="type">const</span></span></span><br><span class="line"><span class="function">  </span>&#123; <span class="keyword">return</span> pw-&gt;<span class="built_in">isValidated</span>() &amp;&amp; pw-&gt;<span class="built_in">isArchived</span>(); &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">  DataType pw;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">auto</span> func = <span class="built_in">IsValAndArch</span>(std::<span class="built_in">make_unique</span>&lt;Widget&gt;());</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-方案二：用-std-bind-C-11-lambda-模拟"><a href="#2-2-方案二：用-std-bind-C-11-lambda-模拟" class="headerlink" title="2.2 方案二：用 std::bind + C++11 lambda 模拟"></a>2.2 方案二：用 <code>std::bind</code> + C++11 lambda 模拟</h3><p>如果你不想手写类，坚持要用 lambda，可以借助 <code>std::bind</code>。</p>
+<p>原理很简单：</p>
+<ol>
+<li>把你要移入的对象传给 <code>std::bind</code>，<code>std::bind</code> 生成的绑定对象（bind object）支持移动构造，会把你的实参<strong>移动进绑定对象内部</strong>存起来。</li>
+<li>当调用绑定对象时，它会把自己内部存的那个对象<strong>作为实参传给你的 lambda 形参</strong>。</li>
+</ol>
+<p>假设我们想把一个本地计算好的大数组 <code>std::vector&lt;double&gt; data</code> 移入闭包：</p>
+<ul>
+<li><strong>C++14 初始化捕获写法</strong>：<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">std::vector&lt;<span class="type">double</span>&gt; data;</span><br><span class="line">...</span><br><span class="line"><span class="keyword">auto</span> func = [data = std::<span class="built_in">move</span>(data)]</span><br><span class="line">            &#123; <span class="comment">/* 使用 data */</span> &#125;;</span><br></pre></td></tr></table></figure></li>
+<li><strong>C++11 <code>std::bind</code> 模拟写法</strong>：<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">std::vector&lt;<span class="type">double</span>&gt; data;</span><br><span class="line">...</span><br><span class="line"><span class="keyword">auto</span> func =</span><br><span class="line">  std::<span class="built_in">bind</span>(</span><br><span class="line">    [](<span class="type">const</span> std::vector&lt;<span class="type">double</span>&gt;&amp; data)   <span class="comment">// lambda 用 const 左值引用接收绑定对象里的成员</span></span><br><span class="line">    &#123; <span class="comment">/* 使用 data */</span> &#125;,</span><br><span class="line">    std::<span class="built_in">move</span>(data)                       <span class="comment">// 把 data 移动构造成 bind 对象的内部成员</span></span><br><span class="line">  );</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p>如果原本的 lambda 需要声明为 <code>mutable</code>（修改闭包内部捕获的变量），那么在 <code>std::bind</code> 模拟版里，只需把 lambda 的形参改成<strong>非 <code>const</code> 左值引用</strong>即可：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> func =</span><br><span class="line">  std::<span class="built_in">bind</span>(</span><br><span class="line">    [](std::vector&lt;<span class="type">double</span>&gt;&amp; data) <span class="keyword">mutable</span>   <span class="comment">// 非 const 左值引用</span></span><br><span class="line">    &#123; <span class="comment">/* 可以修改 data */</span> &#125;,</span><br><span class="line">    std::<span class="built_in">move</span>(data)</span><br><span class="line">  );</span><br></pre></td></tr></table></figure>
+
+<p>同理，用 <code>std::bind</code> 模拟最开始的 <code>std::unique_ptr&lt;Widget&gt;</code> 例子：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> func =</span><br><span class="line">  std::<span class="built_in">bind</span>(</span><br><span class="line">    [](<span class="type">const</span> std::unique_ptr&lt;Widget&gt;&amp; pw)</span><br><span class="line">    &#123; <span class="keyword">return</span> pw-&gt;<span class="built_in">isValidated</span>()</span><br><span class="line">             &amp;&amp; pw-&gt;<span class="built_in">isArchived</span>(); &#125;,</span><br><span class="line">    std::<span class="built_in">make_unique</span>&lt;Widget&gt;()</span><br><span class="line">  );</span><br></pre></td></tr></table></figure>
+
+<p>因为绑定对象和闭包具有相同的生命周期，把对象移进绑定对象里，在效果上就等同于把对象移进了闭包里。</p>
+<h2 id="3-记住"><a href="#3-记住" class="headerlink" title="3. 记住"></a>3. 记住</h2><ul>
+<li>使用 C++14 的初始化捕获将对象移入闭包。</li>
+<li>在 C++11 中，可以通过手写类或 <code>std::bind</code> 来模拟初始化捕获。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/moderncpp/" class="tag">#现代C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/python/tutorial-10/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">python教程(十)---测试代码</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/emc-6-31/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---Effective Modern C++(六)：条款31 避免使用默认捕获模式</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

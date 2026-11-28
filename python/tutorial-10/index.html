@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>python教程(十)---测试代码 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="测试代码引言函数和类写完之后,靠自己手动敲几组输入去试一试不仅麻烦,而且不可靠——项目大了之后,你改了一行代码,不可能把以前所有功能都手工点一遍,很容易悄悄引入新 bug(回归问题)。Python 标准库自带 unittest 模块,可以把验证逻辑写成自动化测试代码,每次改完跑一遍,有报错立刻就能定位。 1. 测试函数单元测试与测试用例先分清三个常见术语:  单元测试: 用来核实函数的某一个方面没">
+<meta property="og:type" content="article">
+<meta property="og:title" content="python教程(十)---测试代码">
+<meta property="og:url" content="https://crazera-yi.github.io/python/tutorial-10/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="测试代码引言函数和类写完之后,靠自己手动敲几组输入去试一试不仅麻烦,而且不可靠——项目大了之后,你改了一行代码,不可能把以前所有功能都手工点一遍,很容易悄悄引入新 bug(回归问题)。Python 标准库自带 unittest 模块,可以把验证逻辑写成自动化测试代码,每次改完跑一遍,有报错立刻就能定位。 1. 测试函数单元测试与测试用例先分清三个常见术语:  单元测试: 用来核实函数的某一个方面没">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-28T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-28T07:57:22.498Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="python">
+<meta property="article:tag" content="python语法">
+<meta property="article:tag" content="教程">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/python/">python</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-11-28T18:00:00+08:00">
+      November 28, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">python教程(十)---测试代码</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="测试代码"><a href="#测试代码" class="headerlink" title="测试代码"></a>测试代码</h1><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p>函数和类写完之后,靠自己手动敲几组输入去试一试不仅麻烦,而且不可靠——项目大了之后,你改了一行代码,不可能把以前所有功能都手工点一遍,很容易悄悄引入新 bug(回归问题)。Python 标准库自带 <code>unittest</code> 模块,可以把验证逻辑写成自动化测试代码,每次改完跑一遍,有报错立刻就能定位。</p>
+<h2 id="1-测试函数"><a href="#1-测试函数" class="headerlink" title="1. 测试函数"></a>1. 测试函数</h2><h3 id="单元测试与测试用例"><a href="#单元测试与测试用例" class="headerlink" title="单元测试与测试用例"></a>单元测试与测试用例</h3><p>先分清三个常见术语:</p>
+<ul>
+<li><strong>单元测试</strong>: 用来核实函数的某一个方面没有问题;</li>
+<li><strong>测试用例</strong>: 一组单元测试,合起来验证函数在各种输入情形下都符合预期;</li>
+<li><strong>全覆盖测试</strong>: 涵盖函数各种可能使用方式的整套单元测试。</li>
+</ul>
+<p>项目早期没必要死磕全覆盖,先把核心路径和关键边界测住,后面功能复杂了再逐步补全。</p>
+<h3 id="编写可通过的测试"><a href="#编写可通过的测试" class="headerlink" title="编写可通过的测试"></a>编写可通过的测试</h3><p>假设 <code>name_function.py</code> 里有一个待测试的函数:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># name_function.py</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">get_formatted_name</span>(<span class="params">first, last</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;生成整洁的姓名&quot;&quot;&quot;</span></span><br><span class="line">    full_name = first + <span class="string">&#x27; &#x27;</span> + last</span><br><span class="line">    <span class="keyword">return</span> full_name.title()</span><br></pre></td></tr></table></figure>
+
+<p>新建测试文件 <code>test_name_function.py</code>:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># test_name_function.py</span></span><br><span class="line"><span class="keyword">import</span> unittest</span><br><span class="line"><span class="keyword">from</span> name_function <span class="keyword">import</span> get_formatted_name</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">NamesTestCase</span>(unittest.TestCase):</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">test_first_last_name</span>(<span class="params">self</span>):</span><br><span class="line">        formatted_name = get_formatted_name(<span class="string">&#x27;janis&#x27;</span>, <span class="string">&#x27;joplin&#x27;</span>)</span><br><span class="line">        <span class="variable language_">self</span>.assertEqual(formatted_name, <span class="string">&#x27;Janis Joplin&#x27;</span>)</span><br><span class="line"></span><br><span class="line">unittest.main()</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">.</span><br><span class="line">----------------------------------------------------------------------</span><br><span class="line">Ran 1 test in 0.000s</span><br><span class="line"></span><br><span class="line">OK</span><br></pre></td></tr></table></figure>
+
+<p>几个关键规则:</p>
+<ul>
+<li>测试类<strong>必须继承 <code>unittest.TestCase</code></strong>,这样 Python 才知道怎么运行它;</li>
+<li>所有测试方法名<strong>必须以 <code>test_</code> 开头</strong>,运行 <code>unittest.main()</code> 时会自动查找并执行它们(方法名尽量写得直观具体,不怕长,出错时一眼就能看出哪个场景挂了);</li>
+<li><code>self.assertEqual(a, b)</code> 是<strong>断言方法</strong>,用来核实实际返回值是否等于预期值。</li>
+</ul>
+<h3 id="测试未通过怎么办-添加新测试"><a href="#测试未通过怎么办-添加新测试" class="headerlink" title="测试未通过怎么办 &amp; 添加新测试"></a>测试未通过怎么办 &amp; 添加新测试</h3><p>假如后来需求变了,想支持中间名,把函数改成了这样:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">get_formatted_name</span>(<span class="params">first, middle, last</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;生成整洁的姓名&quot;&quot;&quot;</span></span><br><span class="line">    full_name = first + <span class="string">&#x27; &#x27;</span> + middle + <span class="string">&#x27; &#x27;</span> + last</span><br><span class="line">    <span class="keyword">return</span> full_name.title()</span><br></pre></td></tr></table></figure>
+
+<p>再跑原来的测试,立刻就会报错:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">E</span><br><span class="line">======================================================================</span><br><span class="line">ERROR: test_first_last_name (__main__.NamesTestCase)</span><br><span class="line">----------------------------------------------------------------------</span><br><span class="line">Traceback (most recent call last):</span><br><span class="line">  File &quot;test_name_function.py&quot;, line 8, in test_first_last_name</span><br><span class="line">    formatted_name = get_formatted_name(&#x27;janis&#x27;, &#x27;joplin&#x27;)</span><br><span class="line">TypeError: get_formatted_name() missing 1 required positional argument: &#x27;last&#x27;</span><br><span class="line"></span><br><span class="line">----------------------------------------------------------------------</span><br><span class="line">Ran 1 test in 0.000s</span><br><span class="line"></span><br><span class="line">FAILED (errors=1)</span><br></pre></td></tr></table></figure>
+
+<p>测试输出第一行的字符有固定含义:</p>
+<ul>
+<li><code>.</code>: 测试通过;</li>
+<li><code>E</code>: 测试代码执行时<strong>引发了异常</strong>(Error);</li>
+<li><code>F</code>: <strong>断言未通过</strong>(Failure,比如返回值不等于预期)。</li>
+</ul>
+<p><strong>核心原则</strong>: 只要测试本身的条件没写错,测试失败时<strong>应该修改被测试的代码,而不是去改测试</strong>。这里把 <code>middle</code> 改成末尾的可选参数即可兼容旧调用,然后再补一个测试中间名的方法:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># name_function.py</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">get_formatted_name</span>(<span class="params">first, last, middle=<span class="string">&#x27;&#x27;</span></span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;生成整洁的姓名&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">if</span> middle:</span><br><span class="line">        full_name = first + <span class="string">&#x27; &#x27;</span> + middle + <span class="string">&#x27; &#x27;</span> + last</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        full_name = first + <span class="string">&#x27; &#x27;</span> + last</span><br><span class="line">    <span class="keyword">return</span> full_name.title()</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># test_name_function.py</span></span><br><span class="line"><span class="keyword">import</span> unittest</span><br><span class="line"><span class="keyword">from</span> name_function <span class="keyword">import</span> get_formatted_name</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">NamesTestCase</span>(unittest.TestCase):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;测试 name_function.py&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">test_first_last_name</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;能够正确地处理像 Janis Joplin 这样的姓名吗?&quot;&quot;&quot;</span></span><br><span class="line">        formatted_name = get_formatted_name(<span class="string">&#x27;janis&#x27;</span>, <span class="string">&#x27;joplin&#x27;</span>)</span><br><span class="line">        <span class="variable language_">self</span>.assertEqual(formatted_name, <span class="string">&#x27;Janis Joplin&#x27;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">test_first_last_middle_name</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;能够正确地处理像 Wolfgang Amadeus Mozart 这样的姓名吗?&quot;&quot;&quot;</span></span><br><span class="line">        formatted_name = get_formatted_name(<span class="string">&#x27;wolfgang&#x27;</span>, <span class="string">&#x27;mozart&#x27;</span>, <span class="string">&#x27;amadeus&#x27;</span>)</span><br><span class="line">        <span class="variable language_">self</span>.assertEqual(formatted_name, <span class="string">&#x27;Wolfgang Amadeus Mozart&#x27;</span>)</span><br><span class="line"></span><br><span class="line">unittest.main()</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">..</span><br><span class="line">----------------------------------------------------------------------</span><br><span class="line">Ran 2 tests in 0.000s</span><br><span class="line"></span><br><span class="line">OK</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-测试类"><a href="#2-测试类" class="headerlink" title="2. 测试类"></a>2. 测试类</h2><p>测试类的套路和测试函数基本一样,区别在于要先实例化对象再调用它的方法。</p>
+<h3 id="常用断言方法"><a href="#常用断言方法" class="headerlink" title="常用断言方法"></a>常用断言方法</h3><p><code>unittest.TestCase</code> 提供了 6 个最常用的断言方法:</p>
+<table>
+<thead>
+<tr>
+<th align="left">方法</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assertEqual(a, b)</code></td>
+<td align="left">核实 <code>a == b</code></td>
+</tr>
+<tr>
+<td align="left"><code>assertNotEqual(a, b)</code></td>
+<td align="left">核实 <code>a != b</code></td>
+</tr>
+<tr>
+<td align="left"><code>assertTrue(x)</code></td>
+<td align="left">核实 <code>x</code> 为 <code>True</code></td>
+</tr>
+<tr>
+<td align="left"><code>assertFalse(x)</code></td>
+<td align="left">核实 <code>x</code> 为 <code>False</code></td>
+</tr>
+<tr>
+<td align="left"><code>assertIn(item, list)</code></td>
+<td align="left">核实 <code>item</code> 在 <code>list</code> 中</td>
+</tr>
+<tr>
+<td align="left"><code>assertNotIn(item, list)</code></td>
+<td align="left">核实 <code>item</code> 不在 <code>list</code> 中</td>
+</tr>
+</tbody></table>
+<h3 id="测试类与-setUp-方法"><a href="#测试类与-setUp-方法" class="headerlink" title="测试类与 setUp() 方法"></a>测试类与 <code>setUp()</code> 方法</h3><p>看一个收集匿名问卷答案的类 <code>AnonymousSurvey</code>(原书第一版这里漏写了 <code>self.question</code> 和 <code>self.responses</code> 的 <code>self.</code>,下面已修正):</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># survey.py</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">AnonymousSurvey</span>():</span><br><span class="line">    <span class="string">&quot;&quot;&quot;收集匿名调查问卷的答案&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, question</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;存储一个问题,并为存储答案做准备&quot;&quot;&quot;</span></span><br><span class="line">        <span class="variable language_">self</span>.question = question</span><br><span class="line">        <span class="variable language_">self</span>.responses = []</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">show_question</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;显示调查问卷&quot;&quot;&quot;</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="variable language_">self</span>.question)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">store_response</span>(<span class="params">self, new_response</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;存储单份调查答卷&quot;&quot;&quot;</span></span><br><span class="line">        <span class="variable language_">self</span>.responses.append(new_response)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">show_results</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;显示收集到的所有答卷&quot;&quot;&quot;</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;Survey results:&quot;</span>)</span><br><span class="line">        <span class="keyword">for</span> response <span class="keyword">in</span> <span class="variable language_">self</span>.responses:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">&#x27;- &#x27;</span> + response)</span><br></pre></td></tr></table></figure>
+
+<p>如果每个 <code>test_</code> 方法里都重新 <code>AnonymousSurvey(question)</code> 创建一遍实例,测试方法一多就会出现大量重复代码。可以在测试类里定义 <strong><code>setUp(self)</code></strong> 方法,统一把共用对象和准备数据挂到 <code>self</code> 属性上:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># test_survey.py</span></span><br><span class="line"><span class="keyword">import</span> unittest</span><br><span class="line"><span class="keyword">from</span> survey <span class="keyword">import</span> AnonymousSurvey</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TestAnonymousSurvey</span>(unittest.TestCase):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;针对 AnonymousSurvey 类的测试&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">setUp</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;创建一个调查对象和一组答案,供下面的测试方法使用&quot;&quot;&quot;</span></span><br><span class="line">        question = <span class="string">&quot;What language did you first learn to speak?&quot;</span></span><br><span class="line">        <span class="variable language_">self</span>.my_survey = AnonymousSurvey(question)</span><br><span class="line">        <span class="variable language_">self</span>.responses = [<span class="string">&#x27;English&#x27;</span>, <span class="string">&#x27;Spanish&#x27;</span>, <span class="string">&#x27;Mandarin&#x27;</span>]</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">test_store_single_response</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;测试单个答案会被妥善地存储&quot;&quot;&quot;</span></span><br><span class="line">        <span class="variable language_">self</span>.my_survey.store_response(<span class="variable language_">self</span>.responses[<span class="number">0</span>])</span><br><span class="line">        <span class="variable language_">self</span>.assertIn(<span class="variable language_">self</span>.responses[<span class="number">0</span>], <span class="variable language_">self</span>.my_survey.responses)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">test_store_three_responses</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="string">&quot;&quot;&quot;测试三个答案会被妥善地存储&quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">for</span> response <span class="keyword">in</span> <span class="variable language_">self</span>.responses:</span><br><span class="line">            <span class="variable language_">self</span>.my_survey.store_response(response)</span><br><span class="line">        <span class="keyword">for</span> response <span class="keyword">in</span> <span class="variable language_">self</span>.responses:</span><br><span class="line">            <span class="variable language_">self</span>.assertIn(response, <span class="variable language_">self</span>.my_survey.responses)</span><br><span class="line"></span><br><span class="line">unittest.main()</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">..</span><br><span class="line">----------------------------------------------------------------------</span><br><span class="line">Ran 2 tests in 0.000s</span><br><span class="line"></span><br><span class="line">OK</span><br></pre></td></tr></table></figure>
+
+<p><strong><code>setUp()</code> 的关键机制</strong>: Python 会<strong>在运行每一个 <code>test_</code> 方法之前</strong>都重新调用一次 <code>setUp()</code>,而不是整个测试类只跑一次。这样每个测试拿到的都是全新的 <code>self.my_survey</code> 实例,测试之间互不污染。</p>
+<h2 id="补充—-测试异常、tearDown-与现代主流-pytest"><a href="#补充—-测试异常、tearDown-与现代主流-pytest" class="headerlink" title="补充— 测试异常、tearDown 与现代主流 pytest"></a>补充— 测试异常、<code>tearDown</code> 与现代主流 <code>pytest</code></h2><h3 id="1-验证预期异常-assertRaises"><a href="#1-验证预期异常-assertRaises" class="headerlink" title="1. 验证预期异常 (assertRaises)"></a>1. 验证预期异常 (<code>assertRaises</code>)</h3><p>有时候函数收到非法参数本来就<strong>应该</strong>抛出异常,测试这种场景用 <code>with self.assertRaises(异常类型):</code>:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">divide</span>(<span class="params">a, b</span>):</span><br><span class="line">    <span class="keyword">if</span> b == <span class="number">0</span>:</span><br><span class="line">        <span class="keyword">raise</span> ValueError(<span class="string">&quot;除数不能为 0&quot;</span>)</span><br><span class="line">    <span class="keyword">return</span> a / b</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TestMath</span>(unittest.TestCase):</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">test_divide_by_zero</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="keyword">with</span> <span class="variable language_">self</span>.assertRaises(ValueError):</span><br><span class="line">            divide(<span class="number">10</span>, <span class="number">0</span>)</span><br></pre></td></tr></table></figure>
+
+<p>只有代码块里真的抛出了 <code>ValueError</code>,这条测试才算通过;如果没抛异常反而会报失败。</p>
+<h3 id="2-tearDown-与-if-name-main"><a href="#2-tearDown-与-if-name-main" class="headerlink" title="2. tearDown() 与 if __name__ == &#39;__main__&#39;:"></a>2. <code>tearDown()</code> 与 <code>if __name__ == &#39;__main__&#39;:</code></h3><ul>
+<li>和 <code>setUp()</code> 成对的是 <strong><code>tearDown(self)</code></strong>,在每个 <code>test_</code> 方法结束后自动运行,适合清理测试过程中创建的临时文件或关闭数据库连接;</li>
+<li>测试文件末尾建议写成:</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&#x27;__main__&#x27;</span>:</span><br><span class="line">    unittest.main()</span><br></pre></td></tr></table></figure>
+
+<p>这样只有直接运行该文件时才会启动测试,被别的脚本 <code>import</code> 时不会意外触发执行。</p>
+<h3 id="3-工程里更常用的-pytest"><a href="#3-工程里更常用的-pytest" class="headerlink" title="3. 工程里更常用的 pytest"></a>3. 工程里更常用的 <code>pytest</code></h3><p>标准库 <code>unittest</code> 沿袭了 Java 的 JUnit 风格,样板代码略多(必须建类、继承、记一堆 <code>self.assertXxx</code>)。实际项目更推荐第三方库 <strong><code>pytest</code></strong>——不用建类,直接写 <code>test_</code> 函数 + Python 原生 <code>assert</code> 就行,简洁非常多:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># test_name_pytest.py  (命令行运行: pytest)</span></span><br><span class="line"><span class="keyword">from</span> name_function <span class="keyword">import</span> get_formatted_name</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">test_first_last_name</span>():</span><br><span class="line">    <span class="keyword">assert</span> get_formatted_name(<span class="string">&#x27;janis&#x27;</span>, <span class="string">&#x27;joplin&#x27;</span>) == <span class="string">&#x27;Janis Joplin&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">test_first_last_middle_name</span>():</span><br><span class="line">    <span class="keyword">assert</span> get_formatted_name(<span class="string">&#x27;wolfgang&#x27;</span>, <span class="string">&#x27;mozart&#x27;</span>, <span class="string">&#x27;amadeus&#x27;</span>) == <span class="string">&#x27;Wolfgang Amadeus Mozart&#x27;</span></span><br></pre></td></tr></table></figure>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/%E6%95%99%E7%A8%8B/" class="tag">#教程</a>
+      
+      <a href="/tags/python/" class="tag">#python</a>
+      
+      <a href="/tags/python%E8%AF%AD%E6%B3%95/" class="tag">#python语法</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/emc-6-32/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---Effective Modern C++(六)：条款32 使用初始化捕获将对象移入闭包</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
