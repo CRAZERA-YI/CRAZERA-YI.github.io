@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---Effective Modern C++(六)：条款33 对 auto&amp;&amp; 参数使用 decltype 以 std::forward 它们 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="条款33：对 auto&amp;&amp; 参数使用 decltype 以 std::forward 它们C++14 泛型 lambda 的参数如果写成 auto&amp;&amp; x，它就是一个万能引用；但 lambda 没有显式的模板参数名 T 可供 std::forward&lt;T&gt;(x) 使用，此时写 std::forward&lt;decltype(x)&gt;(x) 即可完美">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---Effective Modern C++(六)：条款33 对 auto&amp;&amp; 参数使用 decltype 以 std::forward 它们">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/emc-6-33/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="条款33：对 auto&amp;&amp; 参数使用 decltype 以 std::forward 它们C++14 泛型 lambda 的参数如果写成 auto&amp;&amp; x，它就是一个万能引用；但 lambda 没有显式的模板参数名 T 可供 std::forward&lt;T&gt;(x) 使用，此时写 std::forward&lt;decltype(x)&gt;(x) 即可完美">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-29T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-29T04:54:47.995Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="现代C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-11-29T12:00:00+08:00">
+      November 29, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---Effective Modern C++(六)：条款33 对 auto&amp;&amp; 参数使用 decltype 以 std::forward 它们</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="条款33：对-auto-参数使用-decltype-以-std-forward-它们"><a href="#条款33：对-auto-参数使用-decltype-以-std-forward-它们" class="headerlink" title="条款33：对 auto&amp;&amp; 参数使用 decltype 以 std::forward 它们"></a>条款33：对 auto&amp;&amp; 参数使用 decltype 以 std::forward 它们</h1><p>C++14 泛型 lambda 的参数如果写成 <code>auto&amp;&amp; x</code>，它就是一个万能引用；但 lambda 没有显式的模板参数名 <code>T</code> 可供 <code>std::forward&lt;T&gt;(x)</code> 使用，此时写 <code>std::forward&lt;decltype(x)&gt;(x)</code> 即可完美转发。</p>
+<h2 id="1-C-14-泛型-lambda-是怎么回事"><a href="#1-C-14-泛型-lambda-是怎么回事" class="headerlink" title="1. C++14 泛型 lambda 是怎么回事"></a>1. C++14 泛型 lambda 是怎么回事</h2><p>C++14 允许在 lambda 的形参里写 <code>auto</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> f = [](<span class="keyword">auto</span> x)&#123; <span class="keyword">return</span> <span class="built_in">func</span>(<span class="built_in">normalize</span>(x)); &#125;;</span><br></pre></td></tr></table></figure>
+
+<p>编译器生成的闭包类，其实就是把 <code>operator()</code> 做成了一个成员函数模板：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">SomeCompilerGeneratedClassName</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  <span class="function"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</span></span><br><span class="line"><span class="function">  <span class="keyword">auto</span> <span class="title">operator</span><span class="params">()</span><span class="params">(T x)</span> <span class="type">const</span></span></span><br><span class="line"><span class="function">  </span>&#123; <span class="keyword">return</span> <span class="built_in">func</span>(<span class="built_in">normalize</span>(x)); &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>现在问题来了：上面这个 lambda 是按值把 <code>x</code> 传给 <code>normalize</code> 的。如果我们想让这个 lambda 把参数<strong>完美转发</strong>给 <code>normalize</code>，该怎么写？</p>
+<h2 id="2-第一步：把形参改成万能引用-auto"><a href="#2-第一步：把形参改成万能引用-auto" class="headerlink" title="2. 第一步：把形参改成万能引用 auto&amp;&amp;"></a>2. 第一步：把形参改成万能引用 <code>auto&amp;&amp;</code></h2><p>既然 <code>operator()</code> 是个函数模板，那么把 lambda 形参写成 <code>auto&amp;&amp; x</code>，在生成的 <code>operator()</code> 模板里就会变成 <code>T&amp;&amp; x</code>——标准的万能引用。</p>
+<p>但第二步要把 <code>x</code> 用 <code>std::forward</code> 转发给 <code>normalize</code> 时卡住了：普通模板函数里有 <code>typename T</code>，我们可以写 <code>std::forward&lt;T&gt;(x)</code>；可泛型 lambda 的语法里<strong>根本没有 <code>T</code> 这个名字</strong>！我们往 <code>std::forward&lt;???&gt;(x)</code> 的尖括号里填什么？</p>
+<h2 id="3-第二步：用-decltype-x-填入-std-forward"><a href="#3-第二步：用-decltype-x-填入-std-forward" class="headerlink" title="3. 第二步：用 decltype(x) 填入 std::forward"></a>3. 第二步：用 <code>decltype(x)</code> 填入 <code>std::forward</code></h2><p>回顾一下 <code>x</code> 的类型和 <code>decltype(x)</code> 的结果：</p>
+<ol>
+<li><strong>当调用方传入左值时</strong>：万能引用 <code>auto&amp;&amp; x</code> 的类型是左值引用 <code>Widget&amp;</code>，所以 <code>decltype(x)</code> 就是 <code>Widget&amp;</code>。</li>
+<li><strong>当调用方传入右值时</strong>：万能引用 <code>auto&amp;&amp; x</code> 的类型是右值引用 <code>Widget&amp;&amp;</code>，所以 <code>decltype(x)</code> 就是 <code>Widget&amp;&amp;</code>。</li>
+</ol>
+<h2 id="4-为什么-std-forward-和-std-forward-结果完全一样"><a href="#4-为什么-std-forward-和-std-forward-结果完全一样" class="headerlink" title="4. 为什么 std::forward&lt;Widget&amp;&amp;&gt; 和 std::forward&lt;Widget&gt; 结果完全一样"></a>4. 为什么 <code>std::forward&lt;Widget&amp;&amp;&gt;</code> 和 <code>std::forward&lt;Widget&gt;</code> 结果完全一样</h2><p>把 <code>std::forward</code> 的实现拿出来代进去看一眼就明白了：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</span></span><br><span class="line"><span class="function">T&amp;&amp; <span class="title">forward</span><span class="params">(<span class="type">remove_reference_t</span>&lt;T&gt;&amp; param)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">  <span class="keyword">return</span> <span class="keyword">static_cast</span>&lt;T&amp;&amp;&gt;(param);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>常规传非引用类型 <code>T = Widget</code></strong>：<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">Widget&amp;&amp; <span class="title">forward</span><span class="params">(Widget&amp; param)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">  <span class="keyword">return</span> <span class="keyword">static_cast</span>&lt;Widget&amp;&amp;&gt;(param);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></li>
+<li><strong>用 <code>decltype(x)</code> 传右值引用 <code>T = Widget&amp;&amp;</code></strong>：<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">Widget&amp;&amp; &amp;&amp; <span class="title">forward</span><span class="params">(<span class="type">remove_reference_t</span>&lt;Widget&amp;&amp;&gt;&amp; param)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">  <span class="keyword">return</span> <span class="keyword">static_cast</span>&lt;Widget&amp;&amp; &amp;&amp;&gt;(param);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+ 引用折叠发力了<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">Widget&amp;&amp; <span class="title">forward</span><span class="params">(Widget&amp; param)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">  <span class="keyword">return</span> <span class="keyword">static_cast</span>&lt;Widget&amp;&amp;&gt;(param);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p><strong>两者实例化出来的函数一模一样</strong></p>
+<p>因此，在 C++14 泛型 lambda 中，完美转发单个参数的标准写法就是：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> f =</span><br><span class="line">  [](<span class="keyword">auto</span>&amp;&amp; param)</span><br><span class="line">  &#123;</span><br><span class="line">    <span class="keyword">return</span></span><br><span class="line">      <span class="built_in">func</span>(<span class="built_in">normalize</span>(std::forward&lt;<span class="keyword">decltype</span>(param)&gt;(param)));</span><br><span class="line">  &#125;;</span><br></pre></td></tr></table></figure>
+
+<p>如果结合变参模板转发任意数量的参数，也同样直观：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> f =</span><br><span class="line">  [](<span class="keyword">auto</span>&amp;&amp;... params)</span><br><span class="line">  &#123;</span><br><span class="line">    <span class="keyword">return</span></span><br><span class="line">      <span class="built_in">func</span>(<span class="built_in">normalize</span>(std::forward&lt;<span class="keyword">decltype</span>(params)&gt;(params)...));</span><br><span class="line">  &#125;;</span><br></pre></td></tr></table></figure>
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/moderncpp/" class="tag">#现代C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/python/spider-1/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">Python爬虫教程(一)---HTTP 基础与 requests 入门</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/python/tutorial-10/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">python教程(十)---测试代码</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
