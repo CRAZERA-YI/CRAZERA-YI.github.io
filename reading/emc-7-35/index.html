@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---Effective Modern C++(七)：条款35 优先选用基于任务的编程，而非基于线程 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="条款35：优先选用基于任务的编程，而非基于线程要异步执行一个函数 doAsyncWork，你有两种选择——创建 std::thread（基于线程）或者调用 std::async（基于任务）。在绝大多数场景下，std::async 都能帮你省去手动管理线程生命周期、异常崩溃、线程耗尽和超额认购的麻烦。 1. 两种方式的代码对比假设我们要异步跑一个有返回值的函数 int doAsyncWork()：">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---Effective Modern C++(七)：条款35 优先选用基于任务的编程，而非基于线程">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/emc-7-35/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="条款35：优先选用基于任务的编程，而非基于线程要异步执行一个函数 doAsyncWork，你有两种选择——创建 std::thread（基于线程）或者调用 std::async（基于任务）。在绝大多数场景下，std::async 都能帮你省去手动管理线程生命周期、异常崩溃、线程耗尽和超额认购的麻烦。 1. 两种方式的代码对比假设我们要异步跑一个有返回值的函数 int doAsyncWork()：">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T13:27:14.183Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="现代C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-01T12:00:00+08:00">
+      December 1, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---Effective Modern C++(七)：条款35 优先选用基于任务的编程，而非基于线程</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="条款35：优先选用基于任务的编程，而非基于线程"><a href="#条款35：优先选用基于任务的编程，而非基于线程" class="headerlink" title="条款35：优先选用基于任务的编程，而非基于线程"></a>条款35：优先选用基于任务的编程，而非基于线程</h1><p>要异步执行一个函数 <code>doAsyncWork</code>，你有两种选择——创建 <code>std::thread</code>（基于线程）或者调用 <code>std::async</code>（基于任务）。在绝大多数场景下，<code>std::async</code> 都能帮你省去手动管理线程生命周期、异常崩溃、线程耗尽和超额认购的麻烦。</p>
+<h2 id="1-两种方式的代码对比"><a href="#1-两种方式的代码对比" class="headerlink" title="1. 两种方式的代码对比"></a>1. 两种方式的代码对比</h2><p>假设我们要异步跑一个有返回值的函数 <code>int doAsyncWork()</code>：</p>
+<ul>
+<li><strong>基于线程（Thread-based）</strong>：<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">std::thread <span class="title">t</span><span class="params">(doAsyncWork)</span></span>;</span><br></pre></td></tr></table></figure></li>
+<li><strong>基于任务（Task-based）</strong>：<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> fut = std::<span class="built_in">async</span>(doAsyncWork);</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p>单看这一行，基于任务的 <code>std::async</code> 就有两个立竿见影的优势：</p>
+<ol>
+<li><strong>拿返回值极其方便</strong>：<code>std::async</code> 返回一个 <code>std::future</code>，需要结果时直接调 <code>fut.get()</code> 就行；而 <code>std::thread</code> 根本没有直接获取函数返回值的途径。</li>
+<li><strong>异常处理安全</strong>：如果 <code>doAsyncWork</code> 抛出了未捕获的异常，<code>std::thread</code> 会直接调用 <code>std::terminate</code> <strong>把整个程序干掉</strong>！而 <code>std::async</code> 会把异常存进 shared state，等到你调用 <code>fut.get()</code> 时再重新抛出，让你能用正常的 <code>try/catch</code> 处理。</li>
+</ol>
+<h2 id="2-并发编程中的三种“线程”"><a href="#2-并发编程中的三种“线程”" class="headerlink" title="2. 并发编程中的三种“线程”"></a>2. 并发编程中的三种“线程”</h2><p>更深层的区别在于抽象层次。在 C++ 并发中，“线程”这个词其实有三种含义：</p>
+<ol>
+<li><strong>硬件线程（Hardware threads）</strong>：CPU 真正能并行执行指令的核心&#x2F;超线程数。</li>
+<li><strong>软件线程（Software threads &#x2F; OS threads）</strong>：操作系统管理的线程，操作系统的调度器会把它们分派到硬件线程上跑。通常可以创建比硬件线程更多的软件线程，但它依然是一种<strong>有限的系统资源</strong>。</li>
+<li><strong><code>std::thread</code></strong>：C++ 进程里的一个对象，用来充当底层软件线程的<strong>句柄（handle）</strong>。有些 <code>std::thread</code> 处于空状态（如默认构造、已被移动、已 <code>join</code> 或已 <code>detach</code>），不对应任何软件线程。</li>
+</ol>
+<h2 id="3-直接用-std-thread-的痛点：线程耗尽与超额认购"><a href="#3-直接用-std-thread-的痛点：线程耗尽与超额认购" class="headerlink" title="3. 直接用 std::thread 的痛点：线程耗尽与超额认购"></a>3. 直接用 <code>std::thread</code> 的痛点：线程耗尽与超额认购</h2><h3 id="3-1-线程耗尽（Thread-Exhaustion）"><a href="#3-1-线程耗尽（Thread-Exhaustion）" class="headerlink" title="3.1 线程耗尽（Thread Exhaustion）"></a>3.1 线程耗尽（Thread Exhaustion）</h3><p>因为软件线程是有限资源，当你直接写 <code>std::thread t(doAsyncWork);</code> 时，就是强行向操作系统申请创建一个新的软件线程。如果系统线程配额用完了，哪怕 <code>doAsyncWork</code> 声明了 <code>noexcept</code>，<code>std::thread</code> 的构造函数也会直接抛出 <code>std::system_error</code> 异常！</p>
+<h3 id="3-2-超额认购（Oversubscription）"><a href="#3-2-超额认购（Oversubscription）" class="headerlink" title="3.2 超额认购（Oversubscription）"></a>3.2 超额认购（Oversubscription）</h3><p>就算没抛异常，如果就绪可运行的软件线程数量超过了硬件线程数量（即<strong>超额认购</strong>），操作系统调度器就必须通过时间片轮转频繁做<strong>上下文切换（context switching）</strong>：</p>
+<ul>
+<li>上下文切换本身有 CPU 开销；</li>
+<li>更要命的是，线程每次被切到另一个 CPU 核心上运行时，那个核心的 CPU 缓存对它来说是“冷”的（cache miss），同时还会把原来跑在那个核心上的线程的缓存数据挤掉（cache pollution）。</li>
+</ul>
+<p>作为应用程序开发者，你很难自己算清楚当前到底该开几个线程——因为机器上可能还跑着别的进程，或者程序其它模块也在开线程。</p>
+<h2 id="4-为什么-std-async-能把包袱甩给标准库"><a href="#4-为什么-std-async-能把包袱甩给标准库" class="headerlink" title="4. 为什么 std::async 能把包袱甩给标准库"></a>4. 为什么 <code>std::async</code> 能把包袱甩给标准库</h2><p>当你写 <code>std::async(doAsyncWork)</code>（使用默认启动策略）时，你表达的不是“给我新建一个软件线程”，而是“我有个任务，请运行时帮我合理安排执行”：</p>
+<ol>
+<li><strong>避免 <code>std::system_error</code></strong>：如果当前系统线程已经耗尽或严重超额认购，标准库可以选择<strong>不新建线程</strong>，而是把任务推迟到调用 <code>fut.get()</code> 或 <code>fut.wait()</code> 的那个线程上同步执行。</li>
+<li><strong>全局线程池与工作窃取（Work-Stealing）</strong>：高质量的标准库实现（如 Windows 上的 PPL、macOS 上的 GCD）在底层维护了系统级或进程级的<strong>线程池</strong>，并采用工作窃取算法自动做负载均衡，从根本上缓解超额认购问题。</li>
+</ol>
+<p>换言之，<code>std::async</code> 把线程管理、负载均衡和避免超额认购的脏活累活，交给了最了解底层平台与运行状态的<strong>标准库和操作系统实现者</strong>。</p>
+<h2 id="5-什么时候还是得直接用-std-thread？"><a href="#5-什么时候还是得直接用-std-thread？" class="headerlink" title="5. 什么时候还是得直接用 std::thread？"></a>5. 什么时候还是得直接用 <code>std::thread</code>？</h2><p>只有以下三种比较少见的情况，才需要绕开 <code>std::async</code> 直接使用 <code>std::thread</code>：</p>
+<ol>
+<li><strong>需要访问底层 OS 线程 API</strong>：C++ 标准并发库没有提供线程优先级（priority）和 CPU 亲和性（affinity）设置，必须通过 <code>std::thread::native_handle()</code> 拿到原生句柄去调 POSIX 或 Windows API（<code>std::future</code> 没有 <code>native_handle</code>）。</li>
+<li><strong>你完全掌控整台机器的运行负载</strong>：例如你在写一个独占整台服务器、执行画像完全固定且已知的后台服务，需要手动精细绑定每个硬件核心。</li>
+<li><strong>你需要自己实现一套 C++ 标准库未提供的线程技术</strong>：比如在不支持全局线程池的平台上自己手写一个线程池。</li>
+</ol>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/moderncpp/" class="tag">#现代C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/emc-7-36/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---Effective Modern C++(七)：条款36 如果异步是必要的，请指定 std::launch::async</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/qwt/qwt-03/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">Qwt入门教程(三)---QwtPlot 核心架构与底层机制</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

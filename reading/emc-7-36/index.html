@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---Effective Modern C++(七)：条款36 如果异步是必要的，请指定 std::launch::async - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="条款36：如果异步是必要的，请指定 std::launch::asyncstd::async 的默认启动策略不是“一定异步开启新线程”，而是“异步或推迟（async | deferred）”。默认策略会导致无法预测任务是否并发、用了哪个线程的 thread_local，甚至会让 wait_for 轮询陷入死循环。如果任务必须真正异步执行，请显式传入 std::launch::async。 1. s">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---Effective Modern C++(七)：条款36 如果异步是必要的，请指定 std::launch::async">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/emc-7-36/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="条款36：如果异步是必要的，请指定 std::launch::asyncstd::async 的默认启动策略不是“一定异步开启新线程”，而是“异步或推迟（async | deferred）”。默认策略会导致无法预测任务是否并发、用了哪个线程的 thread_local，甚至会让 wait_for 轮询陷入死循环。如果任务必须真正异步执行，请显式传入 std::launch::async。 1. s">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T13:35:28.276Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="现代C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-01T18:00:00+08:00">
+      December 1, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---Effective Modern C++(七)：条款36 如果异步是必要的，请指定 std::launch::async</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="条款36：如果异步是必要的，请指定-std-launch-async"><a href="#条款36：如果异步是必要的，请指定-std-launch-async" class="headerlink" title="条款36：如果异步是必要的，请指定 std::launch::async"></a>条款36：如果异步是必要的，请指定 std::launch::async</h1><p><code>std::async</code> 的默认启动策略不是“一定异步开启新线程”，而是“异步或推迟（<code>async | deferred</code>）”。默认策略会导致无法预测任务是否并发、用了哪个线程的 <code>thread_local</code>，甚至会让 <code>wait_for</code> 轮询陷入死循环。如果任务必须真正异步执行，请显式传入 <code>std::launch::async</code>。</p>
+<h2 id="1-std-async-的两种启动策略与默认策略"><a href="#1-std-async-的两种启动策略与默认策略" class="headerlink" title="1. std::async 的两种启动策略与默认策略"></a>1. <code>std::async</code> 的两种启动策略与默认策略</h2><p><code>std::async</code> 支持两种基本的启动策略（定义在枚举 <code>std::launch</code> 中）：</p>
+<ul>
+<li><strong><code>std::launch::async</code></strong>：函数 <code>f</code> <strong>必须异步执行</strong>，即在不同的线程上运行。</li>
+<li><strong><code>std::launch::deferred</code></strong>：函数 <code>f</code> <strong>推迟执行</strong>，只有当有人在返回的 future 上调用了 <code>get()</code> 或 <code>wait()</code> 时，<code>f</code> 才会在调用 <code>get</code>&#x2F;<code>wait</code> 的那个线程上同步执行；如果永远没人调 <code>get</code> 或 <code>wait</code>，<code>f</code> 就<strong>永远不会执行</strong>。</li>
+</ul>
+<p>很多人直觉以为 <code>std::async(f)</code> 的默认策略是 <code>std::launch::async</code>，<strong>其实不是</strong>,它的默认策略是两者的按位或：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 这两行完全等价</span></span><br><span class="line"><span class="keyword">auto</span> fut1 = std::<span class="built_in">async</span>(f);</span><br><span class="line"><span class="keyword">auto</span> fut2 = std::<span class="built_in">async</span>(std::launch::async |</span><br><span class="line">                       std::launch::deferred,</span><br><span class="line">                       f);</span><br></pre></td></tr></table></figure>
+<h2 id="2-默认启动策略的四大隐患"><a href="#2-默认启动策略的四大隐患" class="headerlink" title="2. 默认启动策略的四大隐患"></a>2. 默认启动策略的四大隐患</h2><p>对于 <code>auto fut = std::async(f);</code>：</p>
+<ol>
+<li><strong>无法预测 <code>f</code> 是否会与当前线程并发运行</strong>（因为可能被推迟成同步执行）。</li>
+<li><strong>无法预测 <code>f</code> 是否运行在调用 <code>get</code>&#x2F;<code>wait</code> 的那个线程之外的另一个线程上</strong>。</li>
+<li><strong>无法预测 <code>f</code> 访问的是哪个线程的 <code>thread_local</code>（线程局部存储，TLS）变量</strong>：如果是 <code>async</code>，访问的是后台新线程的 TLS；如果是 <code>deferred</code>，访问的是最后调 <code>get</code>&#x2F;<code>wait</code> 的那个线程（可能是主线程，也可能是被转发过去的其它线程）的 TLS。</li>
+<li><strong>甚至无法预测 <code>f</code> 到底会不会执行</strong>：只要某条代码路径（比如早退或异常分支）漏掉了 <code>get</code>&#x2F;<code>wait</code>，推迟的任务就彻底不跑了。</li>
+</ol>
+<h2 id="3-最隐蔽的-Bug：wait-for-wait-until-死循环"><a href="#3-最隐蔽的-Bug：wait-for-wait-until-死循环" class="headerlink" title="3. 最隐蔽的 Bug：wait_for &#x2F; wait_until 死循环"></a>3. 最隐蔽的 Bug：<code>wait_for</code> &#x2F; <code>wait_until</code> 死循环</h2><p>更危险的是默认策略和超时等待函数 <code>wait_for</code> &#x2F; <code>wait_until</code> 的交互。看下面这段非常常见的轮询代码：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std::literals;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">f</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">  std::this_thread::<span class="built_in">sleep_for</span>(<span class="number">1</span>s);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">auto</span> fut = std::<span class="built_in">async</span>(f);   <span class="comment">// 使用默认启动策略</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">while</span> (fut.<span class="built_in">wait_for</span>(<span class="number">100</span>ms) != std::future_status::ready) &#123;</span><br><span class="line">  <span class="comment">// 任务还没跑完，先做点别的事...</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在开发环境负载很轻时，调度器每次都选 <code>std::launch::async</code>,没有问题</p>
+<p>但到了生产环境高负载时，调度器为了避免超额认购，某次对 <code>f</code> 选择了 <strong><code>std::launch::deferred</code></strong>。此时会发生什么？</p>
+<ul>
+<li>任务被推迟了，根本没有后台线程在跑它（它还在等别人调 <code>get()</code> 或 <code>wait()</code>）。</li>
+<li><code>fut.wait_for(100ms)</code> 的返回值既不是 <code>ready</code>，也不是 <code>timeout</code>，而是 <strong><code>std::future_status::deferred</code></strong></li>
+<li><code>deferred != ready</code> 永远为真，<strong><code>while</code> 循环变成死循环，程序直接卡死</strong></li>
+</ul>
+<p>如果你确实想用默认策略，又要用 <code>wait_for</code> 轮询，必须先探测它有没有被推迟（用 <code>wait_for(0s)</code> 即可零开销探测）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> fut = std::<span class="built_in">async</span>(f);</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (fut.<span class="built_in">wait_for</span>(<span class="number">0</span>s) == std::future_status::deferred) &#123;</span><br><span class="line">  <span class="comment">// 任务被推迟了，不能进轮询循环，直接调 wait() 或 get() 同步执行它</span></span><br><span class="line">  ...</span><br><span class="line">&#125; <span class="keyword">else</span> &#123;</span><br><span class="line">  <span class="comment">// 任务确定是 async 异步跑的，可以安全轮询</span></span><br><span class="line">  <span class="keyword">while</span> (fut.<span class="built_in">wait_for</span>(<span class="number">100</span>ms) != std::future_status::ready) &#123;</span><br><span class="line">    ...</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-什么时候能用默认策略？什么时候必须指定-async？"><a href="#4-什么时候能用默认策略？什么时候必须指定-async？" class="headerlink" title="4. 什么时候能用默认策略？什么时候必须指定 async？"></a>4. 什么时候能用默认策略？什么时候必须指定 <code>async</code>？</h2><p>只有当你的任务<strong>同时满足以下全部三个条件</strong>时，才适合直接用 <code>std::async</code> 的默认启动策略：</p>
+<ol>
+<li>任务不需要与调用 <code>get</code> 或 <code>wait</code> 的线程并发执行；</li>
+<li>读写哪个线程的 <code>thread_local</code> 变量都无所谓；</li>
+<li>要么能保证一定会在返回的 <code>future</code> 上调用 <code>get</code> 或 <code>wait</code>，要么就算任务永远不执行也可接受；并且在使用 <code>wait_for</code>&#x2F;<code>wait_until</code> 时显式处理了 <code>deferred</code> 状态。</li>
+</ol>
+<p>只要上面任何一条不满足——也就是你<strong>真的需要任务异步并发执行</strong>——就必须在第一个参数显式传入 <code>std::launch::async</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> fut = std::<span class="built_in">async</span>(std::launch::async, f);   <span class="comment">// 强制真正异步执行</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="5-封装一个-reallyAsync-工具函数"><a href="#5-封装一个-reallyAsync-工具函数" class="headerlink" title="5. 封装一个 reallyAsync 工具函数"></a>5. 封装一个 <code>reallyAsync</code> 工具函数</h2><p>如果嫌每次都要手写 <code>std::launch::async</code> 太啰嗦，可以封装一个行为和 <code>std::async</code> 完全一致、但强制使用 <code>std::launch::async</code> 的函数模板 <code>reallyAsync</code>。</p>
+<p><strong>C++14 版本</strong>（用返回类型推导 <code>auto</code>，极其简洁）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> F, <span class="keyword">typename</span>... Ts&gt;</span></span><br><span class="line"><span class="function"><span class="keyword">inline</span></span></span><br><span class="line"><span class="function"><span class="keyword">auto</span></span></span><br><span class="line"><span class="function"><span class="title">reallyAsync</span><span class="params">(F&amp;&amp; f, Ts&amp;&amp;... params)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">  <span class="keyword">return</span> std::<span class="built_in">async</span>(std::launch::async,</span><br><span class="line">                    std::forward&lt;F&gt;(f),</span><br><span class="line">                    std::forward&lt;Ts&gt;(params)...);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>C++11 版本</strong>（用 <code>std::result_of</code> 或尾置返回类型推导返回值）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> F, <span class="keyword">typename</span>... Ts&gt;</span><br><span class="line"><span class="keyword">inline</span></span><br><span class="line">std::future&lt;<span class="keyword">typename</span> std::result_of&lt;<span class="built_in">F</span>(Ts...)&gt;::type&gt;</span><br><span class="line"><span class="built_in">reallyAsync</span>(F&amp;&amp; f, Ts&amp;&amp;... params)</span><br><span class="line">&#123;</span><br><span class="line">  <span class="keyword">return</span> std::<span class="built_in">async</span>(std::launch::async,</span><br><span class="line">                    std::forward&lt;F&gt;(f),</span><br><span class="line">                    std::forward&lt;Ts&gt;(params)...);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>使用时直接像 <code>std::async</code> 一样调 <code>auto fut = reallyAsync(f);</code> 即可。</p>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/moderncpp/" class="tag">#现代C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/emc-7-35/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---Effective Modern C++(七)：条款35 优先选用基于任务的编程，而非基于线程</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
