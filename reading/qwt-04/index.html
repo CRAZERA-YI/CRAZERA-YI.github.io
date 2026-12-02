@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充） - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="曲线图基础：数据、样式、符号与填充引言QwtPlotCurve 是 QwtPlot 里出场率最高的图元。别被名字里的 “Curve” 骗了——它不仅能画折线图，只要切换 setStyle() 和符号配置，柱针图（Sticks）、阶梯图（Steps）、海量点云（Dots）、散点图（NoCurve + Symbol）、面积填充图全都由它一手包办。而且它绘制的是参数曲线，不要求 x 或 y 单调递增。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充）">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/qwt-04/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="曲线图基础：数据、样式、符号与填充引言QwtPlotCurve 是 QwtPlot 里出场率最高的图元。别被名字里的 “Curve” 骗了——它不仅能画折线图，只要切换 setStyle() 和符号配置，柱针图（Sticks）、阶梯图（Steps）、海量点云（Dots）、散点图（NoCurve + Symbol）、面积填充图全都由它一手包办。而且它绘制的是参数曲线，不要求 x 或 y 单调递增。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-02T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T13:44:13.335Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="Qt">
+<meta property="article:tag" content="Qwt">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/qt/">Qt</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-02T12:00:00+08:00">
+      December 2, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充）</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="曲线图基础：数据、样式、符号与填充"><a href="#曲线图基础：数据、样式、符号与填充" class="headerlink" title="曲线图基础：数据、样式、符号与填充"></a>曲线图基础：数据、样式、符号与填充</h1><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p><code>QwtPlotCurve</code> 是 <code>QwtPlot</code> 里出场率最高的图元。别被名字里的 “Curve” 骗了——它不仅能画折线图，只要切换 <code>setStyle()</code> 和符号配置，<strong>柱针图（Sticks）、阶梯图（Steps）、海量点云（Dots）、散点图（NoCurve + Symbol）、面积填充图</strong>全都由它一手包办。而且它绘制的是<strong>参数曲线</strong>，不要求 <code>x</code> 或 <code>y</code> 单调递增。</p>
+<hr>
+<h2 id="1-向曲线传入数据：setSamples-vs-setRawSamples"><a href="#1-向曲线传入数据：setSamples-vs-setRawSamples" class="headerlink" title="1. 向曲线传入数据：setSamples() vs setRawSamples()"></a>1. 向曲线传入数据：<code>setSamples()</code> vs <code>setRawSamples()</code></h2><p><code>QwtPlotCurve</code> 底层使用 <code>QwtSeriesStore&lt;QPointF&gt;</code> 存储数据，提供两种截然不同的传参策略：<strong>深拷贝（安全）<strong>与</strong>零拷贝（省内存但有生命周期风险）</strong>。</p>
+<h3 id="1-1-setSamples-（默认推荐，内部深拷贝）"><a href="#1-1-setSamples-（默认推荐，内部深拷贝）" class="headerlink" title="1.1 setSamples()（默认推荐，内部深拷贝）"></a>1.1 <code>setSamples()</code>（默认推荐，内部深拷贝）</h3><p>支持 <code>QVector&lt;double&gt;</code> &#x2F; <code>QVector&lt;float&gt;</code>、<code>QVector&lt;QPointF&gt;</code>，也支持直接传入 <code>std::vector</code> 或 C 数组的裸指针：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 方式 1：两个 QVector&lt;double&gt;（或 QVector&lt;float&gt;）</span></span><br><span class="line">QVector&lt;<span class="type">double</span>&gt; x&#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">5</span>, <span class="number">6</span>, <span class="number">10</span>, <span class="number">12</span>, <span class="number">15</span>, <span class="number">16</span>, <span class="number">17</span>&#125;;</span><br><span class="line">QVector&lt;<span class="type">double</span>&gt; y&#123;<span class="number">5</span>, <span class="number">4</span>, <span class="number">8</span>, <span class="number">8</span>,  <span class="number">4</span>,  <span class="number">5</span>,  <span class="number">8</span>,  <span class="number">9</span>, <span class="number">11</span>&#125;;</span><br><span class="line">curve-&gt;<span class="built_in">setSamples</span>(x, y);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式 2：一个 QVector&lt;QPointF&gt;</span></span><br><span class="line">QVector&lt;QPointF&gt; samples&#123; <span class="built_in">QPointF</span>(<span class="number">1</span>, <span class="number">5</span>), <span class="built_in">QPointF</span>(<span class="number">2</span>, <span class="number">4</span>), <span class="built_in">QPointF</span>(<span class="number">5</span>, <span class="number">8</span>) &#125;;</span><br><span class="line">curve-&gt;<span class="built_in">setSamples</span>(samples);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式 3：直接从 std::vector 或 C 数组传入指针</span></span><br><span class="line">std::vector&lt;<span class="type">double</span>&gt; vx&#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">5</span>, <span class="number">6</span>, <span class="number">10</span>&#125;;</span><br><span class="line">std::vector&lt;<span class="type">double</span>&gt; vy&#123;<span class="number">5</span>, <span class="number">4</span>, <span class="number">8</span>, <span class="number">8</span>,  <span class="number">4</span>&#125;;</span><br><span class="line">curve-&gt;<span class="built_in">setSamples</span>(vx.<span class="built_in">data</span>(), vy.<span class="built_in">data</span>(), <span class="keyword">static_cast</span>&lt;<span class="type">int</span>&gt;(vx.<span class="built_in">size</span>()));</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>注意</strong>：即使方式 3 传的是内存地址指针，<code>setSamples()</code> 依然会<strong>把数据完整拷贝一份</strong>存进曲线内部的 <code>QwtSeriesStore</code>，因此外部局部 <code>std::vector</code> 离开作用域销毁后完全安全。</p>
+</blockquote>
+<h3 id="1-2-setRawSamples-（零拷贝直接引用外部内存）"><a href="#1-2-setRawSamples-（零拷贝直接引用外部内存）" class="headerlink" title="1.2 setRawSamples()（零拷贝直接引用外部内存）"></a>1.2 <code>setRawSamples()</code>（零拷贝直接引用外部内存）</h3><p>当数据量极大（几百万甚至上千万点）且内存吃紧时，可以避免二次拷贝，让曲线直接读取外部内存：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">const</span> <span class="type">double</span> *xdata = vx.<span class="built_in">data</span>();</span><br><span class="line"><span class="type">const</span> <span class="type">double</span> *ydata = vy.<span class="built_in">data</span>();</span><br><span class="line">curve-&gt;<span class="built_in">setRawSamples</span>(xdata, ydata, <span class="keyword">static_cast</span>&lt;<span class="type">int</span>&gt;(vx.<span class="built_in">size</span>()));</span><br></pre></td></tr></table></figure>
+
+<p><strong>使用 <code>setRawSamples()</code> 必须遵守三条铁律</strong>：</p>
+<ol>
+<li><strong>生命周期必须长于 <code>QwtPlot</code> &#x2F; <code>QwtPlotCurve</code></strong>：绝不能把函数局部变量的 <code>.data()</code> 传给它。</li>
+<li><strong>警惕 <code>std::vector</code> 扩容失效</strong>：如果外部对 <code>vx</code>&#x2F;<code>vy</code> 执行了 <code>push_back()</code> 触发底层重新分配内存，曲线持有的裸指针会立刻变成悬空指针！扩容或修改点数后必须重新调用 <code>setRawSamples()</code>。</li>
+<li><strong>原地修改数值后需手动通知</strong>：直接改写原内存里的数值，下次渲染就会生效，但坐标轴自动缩放等组件并不知道数据变了，必须手动调用 <strong><code>plot-&gt;replot()</code></strong>。</li>
+</ol>
+<hr>
+<h2 id="2-五种曲线样式（QwtPlotCurve-CurveStyle）"><a href="#2-五种曲线样式（QwtPlotCurve-CurveStyle）" class="headerlink" title="2. 五种曲线样式（QwtPlotCurve::CurveStyle）"></a>2. 五种曲线样式（<code>QwtPlotCurve::CurveStyle</code>）</h2><p>通过 <code>curve-&gt;setStyle(...)</code> 切换，同样一组 <code>(x, y)</code> 可以画出五种完全不同的图：</p>
+<table>
+<thead>
+<tr>
+<th align="left">样式枚举</th>
+<th align="left">典型用途</th>
+<th align="left">关键配套配置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>QwtPlotCurve::Lines</code></strong></td>
+<td align="left">普通折线图（默认）</td>
+<td align="left"><code>setPen(...)</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>QwtPlotCurve::Sticks</code></strong></td>
+<td align="left">脉冲图 &#x2F; 频谱针状图</td>
+<td align="left"><code>setOrientation(Qt::Vertical)</code> 或 <code>Qt::Horizontal</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>QwtPlotCurve::Steps</code></strong></td>
+<td align="left">阶梯图（状态机、采样保持信号）</td>
+<td align="left"><code>setCurveAttribute(QwtPlotCurve::Inverted, true/false)</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>QwtPlotCurve::Dots</code></strong></td>
+<td align="left">超大点云（比 Symbol 快得多）</td>
+<td align="left"><code>setPen(QColor(r,g,b,alpha), width)</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>QwtPlotCurve::NoCurve</code></strong></td>
+<td align="left">纯散点图（不连线，只画符号）</td>
+<td align="left">配合 <code>setSymbol(...)</code> 使用</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-针状图（Sticks）——-原书笔误勘误"><a href="#2-1-针状图（Sticks）——-原书笔误勘误" class="headerlink" title="2.1 针状图（Sticks）—— 原书笔误勘误"></a>2.1 针状图（Sticks）—— 原书笔误勘误</h3><blockquote>
+<p><strong>原书勘误</strong>：原书第 5.2.2 节（p.20–21）的两段示例代码都把 <code>setStyle</code> 错写成了 <code>QwtPlotCurve::Lines</code>，实际应该写 <strong><code>QwtPlotCurve::Sticks</code></strong>！</p>
+</blockquote>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 垂直针状图（默认基线为 y=0）</span></span><br><span class="line">QwtPlotCurve *curve = <span class="keyword">new</span> <span class="built_in">QwtPlotCurve</span>();</span><br><span class="line">curve-&gt;<span class="built_in">setStyle</span>(QwtPlotCurve::Sticks);</span><br><span class="line">curve-&gt;<span class="built_in">setOrientation</span>(Qt::Vertical);    <span class="comment">// 若要水平针状图，改为 Qt::Horizontal</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-阶梯图（Steps）与-Inverted-属性的区别"><a href="#2-2-阶梯图（Steps）与-Inverted-属性的区别" class="headerlink" title="2.2 阶梯图（Steps）与 Inverted 属性的区别"></a>2.2 阶梯图（Steps）与 <code>Inverted</code> 属性的区别</h3><p>假设前三个数据点是 <code>(1, 5)</code>、<code>(2, 4)</code>、<code>(5, 8)</code>：</p>
+<ul>
+<li><strong>默认（<code>Inverted = false</code>）</strong>：在 $x &#x3D; 1$ 处先竖直跳变到下一个值 $y_2 &#x3D; 4$，然后在区间 $[1, 2]$ 内水平画 $y_2 &#x3D; 4$（阶梯偏左，不太符合直觉）。</li>
+<li><strong>开启反转（<code>Inverted = true</code>，更符合工程直觉）</strong>：在区间 $[1, 2]$ 内先水平保持 $y_1 &#x3D; 5$，到了 $x &#x3D; 2$ 处再竖直跳变到 $y_2 &#x3D; 4$（零阶保持 ZOH 波形）。</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">curve-&gt;<span class="built_in">setStyle</span>(QwtPlotCurve::Steps);</span><br><span class="line">curve-&gt;<span class="built_in">setCurveAttribute</span>(QwtPlotCurve::Inverted, <span class="literal">true</span>);</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-3-点云图（Dots）与半透明-Alpha-混合"><a href="#2-3-点云图（Dots）与半透明-Alpha-混合" class="headerlink" title="2.3 点云图（Dots）与半透明 Alpha 混合"></a>2.3 点云图（Dots）与半透明 Alpha 混合</h3><p><code>QwtPlotCurve::Dots</code> 直接在坐标点画点，比绘制 <code>QwtSymbol</code> <strong>快得多</strong>，非常适合十万级以上的大型点云：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 少量点时建议设线宽 &gt;= 4，否则高分屏上 1 像素点几乎看不见</span></span><br><span class="line">curve-&gt;<span class="built_in">setStyle</span>(QwtPlotCurve::Dots);</span><br><span class="line">curve-&gt;<span class="built_in">setPen</span>(<span class="built_in">QColor</span>(<span class="number">180</span>, <span class="number">40</span>, <span class="number">20</span>), <span class="number">4</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 密集点云：给颜色加 Alpha 透明度，点越密集的地方颜色越深，自带密度热力效果！</span></span><br><span class="line">curve-&gt;<span class="built_in">setStyle</span>(QwtPlotCurve::Dots);</span><br><span class="line">curve-&gt;<span class="built_in">setPen</span>(<span class="built_in">QColor</span>(<span class="number">0</span>, <span class="number">40</span>, <span class="number">180</span>, <span class="number">32</span>), <span class="number">2</span>); <span class="comment">// 宽度 2 像素，alpha = 32 (0~255)</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>设计建议</strong>：如果想在折线上同时标出数据点，<strong>不要</strong>傻傻地建两条曲线（一条 <code>Lines</code> + 一条 <code>Dots</code>），那样数据要存两份、图例还会多出一条。正确做法是<strong>只建一条 <code>Lines</code> 曲线并给它挂上 <code>QwtSymbol</code></strong>！</p>
+</blockquote>
+<hr>
+<h2 id="3-数据点符号（QwtSymbol）"><a href="#3-数据点符号（QwtSymbol）" class="headerlink" title="3. 数据点符号（QwtSymbol）"></a>3. 数据点符号（<code>QwtSymbol</code>）</h2><p><code>QwtSymbol</code> 负责在每个数据点 <code>(x, y)</code> 处绘制几何图形或自定义图标。<strong>同样必须用 <code>new</code> 创建，调用 <code>curve-&gt;setSymbol(symbol)</code> 后由曲线接管内存释放。</strong></p>
+<h3 id="3-1-内置形状与尺寸设置"><a href="#3-1-内置形状与尺寸设置" class="headerlink" title="3.1 内置形状与尺寸设置"></a>3.1 内置形状与尺寸设置</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">QwtSymbol *symbol = <span class="keyword">new</span> <span class="built_in">QwtSymbol</span>(QwtSymbol::Ellipse);</span><br><span class="line">symbol-&gt;<span class="built_in">setSize</span>(<span class="number">8</span>);                        <span class="comment">// 等价于 setSize(8, 8)</span></span><br><span class="line"><span class="comment">// 也可以设非正方形尺寸：symbol-&gt;setSize(12, 6); 或 setSize(QSize(12, 6));</span></span><br><span class="line">symbol-&gt;<span class="built_in">setPen</span>(<span class="built_in">QColor</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="number">160</span>), <span class="number">2</span>);      <span class="comment">// 轮廓线</span></span><br><span class="line">symbol-&gt;<span class="built_in">setBrush</span>(<span class="built_in">QColor</span>(<span class="number">120</span>, <span class="number">170</span>, <span class="number">255</span>));   <span class="comment">// 内部填充（十字、星号等开放图形无效）</span></span><br><span class="line">curve-&gt;<span class="built_in">setSymbol</span>(symbol);                  <span class="comment">// Curve 接管所有权</span></span><br></pre></td></tr></table></figure>
+
+<p>内置枚举 <code>QwtSymbol::Style</code> 速查：</p>
+<ul>
+<li><strong>封闭填充类</strong>：<code>Ellipse</code>（圆&#x2F;椭圆）、<code>Rect</code>（方&#x2F;矩形）、<code>Diamond</code>（菱形）、<code>Hexagon</code>（六边形）、<code>UTriangle</code>&#x2F;<code>Triangle</code>（上三角）、<code>DTriangle</code>（下三角）、<code>LTriangle</code>（左三角）、<code>RTriangle</code>（右三角）</li>
+<li><strong>线条类</strong>：<code>HLine</code>、<code>VLine</code>、<code>Cross</code>（<code>+</code>）、<code>XCross</code>（<code>×</code>）、<code>Star1</code>（<code>+</code> 与 <code>×</code> 叠加）、<code>Star2</code>（六角星）</li>
+<li><strong>自定义扩展类</strong>：<code>Path</code>（<code>QPainterPath</code>）、<code>SvgDocument</code>（SVG 矢量）、<code>Pixmap</code>（位图）、<code>Graphic</code>（<code>QwtGraphic</code>）</li>
+</ul>
+<h3 id="3-2-自定义矢量路径（QwtSymbol-Path）"><a href="#3-2-自定义矢量路径（QwtSymbol-Path）" class="headerlink" title="3.2 自定义矢量路径（QwtSymbol::Path）"></a>3.2 自定义矢量路径（<code>QwtSymbol::Path</code>）</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">QwtSymbol *symbol = <span class="keyword">new</span> <span class="built_in">QwtSymbol</span>(QwtSymbol::Path);</span><br><span class="line">QPainterPath p;</span><br><span class="line">p.<span class="built_in">addEllipse</span>(<span class="built_in">QRectF</span>(<span class="number">-10</span>, <span class="number">-10</span>, <span class="number">20</span>, <span class="number">20</span>)); <span class="comment">// 画一个圆圈加叉号（灯泡符号）</span></span><br><span class="line">p.<span class="built_in">moveTo</span>(<span class="number">-7</span>, <span class="number">-7</span>); p.<span class="built_in">lineTo</span>(<span class="number">7</span>, <span class="number">7</span>);</span><br><span class="line">p.<span class="built_in">moveTo</span>(<span class="number">7</span>, <span class="number">-7</span>);  p.<span class="built_in">lineTo</span>(<span class="number">-7</span>, <span class="number">7</span>);</span><br><span class="line"></span><br><span class="line">symbol-&gt;<span class="built_in">setPath</span>(p);</span><br><span class="line">symbol-&gt;<span class="built_in">setPen</span>(<span class="built_in">QColor</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="number">120</span>), <span class="number">2</span>);</span><br><span class="line">symbol-&gt;<span class="built_in">setBrush</span>(<span class="built_in">QColor</span>(<span class="number">160</span>, <span class="number">200</span>, <span class="number">255</span>));</span><br><span class="line">curve-&gt;<span class="built_in">setSymbol</span>(symbol);</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>坑点</strong>：如果自定义 <code>QPainterPath</code> 或 SVG 不是正方形，调整大小时必须调用双参数版本 <strong><code>setSize(width, height)</code></strong>，单参数 <code>setSize(s)</code> 会强行把它压成正方形！</p>
+</blockquote>
+<h3 id="3-3-SVG符号与位图符号-锚点对齐（setPinPoint）"><a href="#3-3-SVG符号与位图符号-锚点对齐（setPinPoint）" class="headerlink" title="3.3 SVG符号与位图符号 + 锚点对齐（setPinPoint）"></a>3.3 SVG符号与位图符号 + 锚点对齐（<code>setPinPoint</code>）</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// SVG 符号</span></span><br><span class="line">QwtSymbol *svgSym = <span class="keyword">new</span> <span class="built_in">QwtSymbol</span>(QwtSymbol::SvgDocument);</span><br><span class="line"><span class="function">QFile <span class="title">f</span><span class="params">(<span class="string">&quot;symbol.svg&quot;</span>)</span></span>;</span><br><span class="line">f.<span class="built_in">open</span>(QFile::ReadOnly);</span><br><span class="line">svgSym-&gt;<span class="built_in">setSvgDocument</span>(f.<span class="built_in">readAll</span>());</span><br><span class="line"></span><br><span class="line"><span class="comment">// 位图符号（QwtSymbol::Pixmap）</span></span><br><span class="line">QwtSymbol *pixSym = <span class="keyword">new</span> <span class="built_in">QwtSymbol</span>(QwtSymbol::Pixmap);</span><br><span class="line"><span class="function">QPixmap <span class="title">pixmap</span><span class="params">(<span class="string">&quot;symbol.png&quot;</span>)</span></span>;</span><br><span class="line">pixSym-&gt;<span class="built_in">setPixmap</span>(pixmap);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 关键：地图大头针这类图标的“尖端”在底部而不是正中心，需要把锚点（PinPoint）设到底部中点！</span></span><br><span class="line"><span class="comment">// 坐标系以图标左上角为 (0, 0)</span></span><br><span class="line">QRect br = pixSym-&gt;<span class="built_in">boundingRect</span>();</span><br><span class="line">pixSym-&gt;<span class="built_in">setPinPoint</span>(<span class="built_in">QPointF</span>(br.<span class="built_in">width</span>() / <span class="number">2.0</span>, br.<span class="built_in">height</span>() - <span class="number">1</span>));</span><br><span class="line"><span class="comment">// 如需恢复默认中心对齐：pixSym-&gt;setPinPointEnabled(false);</span></span><br><span class="line"></span><br><span class="line">curve-&gt;<span class="built_in">setSymbol</span>(pixSym);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="4-曲线下方填充（Filled-Curves）"><a href="#4-曲线下方填充（Filled-Curves）" class="headerlink" title="4. 曲线下方填充（Filled Curves）"></a>4. 曲线下方填充（Filled Curves）</h2><p>给曲线设置 <code>QBrush</code> 后，曲线和基线（默认 y &#x3D; 0）之间会自动填充颜色：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">curve-&gt;<span class="built_in">setBrush</span>(<span class="built_in">QColor</span>(<span class="number">0xa0d0ff</span>));</span><br><span class="line"><span class="comment">// 可选：修改填充基线（例如改为以 y=8 为基准上下填充）</span></span><br><span class="line">curve-&gt;<span class="built_in">setBaseline</span>(<span class="number">8.0</span>);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-曲线的图例项定制与调用顺序陷阱"><a href="#5-曲线的图例项定制与调用顺序陷阱" class="headerlink" title="5. 曲线的图例项定制与调用顺序陷阱"></a>5. 曲线的图例项定制与调用顺序陷阱</h2><p>每条 <code>QwtPlotCurve</code> 都会自动向图例提供一个小图标和由 <code>setTitle()</code> 指定的文字。默认图例只画一个小色块，可以通过 <code>setLegendAttribute()</code> 让图例同时画出线条和符号：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">curve-&gt;<span class="built_in">setTitle</span>(<span class="string">&quot;Line 1&quot;</span>);</span><br><span class="line">curve-&gt;<span class="built_in">setLegendAttribute</span>(QwtPlotCurve::LegendShowLine, <span class="literal">true</span>);</span><br><span class="line">curve-&gt;<span class="built_in">setLegendAttribute</span>(QwtPlotCurve::LegendShowSymbol, <span class="literal">true</span>);</span><br><span class="line"></span><br><span class="line">QwtSymbol *symbol = <span class="keyword">new</span> <span class="built_in">QwtSymbol</span>(QwtSymbol::Rect);</span><br><span class="line">symbol-&gt;<span class="built_in">setSize</span>(<span class="number">6</span>);</span><br><span class="line">symbol-&gt;<span class="built_in">setPen</span>(<span class="built_in">QColor</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="number">160</span>), <span class="number">1</span>);</span><br><span class="line">symbol-&gt;<span class="built_in">setBrush</span>(<span class="built_in">QColor</span>(<span class="number">160</span>, <span class="number">200</span>, <span class="number">255</span>));</span><br><span class="line">curve-&gt;<span class="built_in">setSymbol</span>(symbol);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 统一图例图标尺寸，防止不同大小的 Symbol 导致多行图例文字参差不齐</span></span><br><span class="line">curve-&gt;<span class="built_in">setLegendIconSize</span>(<span class="built_in">QSize</span>(<span class="number">30</span>, <span class="number">16</span>));</span><br></pre></td></tr></table></figure>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/Qwt/" class="tag">#Qwt</a>
+      
+      <a href="/tags/Qt/" class="tag">#Qt</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/emc-7-37/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---Effective Modern C++(七)：条款37 使 std::thread 在所有路径上都不可 join</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/emc-7-36/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---Effective Modern C++(七)：条款36 如果异步是必要的，请指定 std::launch::async</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

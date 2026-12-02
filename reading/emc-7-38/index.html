@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---Effective Modern C++(七)：条款38 关注不同线程句柄的析构行为 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="条款38：关注不同线程句柄的析构行为std::thread 和 std::future（或 std::shared_future）在概念上都可以看作系统线程的句柄，但它们的析构行为天差地别——joinable 的 std::thread 析构直接终止程序；而 future 析构在绝大多数情况下相当于隐式 detach，唯独在满足三个特定条件时会变成隐式 join（阻塞等待异步任务完成）。 1. 异">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---Effective Modern C++(七)：条款38 关注不同线程句柄的析构行为">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/emc-7-38/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="条款38：关注不同线程句柄的析构行为std::thread 和 std::future（或 std::shared_future）在概念上都可以看作系统线程的句柄，但它们的析构行为天差地别——joinable 的 std::thread 析构直接终止程序；而 future 析构在绝大多数情况下相当于隐式 detach，唯独在满足三个特定条件时会变成隐式 join（阻塞等待异步任务完成）。 1. 异">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-02T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T14:43:20.956Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="现代C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-02T18:00:00+08:00">
+      December 2, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---Effective Modern C++(七)：条款38 关注不同线程句柄的析构行为</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="条款38：关注不同线程句柄的析构行为"><a href="#条款38：关注不同线程句柄的析构行为" class="headerlink" title="条款38：关注不同线程句柄的析构行为"></a>条款38：关注不同线程句柄的析构行为</h1><p><code>std::thread</code> 和 <code>std::future</code>（或 <code>std::shared_future</code>）在概念上都可以看作系统线程的句柄，但它们的析构行为天差地别——joinable 的 <code>std::thread</code> 析构直接终止程序；而 <code>future</code> 析构在绝大多数情况下相当于隐式 <code>detach</code>，<strong>唯独在满足三个特定条件时会变成隐式 <code>join</code>（阻塞等待异步任务完成）</strong>。</p>
+<h2 id="1-异步任务的结果到底存在哪？（共享状态-Shared-State）"><a href="#1-异步任务的结果到底存在哪？（共享状态-Shared-State）" class="headerlink" title="1. 异步任务的结果到底存在哪？（共享状态 Shared State）"></a>1. 异步任务的结果到底存在哪？（共享状态 Shared State）</h2><p>在使用 <code>std::future</code> 时，被调方（通常是异步跑的线程）把计算结果写进去，调用方通过 <code>future.get()</code> 把结果读出来。那么这个结果到底存在哪里？</p>
+<ul>
+<li><strong>存在 <code>std::promise</code> 里吗？</strong> 不可能。被调方跑完任务后，它的局部 <code>std::promise</code> 对象就销毁了，这时候调用方可能还没调 <code>future.get()</code>。</li>
+<li><strong>存在 <code>std::future</code> 里吗？</strong> 也不可能。因为 <code>std::future</code> 可以用来创建多个 <code>std::shared_future</code>（在原始 <code>future</code> 销毁后还会继续被复制），而有些返回类型是只移类型（不能复制），它的生命周期必须活到最后一个引用它的 <code>future</code> 销毁为止。</li>
+</ul>
+<p>真正存放结果的地方既不是 <code>promise</code>，也不是 <code>future</code>，而是两者中间的一块独立内存（通常在堆上分配，带有引用计数），标准称之为<strong>共享状态（shared state）</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[被调方 Callee] ──写入──&gt; [共享状态 Shared State] &lt;──读取── [调用方 Caller 的 std::future]</span><br></pre></td></tr></table></figure>
+
+<p>共享状态的生命周期由引用它的对象共同决定，这也是决定了 <code>future</code> 析构行为的关键。</p>
+<h2 id="2-future-的常规析构行为与唯一例外"><a href="#2-future-的常规析构行为与唯一例外" class="headerlink" title="2. future 的常规析构行为与唯一例外"></a>2. <code>future</code> 的常规析构行为与唯一例外</h2><h3 id="2-1-常规行为：只减引用计数（像隐式-detach）"><a href="#2-1-常规行为：只减引用计数（像隐式-detach）" class="headerlink" title="2.1 常规行为：只减引用计数（像隐式 detach）"></a>2.1 常规行为：只减引用计数（像隐式 <code>detach</code>）</h3><p>在绝大多数情况下，<code>std::future</code> 和 <code>std::shared_future</code> 的析构函数做的事情极其简单：</p>
+<ul>
+<li>销毁 <code>future</code> 自己的成员变量；</li>
+<li>将其关联的共享状态（shared state）的<strong>引用计数减一</strong>。它既不 join，也不 detach，更不会终止程序；但在实际效果上，因为调用方直接走人不管后台线程了，效果等价于对底层线程做了一次<strong>隐式 <code>detach</code></strong>。</li>
+</ul>
+<h3 id="2-2-唯一的例外：隐式-join（阻塞直到任务完成）"><a href="#2-2-唯一的例外：隐式-join（阻塞直到任务完成）" class="headerlink" title="2.2 唯一的例外：隐式 join（阻塞直到任务完成）"></a>2.2 唯一的例外：隐式 <code>join</code>（阻塞直到任务完成）</h3><p>只有当一个 <code>future</code> <strong>同时满足以下全部三个条件</strong>时，它的析构函数才会一反常态，<strong>阻塞当前线程，直到异步运行的任务执行完毕</strong>（效果等价于对底层线程做了一次隐式 <code>join</code>）：</p>
+<ol>
+<li>该 <code>future</code> 所指向的共享状态是由调用 <strong><code>std::async</code></strong> 创建的；</li>
+<li>该任务的启动策略是 <strong><code>std::launch::async</code></strong>（无论是显式指定的，还是默认策略下运行时选中的）；</li>
+<li>该 <code>future</code> 是指向这个共享状态的<strong>最后一个 <code>future</code></strong>（对于 <code>std::future</code>，它永远是唯一也是最后一个；对于 <code>std::shared_future</code>，则是最后一个销毁的副本）</li>
+</ol>
+<h2 id="3-为什么标准委员会对-std-async-的-future-做特殊规定？"><a href="#3-为什么标准委员会对-std-async-的-future-做特殊规定？" class="headerlink" title="3. 为什么标准委员会对 std::async 的 future 做特殊规定？"></a>3. 为什么标准委员会对 <code>std::async</code> 的 <code>future</code> 做特殊规定？</h2><p>在条款37里刚说过，隐式 <code>detach</code> 很容易引发局部变量悬空引用的灾难。标准委员会最初在 C++11 里设计 <code>std::async</code> 时，为了不让粗心的程序员写出悬空引用的代码，决定让 <code>std::async</code> 产生的共享状态在最后一个 <code>future</code> 析构时阻塞等待任务结束（虽然这个设计后来争议很大，C++ 委员会内部也曾讨论过要不要改，但在 C++11&#x2F;C++14 标准里这就是铁律）。</p>
+<p>这带来了一个必须留意的工程后果：<strong>任何持有 <code>std::future</code> 或 <code>std::shared_future</code> 的容器或类对象，都有可能在析构函数中发生阻塞！</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 这个容器有可能在析构函数中阻塞！</span></span><br><span class="line"><span class="comment">// 因为它里面装的某个 future 可能指向由 std::async(std::launch::async, ...) 创建的共享状态</span></span><br><span class="line">std::vector&lt;std::future&lt;<span class="type">void</span>&gt;&gt; futs;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Widget</span> &#123;                <span class="comment">// Widget 对象也有可能在析构函数中阻塞</span></span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  ...</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">  std::shared_future&lt;<span class="type">double</span>&gt; fut;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-对比-std-packaged-task-产生的-future"><a href="#4-对比-std-packaged-task-产生的-future" class="headerlink" title="4. 对比 std::packaged_task 产生的 future"></a>4. 对比 <code>std::packaged_task</code> 产生的 <code>future</code></h2><p>只要共享状态<strong>不是</strong>由 <code>std::async</code> 创建的，它的 <code>future</code> 析构就<strong>永远是常规行为（绝不阻塞）</strong>。最常见的非 <code>std::async</code> 来源就是 <code>std::packaged_task</code>。</p>
+<p><code>std::packaged_task</code> 会把一个可调用对象包装起来，以便将其运行结果存入共享状态：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">calcValue</span><span class="params">()</span></span>;                              <span class="comment">// 要运行的函数</span></span><br><span class="line"></span><br><span class="line"><span class="function">std::packaged_task&lt;<span class="title">int</span><span class="params">()</span>&gt; <span class="title">pt</span><span class="params">(calcValue)</span></span>;      <span class="comment">// 包装成 packaged_task，创建共享状态</span></span><br><span class="line"><span class="keyword">auto</span> fut = pt.<span class="built_in">get_future</span>();                   <span class="comment">// 拿到关联该共享状态的 std::future</span></span><br></pre></td></tr></table></figure>
+
+<p>由于 <code>pt</code> 创建的共享状态不是来自 <code>std::async</code>，我们非常确定：<strong>上面这个 <code>fut</code> 的析构函数绝对不会阻塞</strong></p>
+<p>而且 <code>std::packaged_task</code> 本身并不会创建线程，你通常需要把它移交给一个 <code>std::thread</code> 去跑：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  <span class="function">std::packaged_task&lt;<span class="title">int</span><span class="params">()</span>&gt; <span class="title">pt</span><span class="params">(calcValue)</span></span>;</span><br><span class="line">  <span class="keyword">auto</span> fut = pt.<span class="built_in">get_future</span>();                 <span class="comment">// fut 析构绝不阻塞</span></span><br><span class="line">  <span class="function">std::thread <span class="title">t</span><span class="params">(std::move(pt))</span></span>;               <span class="comment">// 在线程 t 上运行 pt</span></span><br><span class="line"></span><br><span class="line">  ...                                         <span class="comment">// 这里你必须对 t 决定是 join 还是 detach</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这也解释了为什么 <code>std::packaged_task</code> 的 <code>future</code> 不需要特殊析构行为：因为运行它的 <code>std::thread t</code> 就在你手里，到底是在作用域结束时 <code>join</code> 还是 <code>detach</code>，你已经在 <code>std::thread t</code> 上做过决定了，根本轮不到 <code>fut</code> 析构函数</p>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/moderncpp/" class="tag">#现代C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/emc-7-37/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---Effective Modern C++(七)：条款37 使 std::thread 在所有路径上都不可 join</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
