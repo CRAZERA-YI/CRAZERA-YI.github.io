@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>HTML入门教程(一)---认识 HTML 与文档骨架 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="认识 HTML 与文档骨架引言要学爬虫还是要学习一下html,不清楚html的结构和语法,爬虫也不好搞  1. 第一个完整 HTML5 页面（标准最小骨架）新建一个文件 hello.html，输入以下内容，双击用浏览器打开： 123456789101112&lt;!DOCTYPE html&gt;&lt;html lang&#x3D;&quot;zh-CN&quot;&gt;&lt;head&gt;  &amp;l">
+<meta property="og:type" content="article">
+<meta property="og:title" content="HTML入门教程(一)---认识 HTML 与文档骨架">
+<meta property="og:url" content="https://crazera-yi.github.io/html/tutorial-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="认识 HTML 与文档骨架引言要学爬虫还是要学习一下html,不清楚html的结构和语法,爬虫也不好搞  1. 第一个完整 HTML5 页面（标准最小骨架）新建一个文件 hello.html，输入以下内容，双击用浏览器打开： 123456789101112&lt;!DOCTYPE html&gt;&lt;html lang&#x3D;&quot;zh-CN&quot;&gt;&lt;head&gt;  &amp;l">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-03T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-03T04:45:07.730Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="HTML">
+<meta property="article:tag" content="前端">
+<meta property="article:tag" content="教程">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/frontend/">前端</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-03T12:00:00+08:00">
+      December 3, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">HTML入门教程(一)---认识 HTML 与文档骨架</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="认识-HTML-与文档骨架"><a href="#认识-HTML-与文档骨架" class="headerlink" title="认识 HTML 与文档骨架"></a>认识 HTML 与文档骨架</h1><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p>要学爬虫还是要学习一下html,不清楚html的结构和语法,爬虫也不好搞</p>
+<hr>
+<h2 id="1-第一个完整-HTML5-页面（标准最小骨架）"><a href="#1-第一个完整-HTML5-页面（标准最小骨架）" class="headerlink" title="1. 第一个完整 HTML5 页面（标准最小骨架）"></a>1. 第一个完整 HTML5 页面（标准最小骨架）</h2><p>新建一个文件 <code>hello.html</code>，输入以下内容，双击用浏览器打开：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;!DOCTYPE <span class="keyword">html</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">html</span> <span class="attr">lang</span>=<span class="string">&quot;zh-CN&quot;</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">head</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">meta</span> <span class="attr">charset</span>=<span class="string">&quot;UTF-8&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">meta</span> <span class="attr">name</span>=<span class="string">&quot;viewport&quot;</span> <span class="attr">content</span>=<span class="string">&quot;width=device-width, initial-scale=1.0&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">title</span>&gt;</span>我的第一个网页<span class="tag">&lt;/<span class="name">title</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">head</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">body</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">h1</span>&gt;</span>你好，HTML5！<span class="tag">&lt;/<span class="name">h1</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">p</span>&gt;</span>Hello,HTML5!<span class="tag">&lt;/<span class="name">p</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">body</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">html</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>别小看这短短 12 行，<strong>每一行都有明确职责</strong></p>
+<table>
+<thead>
+<tr>
+<th align="left">代码</th>
+<th align="left">作用说明</th>
+<th align="left">漏写会怎样？</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>&lt;!DOCTYPE html&gt;</code></td>
+<td align="left">文档类型声明，告诉浏览器：“按现代 <strong>HTML5 标准模式</strong>解析我”</td>
+<td align="left">浏览器可能退回上世纪的“怪异模式（Quirks Mode）”，导致 CSS 尺寸计算错乱</td>
+</tr>
+<tr>
+<td align="left"><code>&lt;html lang=&quot;zh-CN&quot;&gt;</code></td>
+<td align="left">整棵 DOM 树的<strong>唯一根节点</strong>；<code>lang=&quot;zh-CN&quot;</code> 声明主语言为简体中文</td>
+<td align="left">屏幕阅读器发音错误、浏览器翻译提示不准</td>
+</tr>
+<tr>
+<td align="left"><code>&lt;head&gt; ... &lt;/head&gt;</code></td>
+<td align="left"><strong>元信息区（不直接显示在页面正文中）</strong>：放编码、标题、CSS、图标等</td>
+<td align="left">——</td>
+</tr>
+<tr>
+<td align="left"><code>&lt;meta charset=&quot;UTF-8&quot;&gt;</code></td>
+<td align="left">声明文件字符编码为 UTF-8（<strong>务必放在 <code>&lt;head&gt;</code> 最前面</strong>）</td>
+<td align="left">中文在部分环境下直接变成乱码</td>
+</tr>
+<tr>
+<td align="left"><code>&lt;meta name=&quot;viewport&quot; ...&gt;</code></td>
+<td align="left">告诉手机浏览器按设备真实宽度渲染，不要把桌面版硬缩小</td>
+<td align="left">手机打开时文字小得像蚂蚁</td>
+</tr>
+<tr>
+<td align="left"><code>&lt;title&gt;...&lt;/title&gt;</code></td>
+<td align="left">浏览器标签页上显示的标题，也是收藏夹和搜索引擎标题</td>
+<td align="left">标签页只能尴尬地显示文件名 <code>hello.html</code></td>
+</tr>
+<tr>
+<td align="left"><code>&lt;body&gt; ... &lt;/body&gt;</code></td>
+<td align="left"><strong>页面可见正文区</strong>：用户能看到的一切文字、图片、表格、按钮全放这里</td>
+<td align="left">——</td>
+</tr>
+</tbody></table>
+<p>把上面这份文档画成内存里的 <strong>DOM 树</strong>，长得就是这样：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">Document</span><br><span class="line">└── html (lang=&quot;zh-CN&quot;)</span><br><span class="line">    ├── head</span><br><span class="line">    │   ├── meta (charset=&quot;UTF-8&quot;)</span><br><span class="line">    │   ├── meta (name=&quot;viewport&quot;, ...)</span><br><span class="line">    │   └── title ──► &quot;我的第一个网页&quot;</span><br><span class="line">    └── body</span><br><span class="line">        ├── h1 ──► &quot;你好，HTML5！&quot;</span><br><span class="line">        └── p  ──► &quot;这是我亲手搭出的第一块网页积木。&quot;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-HTML-的四大基础语法零件"><a href="#2-HTML-的四大基础语法零件" class="headerlink" title="2. HTML 的四大基础语法零件"></a>2. HTML 的四大基础语法零件</h2><h3 id="2-1-标签（Tag）与元素（Element）"><a href="#2-1-标签（Tag）与元素（Element）" class="headerlink" title="2.1 标签（Tag）与元素（Element）"></a>2.1 标签（Tag）与元素（Element）</h3><p>一个标准的<strong>双标签元素</strong>由三部分构成：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">p</span> <span class="attr">class</span>=<span class="string">&quot;intro&quot;</span>&gt;</span>这是一段介绍文字<span class="tag">&lt;/<span class="name">p</span>&gt;</span></span><br><span class="line">▲       ▲              ▲          ▲</span><br><span class="line">│       │              │          └─ 结束标签（带斜杠 /）</span><br><span class="line">│       │              └──────────── 元素内容</span><br><span class="line">│       └─────────────────────────── 属性（名=&quot;值&quot;）</span><br><span class="line">└─────────────────────────────────── 开始标签</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>双标签</strong>：有开始也有结束，用来包裹内容（如 <code>&lt;p&gt;...&lt;/p&gt;</code>、<code>&lt;h1&gt;...&lt;/h1&gt;</code>、<code>&lt;div&gt;...&lt;/div&gt;</code>）；</li>
+<li><strong>空元素 &#x2F; 单标签（Void Elements）</strong>：自身没有子内容，<strong>不需要也不能写结束标签</strong>，常见的就这么几个：<ul>
+<li><code>&lt;meta&gt;</code>、<code>&lt;link&gt;</code>、<code>&lt;img&gt;</code>、<code>&lt;input&gt;</code>、<code>&lt;br&gt;</code>（换行）、<code>&lt;hr&gt;</code>（分割线）、<code>&lt;source&gt;</code>。</li>
+<li><em>(提示：在 HTML5 中直接写 <code>&lt;br&gt;</code>、<code>&lt;img&gt;</code> 即可，末尾不必强加 XHTML 风格的 <code>/</code> 如 <code>&lt;br /&gt;</code>。)</em></li>
+</ul>
+</li>
+<li><strong>嵌套铁律</strong>：标签必须<strong>后开先闭</strong>（像 C++ 的花括号 <code>{ [ ] }</code> 一样严格配对）：<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 正确嵌套 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">p</span>&gt;</span>这是一段<span class="tag">&lt;<span class="name">strong</span>&gt;</span>非常重要的<span class="tag">&lt;/<span class="name">strong</span>&gt;</span>文字。<span class="tag">&lt;/<span class="name">p</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&lt;!-- 错误交叉嵌套（会导致 DOM 树错乱） --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">p</span>&gt;</span>这是一段<span class="tag">&lt;<span class="name">strong</span>&gt;</span>非常重要的<span class="tag">&lt;/<span class="name">p</span>&gt;</span>文字。<span class="tag">&lt;/<span class="name">strong</span>&gt;</span></span><br></pre></td></tr></table></figure></li>
+</ul>
+<h3 id="2-2-属性（Attribute）"><a href="#2-2-属性（Attribute）" class="headerlink" title="2.2 属性（Attribute）"></a>2.2 属性（Attribute）</h3><p>属性写在<strong>开始标签内部</strong>，用来给元素提供附加信息，格式为 <code>属性名=&quot;属性值&quot;</code>：</p>
+<ul>
+<li>HTML 标签名和属性名本身不区分大小写，但<strong>行业绝对规范是全部小写</strong>，属性值统一用<strong>双引号</strong>包裹；</li>
+<li><strong>布尔属性</strong>：只要写上属性名就代表“开启”，不需要写值，例如：<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;text&quot;</span> <span class="attr">required</span> <span class="attr">disabled</span>&gt;</span></span><br></pre></td></tr></table></figure></li>
+<li><strong>通用高频属性</strong>（几乎所有标签都能用）：<ul>
+<li><code>id=&quot;header&quot;</code>：元素在当前页面的<strong>唯一身份证</strong>（同一页面绝对不要重复）；</li>
+<li><code>class=&quot;card highlight&quot;</code>：元素的分类名，可写多个并用空格隔开（CSS 样式和爬虫选择器最爱找它）；</li>
+<li><code>title=&quot;鼠标悬停提示&quot;</code>：鼠标移上去停顿 1 秒会弹出小气泡提示；</li>
+<li><code>data-book-id=&quot;1001&quot;</code>：自定义数据属性（后面给 JS 读取业务 ID 用）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-3-注释（Comment）"><a href="#2-3-注释（Comment）" class="headerlink" title="2.3 注释（Comment）"></a>2.3 注释（Comment）</h3><p>浏览器会完全忽略注释，但它<strong>依然存在于网页源代码里</strong>（按 F12 谁都能看见），所以<strong>千万别在 HTML 注释里写密码或敏感信息</strong>：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 这是单行注释 --&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&lt;!--</span></span><br><span class="line"><span class="comment">  这是多行注释：</span></span><br><span class="line"><span class="comment">  用来给大的页面模块做分界标记非常实用</span></span><br><span class="line"><span class="comment">--&gt;</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-两个新手最容易纳闷的细节"><a href="#3-两个新手最容易纳闷的细节" class="headerlink" title="3. 两个新手最容易纳闷的细节"></a>3. 两个新手最容易纳闷的细节</h2><h3 id="3-1-空白折叠规则（Whitespace-Collapsing）"><a href="#3-1-空白折叠规则（Whitespace-Collapsing）" class="headerlink" title="3.1 空白折叠规则（Whitespace Collapsing）"></a>3.1 空白折叠规则（Whitespace Collapsing）</h3><p>在源码里敲 10 个空格或连续按 5 次回车，浏览器渲染出来永远只会合并成<strong>1 个空格</strong>：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 源码里换行又加了一堆空格 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">p</span>&gt;</span>Hello          HTML5</span><br><span class="line">   世界！<span class="tag">&lt;/<span class="name">p</span>&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- 浏览器实际显示效果：Hello HTML5 世界！ --&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>好处</strong>：你可以放心在源码里用缩进和空行把代码排得整整齐齐，完全不用担心多出奇怪的空白！真正需要换行或拉开间距时，分别用 <code>&lt;p&gt;</code> &#x2F; <code>&lt;br&gt;</code> 或 CSS <code>margin</code>&#x2F;<code>padding</code>。</p>
+<h3 id="3-2-HTML-转义实体（Character-Entities）"><a href="#3-2-HTML-转义实体（Character-Entities）" class="headerlink" title="3.2 HTML 转义实体（Character Entities）"></a>3.2 HTML 转义实体（Character Entities）</h3><p>如果你想在网页正文里直接显示 <code>&lt;div&gt;</code> 这几个字符，直接写会被浏览器当成真标签吃掉！这时需要用 <code>&amp;...;</code> 实体转义：</p>
+<table>
+<thead>
+<tr>
+<th align="center">想显示的字符</th>
+<th align="left">HTML 实体写法</th>
+<th align="left">常见用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><code>&lt;</code></td>
+<td align="left"><code>&amp;lt;</code></td>
+<td align="left">在技术博客正文里展示标签 <code>&lt;p&gt;</code></td>
+</tr>
+<tr>
+<td align="center"><code>&gt;</code></td>
+<td align="left"><code>&amp;gt;</code></td>
+<td align="left">同上</td>
+</tr>
+<tr>
+<td align="center"><code>&amp;</code></td>
+<td align="left"><code>&amp;amp;</code></td>
+<td align="left">显示 <code>C &amp; C++</code>、<code>Q&amp;A</code></td>
+</tr>
+<tr>
+<td align="center"><code>&quot;</code></td>
+<td align="left"><code>&amp;quot;</code></td>
+<td align="left">在双引号属性值内部放双引号</td>
+</tr>
+<tr>
+<td align="center">不可断行空格</td>
+<td align="left"><code>&amp;nbsp;</code></td>
+<td align="left">强制保留连续空格（偶尔微调用，别拿它来排版）</td>
+</tr>
+<tr>
+<td align="center"><code>©</code></td>
+<td align="left"><code>&amp;copy;</code></td>
+<td align="left">页脚版权声明：<code>&amp;copy; 2026</code></td>
+</tr>
+</tbody></table>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/tutorial/" class="tag">#教程</a>
+      
+      <a href="/tags/HTML/" class="tag">#HTML</a>
+      
+      <a href="/tags/%E5%89%8D%E7%AB%AF/" class="tag">#前端</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/emc-7-38/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---Effective Modern C++(七)：条款38 关注不同线程句柄的析构行为</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
