@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="问题域建模与隐藏实现细节判断一个 API 优劣的首要标尺，在于它是否准确建模了业务问题域，以及是否将易变的内部实现彻底封锁在公开边界之后。前者决定接口是否符合直觉，后者决定系统能否低成本持续演进。 1. 对问题域进行建模（Model the Problem Domain）1.1 提供良好的抽象API 应使用问题域的高层概念组织接口，而非暴露底层实现细节。理想情况下，即便将接口文档交给非程序员，对方">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-2-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="问题域建模与隐藏实现细节判断一个 API 优劣的首要标尺，在于它是否准确建模了业务问题域，以及是否将易变的内部实现彻底封锁在公开边界之后。前者决定接口是否符合直觉，后者决定系统能否低成本持续演进。 1. 对问题域进行建模（Model the Problem Domain）1.1 提供良好的抽象API 应使用问题域的高层概念组织接口，而非暴露底层实现细节。理想情况下，即便将接口文档交给非程序员，对方">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-06T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:38.768Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-06T18:00:00+08:00">
+      December 6, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="问题域建模与隐藏实现细节"><a href="#问题域建模与隐藏实现细节" class="headerlink" title="问题域建模与隐藏实现细节"></a>问题域建模与隐藏实现细节</h1><p>判断一个 API 优劣的首要标尺，在于它是否准确建模了业务问题域，以及是否将易变的内部实现彻底封锁在公开边界之后。前者决定接口是否符合直觉，后者决定系统能否低成本持续演进。</p>
+<h2 id="1-对问题域进行建模（Model-the-Problem-Domain）"><a href="#1-对问题域进行建模（Model-the-Problem-Domain）" class="headerlink" title="1. 对问题域进行建模（Model the Problem Domain）"></a>1. 对问题域进行建模（Model the Problem Domain）</h2><h3 id="1-1-提供良好的抽象"><a href="#1-1-提供良好的抽象" class="headerlink" title="1.1 提供良好的抽象"></a>1.1 提供良好的抽象</h3><p>API 应使用问题域的高层概念组织接口，而非暴露底层实现细节。理想情况下，即便将接口文档交给非程序员，对方也能理解核心对象与操作为何这样划分。虽然同一问题没有唯一正确的抽象，但接口背后必须有逻辑自洽、职责单一的概念模型（建议尽早找他人评审抽象是否直观）。</p>
+<p>以通讯录为例：最初可抽象为 <code>AddressBook</code>（管理 <code>0..*</code> 个 <code>Person</code> 对象，提供 <code>AddPerson()</code>、<code>DeletePerson()</code>）与 <code>Person</code>（保存姓名与地址属性）。</p>
+<h3 id="1-2-建模核心对象（Object-Modeling）"><a href="#1-2-建模核心对象（Object-Modeling）" class="headerlink" title="1.2 建模核心对象（Object Modeling）"></a>1.2 建模核心对象（Object Modeling）</h3><p>对象模型必须随核心需求调整。当通讯录新增“每人可有多地址与多电话”、“电话需支持校验与格式化”、“允许联系人重名并支持修改”等需求时，在 <code>Person</code> 上硬塞 <code>HomeAddress1</code> 等字段会十分脆弱。合理的对象分解应提取出一等公民对象：</p>
+<ul>
+<li><strong><code>AddressBook</code></strong>：管理 <code>0..*</code> 个 <code>Person</code>，提供增删改查；</li>
+<li><strong><code>Person</code></strong>：包含 <code>0..*</code> 个 <code>Address</code> 与 <code>TelephoneNumber</code>，引入 <strong>UUID</strong> 唯一标识以解决重名；</li>
+<li><strong><code>Address</code></strong>：封装单条地址与类型（Home&#x2F;Work）；</li>
+<li><strong><code>TelephoneNumber</code></strong>：封装号码与类型（Home&#x2F;Cell），并承载内聚操作 <code>IsValid()</code>、<code>GetFormattedNumber()</code>、<code>SetType()</code>。</li>
+</ul>
+<p>当新需求出现时要及时重审模型，但避免为假想的未来过度泛化。</p>
+<h3 id="1-3-验证能否解决核心用例"><a href="#1-3-验证能否解决核心用例" class="headerlink" title="1.3 验证能否解决核心用例"></a>1.3 验证能否解决核心用例</h3><p>除静态 UML 类图外，还需结合 UML 时序图推演核心用例的调用链路，检查入口与衔接是否完整。例如“将某人个人电话改为工作电话”的交互序列，可直观暴露出 <code>AddressBook::FindPerson()</code>、<code>Person::GetTelephoneNumber()</code> 与 <code>TelephoneNumber::SetType()</code> 等必备方法：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Client -&gt; AddressBook::GetInstance()</span><br><span class="line">Client -&gt; addressBook.FindPerson(name)</span><br><span class="line">Client -&gt; person.GetTelephoneNumber(Personal)</span><br><span class="line">Client -&gt; telephoneNumber.SetType(Work)</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-隐藏实现细节（Hide-Implementation-Details）"><a href="#2-隐藏实现细节（Hide-Implementation-Details）" class="headerlink" title="2. 隐藏实现细节（Hide Implementation Details）"></a>2. 隐藏实现细节（Hide Implementation Details）</h2><p>David Parnas 提出的<strong>信息隐藏</strong>是 API 最核心的质量：把最可能变化的内部决策藏在稳定边界之后。在 C++ 中需要综合运用<strong>物理隐藏</strong>与<strong>逻辑隐藏</strong>。</p>
+<h3 id="2-1-物理隐藏：分离声明与定义"><a href="#2-1-物理隐藏：分离声明与定义" class="headerlink" title="2.1 物理隐藏：分离声明与定义"></a>2.1 物理隐藏：分离声明与定义</h3><p>在 C&#x2F;C++ 中，**声明（Declaration）**仅向编译器引入名称与类型（如 <code>class MyClass; void MyFunc(int);</code>），**定义（Definition）**才提供内存布局或函数体。物理隐藏即把声明放在 <code>.h</code>（或 C++20 模块接口单元），把定义留在 <code>.cpp</code>（或模块实现单元）。若直接将方法体写在 <code>.h</code> 的类声明中，不仅会隐式触发 <code>inline</code> 请求，更会向调用方暴露实现源码——除模板及明确性能内联外，公开头文件应只保留声明。</p>
+<h3 id="2-2-逻辑隐藏：访问控制与封装边界"><a href="#2-2-逻辑隐藏：访问控制与封装边界" class="headerlink" title="2.2 逻辑隐藏：访问控制与封装边界"></a>2.2 逻辑隐藏：访问控制与封装边界</h3><p>逻辑隐藏指利用 <code>public</code>、<code>protected</code> 与 <code>private</code> 限制访问权限（<code>class</code> 默认 <code>private</code>，<code>struct</code> 默认 <code>public</code>）。切记：<strong>只要公开接口漏出内部钩子，调用方就会毫不犹豫地直接依赖它</strong>（正如跨团队跳过未完成的公共接口直接调用内部符号，最终造成集成重构灾难）。C++ 没有 Java 的 <code>package-private</code>，友元（<code>friend</code>）虽可辅助单元测试，但滥用会破坏封装。</p>
+<h3 id="2-3-彻底隐藏成员变量"><a href="#2-3-彻底隐藏成员变量" class="headerlink" title="2.3 彻底隐藏成员变量"></a>2.3 彻底隐藏成员变量</h3><p><strong>类的成员变量永远应当是 <code>private</code>，绝不能设为 <code>public</code> 或 <code>protected</code></strong>（外部子类可直接访问 <code>protected</code> 成员，继承会破坏封装）。凡属逻辑接口的属性，一律通过 getter &#x2F; setter 间接暴露：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 反例：公开裸字段，丧失一切控制权</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Vector3</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="type">double</span> x, y, z;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 正例：通过访问器隔离存储与约束逻辑</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Vector3</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">double</span> <span class="title">GetX</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetX</span><span class="params">(<span class="type">double</span> val)</span></span>;</span><br><span class="line">    <span class="comment">// ... Y, Z 同理</span></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="type">double</span> mX, mY, mZ;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>使用访问器可保留九大演进空间：<strong>入参校验</strong>、<strong>惰性求值</strong>、<strong>结果缓存</strong>、<strong>附加持久化逻辑</strong>、<strong>状态变更通知</strong>、<strong>日志与断言调试</strong>、<strong>后续加互斥锁实现线程安全</strong>、<strong>细粒度只读控制</strong>，以及<strong>维护多成员间的不变量</strong>（防止外部单独改坏关联状态）。至于纯内部变量（如 <code>IntegerStack</code> 内部的数组 <code>mStack</code> 与 <code>mCurSize</code>），更必须私有化，否则无法重构为 <code>std::vector</code>。至于性能担忧，绝大多数调用开销可忽略，热点路径通过内联访问器即可与裸成员持平。</p>
+<h3 id="2-4-隐藏实现方法"><a href="#2-4-隐藏实现方法" class="headerlink" title="2.4 隐藏实现方法"></a>2.4 隐藏实现方法</h3><p>类接口应描述**“做什么”<strong>而非</strong>“怎么做”**。如下 <code>URLDownloader</code> 暴露了过多底层动作与句柄：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 反例：暴露 socket 操作步骤，且泄露可篡改内部状态的句柄</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">URLDownloader</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">URLDownloader</span>();</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">DownloadToFile</span><span class="params">(<span class="type">const</span> std::string &amp;url, <span class="type">const</span> std::string &amp;localFile)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">SocketConnect</span><span class="params">(<span class="type">const</span> std::string &amp;host, <span class="type">int</span> port)</span></span>; <span class="comment">// 应私有</span></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">GetSocket</span><span class="params">()</span> <span class="type">const</span></span>; <span class="comment">// 危险！const 方法却泄露底层句柄</span></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="type">int</span> mSocketID;</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">sockaddr_in</span> mServAddr;</span><br><span class="line">    <span class="type">bool</span> mIsConnected;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>尤其警惕 <code>GetSocket() const</code> 或<strong>返回私有成员的非 <code>const</code> 指针&#x2F;引用</strong>——这等于允许调用方绕过 API 直接破坏对象状态。此外，即便方法标为 <code>private</code>，写在头文件中依然会暴露符号并拉入 <code>&lt;sys/socket.h&gt;</code> 等依赖；除后文将重点介绍的 <strong>Pimpl 惯用法</strong>外，凡不依赖私有成员的辅助函数应直接移入 <code>.cpp</code> 作为 <code>static</code> 函数，不必留在类声明里。</p>
+<h3 id="2-5-隐藏实现类"><a href="#2-5-隐藏实现类" class="headerlink" title="2.5 隐藏实现类"></a>2.5 隐藏实现类</h3><p>纯为内部服务的数据结构（如烟花粒子 <code>FireParticle</code>）也不应暴露在公开接口中，可通过两种方式隐藏：</p>
+<ol>
+<li><strong>物理隐藏</strong>：在公开 <code>.h</code> 中只做前向声明 <code>class FireParticle;</code>，把完整定义留在私有头文件或 <code>.cpp</code> 中；</li>
+<li><strong>逻辑隐藏</strong>：将辅助类嵌套声明在主类的 <code>private:</code> 区域内，使外部语法上完全不可见：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Fireworks</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Fireworks</span>();</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Start</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">NextFrame</span><span class="params">(<span class="type">float</span> dt)</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">FireParticle</span> &#123; <span class="comment">// 嵌套在 private 中，外部无法访问</span></span><br><span class="line">    <span class="keyword">public</span>:</span><br><span class="line">        <span class="type">double</span> mX, mY;</span><br><span class="line">        <span class="type">double</span> mVelocityX, mVelocityY;</span><br><span class="line">        <span class="type">double</span> mLifeTime;</span><br><span class="line">    &#125;;</span><br><span class="line">    std::vector&lt;FireParticle *&gt; mParticles;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-核心要点"><a href="#3-核心要点" class="headerlink" title="3. 核心要点"></a>3. 核心要点</h2><ul>
+<li><strong>以领域对象与核心用例驱动抽象</strong>：识别关键实体（必要时引入值对象与 UUID）并用时序推演补全交互接口，避免从底层实现倒推 API。</li>
+<li><strong>坚持物理与逻辑双重隐藏</strong>：<code>.h</code> 只留声明，实现下沉 <code>.cpp</code>；绝不返回私有成员的非 <code>const</code> 引用&#x2F;指针或底层句柄。</li>
+<li><strong>数据成员一律 <code>private</code></strong>：严禁设为 <code>public</code> 或 <code>protected</code>，所有对外属性通过访问器暴露以支撑校验、缓存、同步与不变量维护。</li>
+<li><strong>剥离头文件中的私有符号</strong>：不访问私有成员的辅助方法转为 <code>.cpp</code> 中的 <code>static</code> 函数；内部辅助类通过前向声明或私有嵌套类隐藏，彻底隔离则靠 Pimpl。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/adc-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(一)：引言与API基础</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
