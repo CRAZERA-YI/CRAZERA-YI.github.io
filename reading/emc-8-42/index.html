@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---Effective Modern C++(八)：条款42 考虑置入而非插入 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="条款42：考虑置入而非插入标准库容器的插入函数（如 push_back、insert）接收的是已经构造好的元素对象，当传入其他类型的实参时不得不先构造再销毁一个临时对象；而置入函数（如 emplace_back、emplace）接收的是元素构造函数的参数，利用完美转发直接在容器内存中原地构造。但置入并非总是更快，而且在资源管理和 explicit 构造函数上有两个大坑。 1. 插入（Inserti">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---Effective Modern C++(八)：条款42 考虑置入而非插入">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/emc-8-42/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="条款42：考虑置入而非插入标准库容器的插入函数（如 push_back、insert）接收的是已经构造好的元素对象，当传入其他类型的实参时不得不先构造再销毁一个临时对象；而置入函数（如 emplace_back、emplace）接收的是元素构造函数的参数，利用完美转发直接在容器内存中原地构造。但置入并非总是更快，而且在资源管理和 explicit 构造函数上有两个大坑。 1. 插入（Inserti">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-05T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-05T05:51:10.089Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="现代C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-05T18:00:00+08:00">
+      December 5, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---Effective Modern C++(八)：条款42 考虑置入而非插入</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="条款42：考虑置入而非插入"><a href="#条款42：考虑置入而非插入" class="headerlink" title="条款42：考虑置入而非插入"></a>条款42：考虑置入而非插入</h1><p>标准库容器的插入函数（如 <code>push_back</code>、<code>insert</code>）接收的是<strong>已经构造好的元素对象</strong>，当传入其他类型的实参时不得不先构造再销毁一个临时对象；而置入函数（如 <code>emplace_back</code>、<code>emplace</code>）接收的是<strong>元素构造函数的参数</strong>，利用完美转发直接在容器内存中原地构造。但置入并非总是更快，而且在资源管理和 <code>explicit</code> 构造函数上有两个大坑。</p>
+<h2 id="1-插入（Insertion）为什么会产生临时对象"><a href="#1-插入（Insertion）为什么会产生临时对象" class="headerlink" title="1. 插入（Insertion）为什么会产生临时对象"></a>1. 插入（Insertion）为什么会产生临时对象</h2><p>看一段最平常的代码：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">std::vector&lt;std::string&gt; vs;</span><br><span class="line">vs.<span class="built_in">push_back</span>(<span class="string">&quot;xyzzy&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>容器里装的是 <code>std::string</code>，而你传进去的是字符串字面量 <code>const char[6]</code>。<code>std::vector&lt;std::string&gt;::push_back</code> 只有两个重载：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">push_back</span><span class="params">(<span class="type">const</span> std::string&amp; x)</span></span>;   <span class="comment">// 左值重载</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">push_back</span><span class="params">(std::string&amp;&amp; x)</span></span>;        <span class="comment">// 右值重载</span></span><br></pre></td></tr></table></figure>
+
+<p>因为类型不匹配，编译器在 <code>vs.push_back(&quot;xyzzy&quot;);</code> 处必须生成等价于下面的代码：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vs.<span class="built_in">push_back</span>(std::<span class="built_in">string</span>(<span class="string">&quot;xyzzy&quot;</span>));</span><br></pre></td></tr></table></figure>
+
+<p>这一行实际上干了三件事：</p>
+<ol>
+<li>从 <code>&quot;xyzzy&quot;</code> 构造一个<strong>临时 <code>std::string</code> 对象</strong>；</li>
+<li>把这个临时对象通过移动构造函数移进 <code>vs</code> 的内存中；</li>
+<li><strong>销毁</strong>刚才那个临时 <code>std::string</code> 对象。</li>
+</ol>
+<p>明明我们只想在 <code>vs</code> 末尾直接用 <code>&quot;xyzzy&quot;</code> 构造一个 <code>std::string</code>，却白白多出了一次临时对象的构造、一次移动和一次临时对象的析构！</p>
+<h2 id="2-置入（Emplacement）是怎么消除临时对象的"><a href="#2-置入（Emplacement）是怎么消除临时对象的" class="headerlink" title="2. 置入（Emplacement）是怎么消除临时对象的"></a>2. 置入（Emplacement）是怎么消除临时对象的</h2><p>把 <code>push_back</code> 换成 <code>emplace_back</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vs.<span class="built_in">emplace_back</span>(<span class="string">&quot;xyzzy&quot;</span>);   <span class="comment">// 直接在 vs 内部用 &quot;xyzzy&quot; 原地构造 std::string</span></span><br></pre></td></tr></table></figure>
+
+<p><code>emplace_back</code> 用了可变参数模板 + 完美转发。它不要求你先造好一个 <code>std::string</code> 传进来，而是直接把 <code>&quot;xyzzy&quot;</code> 原封不动地转发给 <code>vs</code> 内存槽位上的 <code>std::string</code> 构造函数。<strong>没有任何临时对象被创建或销毁！</strong></p>
+<p>所有的标准容器插入函数都有对应的置入版本：</p>
+<ul>
+<li><code>push_back</code> → <code>emplace_back</code></li>
+<li><code>push_front</code> → <code>emplace_front</code></li>
+<li><code>insert</code> → <code>emplace</code>（关联容器带位置提示的 <code>insert</code> → <code>emplace_hint</code>；<code>std::forward_list::insert_after</code> → <code>emplace_after</code>）</li>
+</ul>
+<p>即使你传进去的本来就已经是一个 <code>std::string</code> 对象（比如 <code>std::string queenOfDisco(&quot;Donna Summer&quot;);</code>），<code>vs.emplace_back(queenOfDisco)</code> 和 <code>vs.push_back(queenOfDisco)</code> 做的事情也完全一样。换言之：<strong>置入能做插入能做的所有事，有时还更快。</strong></p>
+<h2 id="3-置入比插入更快的三个启发式条件"><a href="#3-置入比插入更快的三个启发式条件" class="headerlink" title="3. 置入比插入更快的三个启发式条件"></a>3. 置入比插入更快的三个启发式条件</h2><p>理论上置入不会比插入慢，但在工程中，当<strong>以下三个条件同时满足</strong>时，置入才大概率能带来显著的性能提升：</p>
+<h3 id="3-1-条件一：值是通过“构造”而非“赋值”加进容器的"><a href="#3-1-条件一：值是通过“构造”而非“赋值”加进容器的" class="headerlink" title="3.1 条件一：值是通过“构造”而非“赋值”加进容器的"></a>3.1 条件一：值是通过“构造”而非“赋值”加进容器的</h3><ul>
+<li>当你调 <code>vs.emplace_back(&quot;xyzzy&quot;)</code> 时，<code>vector</code> 末尾那块内存还是未初始化的裸内存，可以直接用 placement <code>new</code> <strong>原地构造</strong>。</li>
+<li>但如果你往 <code>vector</code> <strong>中间或开头</strong>已经被占用的位置置入呢？<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vs.<span class="built_in">emplace</span>(vs.<span class="built_in">begin</span>(), <span class="string">&quot;xyzzy&quot;</span>);   <span class="comment">// 往 vector 头部置入</span></span><br></pre></td></tr></table></figure>
+因为 <code>vs.begin()</code> 的位置上已经有现成的 <code>std::string</code> 对象了，绝大多数标准库实现在这里都是通过<strong>移动赋值（move assignment）<strong>把新值写进去的！而只要是移动赋值，右侧就必须先有一个源对象——也就是说，</strong><code>vs.emplace(vs.begin(), &quot;xyzzy&quot;)</code> 内部依然不得不先构造一个临时 <code>std::string</code> 对象</strong>，此时 <code>emplace</code> 相比 <code>insert</code> 没有任何优势！</li>
+<li>区分技巧：<strong>基于节点的容器</strong>（<code>std::list</code>、<code>std::set</code>、<code>std::map</code>、<code>std::unordered_map</code> 等）每次添加元素都是新分配节点并<strong>构造</strong>；而连续内存容器（<code>std::vector</code>、<code>std::deque</code>、<code>std::string</code>）只有 <code>emplace_back</code>（以及 <code>deque</code> 的 <code>emplace_front</code>）才能保证一定是构造而非赋值。</li>
+</ul>
+<h3 id="3-2-条件二：传入的实参类型与容器元素类型不同"><a href="#3-2-条件二：传入的实参类型与容器元素类型不同" class="headerlink" title="3.2 条件二：传入的实参类型与容器元素类型不同"></a>3.2 条件二：传入的实参类型与容器元素类型不同</h3><p>如前所述，向 <code>vector&lt;string&gt;</code> 传 <code>const char*</code>（类型不同）时置入能省掉临时对象；如果传的本来就是 <code>std::string</code>（类型相同），置入和插入性能没有区别。</p>
+<h3 id="3-3-条件三：容器不太可能因为重复而拒绝新值"><a href="#3-3-条件三：容器不太可能因为重复而拒绝新值" class="headerlink" title="3.3 条件三：容器不太可能因为重复而拒绝新值"></a>3.3 条件三：容器不太可能因为重复而拒绝新值</h3><p>对于不允许重复键的关联容器（如 <code>std::set</code>、<code>std::map</code>、<code>std::unordered_set</code>），为了检测你置入的新值是不是已经存在了，<code>emplace</code> 的实现必须<strong>先分配一个新节点并在里面原地构造出该对象</strong>，然后拿这个新节点去跟容器里已有的节点比对；如果发现重复了，再把刚建好的新节点析构释放掉！</p>
+<p>这意味着：如果插入时<strong>经常遇到重复值被拒绝</strong>，<code>emplace</code> 照样每次都要创建并销毁一个无用的节点对象，并不比 <code>insert</code> 省开销。</p>
+<h2 id="4-使用置入函数的两大禁忌（大坑）"><a href="#4-使用置入函数的两大禁忌（大坑）" class="headerlink" title="4. 使用置入函数的两大禁忌（大坑）"></a>4. 使用置入函数的两大禁忌（大坑）</h2><p>在准备无脑把代码里的 <code>push_back</code>&#x2F;<code>insert</code> 替换成 <code>emplace_back</code>&#x2F;<code>emplace</code> 之前，必须小心以下两个大坑。</p>
+<h3 id="4-1-大坑一：资源管理类的异常安全漏洞（内存泄漏！）"><a href="#4-1-大坑一：资源管理类的异常安全漏洞（内存泄漏！）" class="headerlink" title="4.1 大坑一：资源管理类的异常安全漏洞（内存泄漏！）"></a>4.1 大坑一：资源管理类的异常安全漏洞（内存泄漏！）</h3><p>假设你有一个存放 <code>std::shared_ptr&lt;Widget&gt;</code> 的 <code>std::list</code>，并且需要使用自定义删除器 <code>killWidget</code>（所以不能用 <code>make_shared</code>，见条款21）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">std::list&lt;std::shared_ptr&lt;Widget&gt;&gt; ptrs;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">killWidget</span><span class="params">(Widget* pWidget)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<p>如果用 <strong><code>push_back</code>（插入）</strong>，你必须先把 <code>shared_ptr</code> 造出来，标准的异常安全写法是：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ptrs.<span class="built_in">push_back</span>(&#123; <span class="keyword">new</span> Widget, killWidget &#125;);</span><br></pre></td></tr></table></figure>
+
+<p>即使在 <code>push_back</code> 内部为 <code>std::list</code> 分配新链表节点时抛出 <code>std::bad_alloc</code> 内存不足异常，因为在进 <code>push_back</code> 之前，临时对象 <code>std::shared_ptr&lt;Widget&gt;</code> <strong>就已经构造完毕接管了 <code>new Widget</code> 的所有权</strong>，栈展开销毁这个临时 <code>shared_ptr</code> 时会自动调用 <code>killWidget</code> 释放 <code>Widget</code>，<strong>不会泄漏</strong>。</p>
+<p>但如果为了“省掉临时 <code>shared_ptr</code>”而改用 <strong><code>emplace_back</code>（置入）</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ptrs.<span class="built_in">emplace_back</span>(<span class="keyword">new</span> Widget, killWidget);   <span class="comment">// 严重隐患：可能泄漏 Widget！</span></span><br></pre></td></tr></table></figure>
+
+<p>看看执行顺序发生了什么变化：</p>
+<ol>
+<li>先求值实参 <code>new Widget</code>，在堆上分配了一个裸指针 <code>Widget*</code>（<strong>此时还没有任何 <code>shared_ptr</code> 接管它！</strong>）。</li>
+<li>进入 <code>emplace_back</code>，<code>std::list</code> 尝试在堆上<strong>分配一个新的链表节点</strong>，准备稍后在节点里原地构造 <code>shared_ptr</code>。</li>
+<li><strong>糟糕！分配链表节点时内存不足，抛出了 <code>std::bad_alloc</code> 异常！</strong></li>
+<li><code>shared_ptr</code> 的构造函数根本还没来得及被调用！第 1 步 <code>new</code> 出来的那个 <code>Widget</code> 彻底沦为无人认领的孤儿，且 <code>killWidget</code> 永远不会被调用——<strong>资源直接泄漏</strong>！</li>
+</ol>
+<p><strong>铁律</strong>：对于像 <code>std::shared_ptr</code>、<code>std::unique_ptr</code> 这样的资源管理类，<strong>绝对不要把 <code>new</code> 表达式直接传给 <code>emplace_back</code>&#x2F;<code>emplace</code></strong>！老老实实先在独立语句里造好智能指针，再 <code>std::move</code> 进去：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">std::shared_ptr&lt;Widget&gt; <span class="title">spw</span><span class="params">(<span class="keyword">new</span> Widget, killWidget)</span></span>;   <span class="comment">// 先让智能指针安全接管裸指针</span></span><br><span class="line">ptrs.<span class="built_in">push_back</span>(std::<span class="built_in">move</span>(spw));                        <span class="comment">// 或者 ptrs.emplace_back(std::move(spw));</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-大坑二：绕过-explicit-构造函数检查"><a href="#4-2-大坑二：绕过-explicit-构造函数检查" class="headerlink" title="4.2 大坑二：绕过 explicit 构造函数检查"></a>4.2 大坑二：绕过 <code>explicit</code> 构造函数检查</h3><p>C++11 的正则表达式类 <code>std::regex</code> 可以从 <code>const char*</code> 构造，但由于编译正则表达式开销很大，标准把 <code>std::regex(const char*)</code> 构造函数声明成了 <strong><code>explicit</code></strong>，防止程序员不小心发生隐式转换：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">std::regex r1 = <span class="literal">nullptr</span>;   <span class="comment">// 复制初始化（copy initialization）：编译失败！（因为构造函数是 explicit）</span></span><br><span class="line"><span class="function">std::regex <span class="title">r2</span><span class="params">(<span class="literal">nullptr</span>)</span></span>;    <span class="comment">// 直接初始化（direct initialization）：居然能编译通过！运行期未定义行为崩溃！</span></span><br></pre></td></tr></table></figure>
+
+<p>现在看看往 <code>std::vector&lt;std::regex&gt; regexes</code> 里加一个 <code>nullptr</code> 时，<code>push_back</code> 和 <code>emplace_back</code> 的截然不同表现：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">std::vector&lt;std::regex&gt; regexes;</span><br><span class="line"></span><br><span class="line">regexes.<span class="built_in">push_back</span>(<span class="literal">nullptr</span>);      <span class="comment">// 编译失败！push_back 要求隐式转换（复制初始化），被 explicit 拦住！</span></span><br><span class="line">regexes.<span class="built_in">emplace_back</span>(<span class="literal">nullptr</span>);   <span class="comment">// 编译通过！emplace_back 在底层用的是直接初始化 std::regex(nullptr)，直接绕过了 explicit 防线，运行期当场崩溃！</span></span><br></pre></td></tr></table></figure>
+
+<p>因为置入函数在底层是直接调用构造函数（直接初始化），它会<strong>无视 <code>explicit</code> 的保护</strong>。写 <code>emplace</code> 时，一定要仔细检查传入的实参是不是真的你想要调用的那个构造函数参数。</p>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/moderncpp/" class="tag">#现代C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/emc-8-41/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---Effective Modern C++(八)：条款41 对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

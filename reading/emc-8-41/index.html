@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---Effective Modern C++(八)：条款41 对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="条款41：对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递如果一个函数无论如何都要在内部拷贝一份形参（比如把名字存进成员变量容器里），而且该形参类型既可拷贝、移动又很廉价（如 std::string），那么“按值传参 + std::move”只比最优方案多花一次极其廉价的移动操作，却能省去维护多个重载或暴露模板的麻烦。但必须看清标题里的四个限定条件。 1. 三种写法的成本与维护性对比假设 W">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---Effective Modern C++(八)：条款41 对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/emc-8-41/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="条款41：对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递如果一个函数无论如何都要在内部拷贝一份形参（比如把名字存进成员变量容器里），而且该形参类型既可拷贝、移动又很廉价（如 std::string），那么“按值传参 + std::move”只比最优方案多花一次极其廉价的移动操作，却能省去维护多个重载或暴露模板的麻烦。但必须看清标题里的四个限定条件。 1. 三种写法的成本与维护性对比假设 W">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-05T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-05T05:43:02.300Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="现代C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-05T12:00:00+08:00">
+      December 5, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---Effective Modern C++(八)：条款41 对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="条款41：对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递"><a href="#条款41：对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递" class="headerlink" title="条款41：对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递"></a>条款41：对于可拷贝、移动成本低且总是被拷贝的形参，考虑按值传递</h1><p>如果一个函数无论如何都要在内部拷贝一份形参（比如把名字存进成员变量容器里），而且该形参类型既可拷贝、移动又很廉价（如 <code>std::string</code>），那么“按值传参 + <code>std::move</code>”只比最优方案多花一次极其廉价的移动操作，却能省去维护多个重载或暴露模板的麻烦。但必须看清标题里的四个限定条件。</p>
+<h2 id="1-三种写法的成本与维护性对比"><a href="#1-三种写法的成本与维护性对比" class="headerlink" title="1. 三种写法的成本与维护性对比"></a>1. 三种写法的成本与维护性对比</h2><p>假设 <code>Widget</code> 有一个 <code>addName</code> 成员函数，要把传入的 <code>newName</code> 存进内部的 <code>std::vector&lt;std::string&gt; names</code> 里。为了让左值实参走拷贝、右值实参走移动，你有三种写法：</p>
+<h3 id="1-1-方案一：重载左值引用与右值引用"><a href="#1-1-方案一：重载左值引用与右值引用" class="headerlink" title="1.1 方案一：重载左值引用与右值引用"></a>1.1 方案一：重载左值引用与右值引用</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Widget</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  <span class="function"><span class="type">void</span> <span class="title">addName</span><span class="params">(<span class="type">const</span> std::string&amp; newName)</span>      <span class="comment">// 接收左值：拷贝一次</span></span></span><br><span class="line"><span class="function">  </span>&#123; names.<span class="built_in">push_back</span>(newName); &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="type">void</span> <span class="title">addName</span><span class="params">(std::string&amp;&amp; newName)</span>           <span class="comment">// 接收右值：移动一次</span></span></span><br><span class="line"><span class="function">  </span>&#123; names.<span class="built_in">push_back</span>(std::<span class="built_in">move</span>(newName)); &#125;</span><br><span class="line">  ...</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">  std::vector&lt;std::string&gt; names;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>性能</strong>：传左值 <strong>1 次拷贝</strong>，传右值 <strong>1 次移动</strong>。</li>
+<li><strong>缺点</strong>：一个功能要写和注释两个函数，如果有 $n$ 个参数就要写 $2^n$ 个重载。</li>
+</ul>
+<h3 id="1-2-方案二：使用万能引用模板"><a href="#1-2-方案二：使用万能引用模板" class="headerlink" title="1.2 方案二：使用万能引用模板"></a>1.2 方案二：使用万能引用模板</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Widget</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  <span class="function"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</span></span><br><span class="line"><span class="function">  <span class="type">void</span> <span class="title">addName</span><span class="params">(T&amp;&amp; newName)</span></span></span><br><span class="line"><span class="function">  </span>&#123; names.<span class="built_in">push_back</span>(std::forward&lt;T&gt;(newName)); &#125;</span><br><span class="line">  ...</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>性能</strong>：最高（传字符串字面量甚至连临时 <code>std::string</code> 都不用建，直接在 <code>vector</code> 里原地构造）。</li>
+<li><strong>缺点</strong>：实现必须放进头文件；不同的实参类型会实例化出一堆函数导致目标代码膨胀；有些实参不能完美转发；一旦传错类型报错信息极其恐怖</li>
+</ul>
+<h3 id="1-3-方案三：按值传参-std-move"><a href="#1-3-方案三：按值传参-std-move" class="headerlink" title="1.3 方案三：按值传参 + std::move"></a>1.3 方案三：按值传参 + <code>std::move</code></h3><p>在 C++98 里大家都知道“不要按值传对象”，但在 C++11 里，由于有了移动语义，按值传参对右值实参其实是移动构造：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Widget</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  <span class="function"><span class="type">void</span> <span class="title">addName</span><span class="params">(std::string newName)</span>             <span class="comment">// 左值实参拷贝构造 newName，右值实参移动构造 newName</span></span></span><br><span class="line"><span class="function">  </span>&#123; names.<span class="built_in">push_back</span>(std::<span class="built_in">move</span>(newName)); &#125;      <span class="comment">// 再把 newName 移动进 vector</span></span><br><span class="line">  ...</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>看看它的成本：</p>
+<ul>
+<li>传左值：构造形参 <code>newName</code> 花 1 次拷贝，移进 <code>names</code> 花 1 次移动 → <strong>1 次拷贝 + 1 次移动</strong>。</li>
+<li>传右值：构造形参 <code>newName</code> 花 1 次移动，移进 <code>names</code> 花 1 次移动 → <strong>2 次移动</strong>。</li>
+</ul>
+<p>和方案一对比，按值传参无论对左值还是右值，<strong>都只多花了 1 次移动操作</strong>！但换来的是只需写一个普通非模板函数，没有代码膨胀，也没有恶心报错。</p>
+<h2 id="2-拆解标题里的四个严格前提"><a href="#2-拆解标题里的四个严格前提" class="headerlink" title="2. 拆解标题里的四个严格前提"></a>2. 拆解标题里的四个严格前提</h2><p>为什么标题写得这么保守——“对于<strong>可拷贝</strong>、<strong>移动成本低</strong>且<strong>总是被拷贝</strong>的形参，<strong>考虑</strong>按值传递”？因为缺任何一个条件，按值传递都不是好主意。</p>
+<h3 id="2-1-前提一：必须是“可拷贝（copyable）”的形参"><a href="#2-1-前提一：必须是“可拷贝（copyable）”的形参" class="headerlink" title="2.1 前提一：必须是“可拷贝（copyable）”的形参"></a>2.1 前提一：必须是“可拷贝（copyable）”的形参</h3><p>如果形参是<strong>只移类型</strong>（move-only，如 <code>std::unique_ptr</code>），它根本没有左值拷贝这回事，按引用重载本来就只需要写<strong>一个</strong>右值引用版本：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Widget</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  <span class="function"><span class="type">void</span> <span class="title">setPtr</span><span class="params">(std::unique_ptr&lt;std::string&gt;&amp;&amp; ptr)</span>   <span class="comment">// 按右值引用传：一共只需 1 次移动</span></span></span><br><span class="line"><span class="function">  </span>&#123; p = std::<span class="built_in">move</span>(ptr); &#125;</span><br><span class="line">  ...</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">  std::unique_ptr&lt;std::string&gt; p;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>如果你对只移类型也按值传参 <code>void setPtr(std::unique_ptr&lt;std::string&gt; ptr)</code>，依然只能传右值，却平白无故把 1 次移动变成了 <strong>2 次移动</strong>，纯属多此一举</p>
+<h3 id="2-2-前提二：必须是“移动成本低（cheap-to-move）”"><a href="#2-2-前提二：必须是“移动成本低（cheap-to-move）”" class="headerlink" title="2.2 前提二：必须是“移动成本低（cheap to move）”"></a>2.2 前提二：必须是“移动成本低（cheap to move）”</h3><p>既然按值传参会多出 1 次移动操作，如果这个类型的移动成本并不低（比如条款29提过的 <code>std::array</code>），多一次移动就等于多一次全量拷贝，绝对不能按值传。</p>
+<h3 id="2-3-前提三：形参在函数内部“总是被拷贝（always-copied）”"><a href="#2-3-前提三：形参在函数内部“总是被拷贝（always-copied）”" class="headerlink" title="2.3 前提三：形参在函数内部“总是被拷贝（always copied）”"></a>2.3 前提三：形参在函数内部“总是被拷贝（always copied）”</h3><p>如果函数内部有一条提前退出的检查分支，并不是每次调用都会拷贝该形参：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">Widget::addName</span><span class="params">(std::string newName)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">  <span class="keyword">if</span> ((newName.<span class="built_in">length</span>() &gt;= minLen) &amp;&amp; (newName.<span class="built_in">length</span>() &lt;= maxLen)) &#123;</span><br><span class="line">    names.<span class="built_in">push_back</span>(std::<span class="built_in">move</span>(newName));</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>一旦传入的字符串长度不合法，函数什么都没存就返回了。如果按引用传参，不合法时 <strong>0 次拷贝</strong>；而按值传参在进入函数体之前就已经无条件构造并随后析构了一个 <code>std::string</code>（多花一次堆内存分配与释放</p>
+<h3 id="2-4-前提四：为什么就算前三条都满足，也只是“考虑（consider）”？"><a href="#2-4-前提四：为什么就算前三条都满足，也只是“考虑（consider）”？" class="headerlink" title="2.4 前提四：为什么就算前三条都满足，也只是“考虑（consider）”？"></a>2.4 前提四：为什么就算前三条都满足，也只是“考虑（consider）”？</h3><p>因为<strong>通过构造函数拷贝</strong>和<strong>通过赋值运算符拷贝</strong>，性能可能完全不同！</p>
+<ul>
+<li>前面 <code>addName</code> 是往 <code>vector</code> 里 <code>push_back</code> 新元素，属于<strong>通过构造函数拷贝</strong>，确实每次都要分配新内存。</li>
+<li>但如果函数内部是通过**赋值（assignment）**来保存形参呢？看一个修改密码的类：<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Password</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">  <span class="function"><span class="keyword">explicit</span> <span class="title">Password</span><span class="params">(std::string pwd)</span>          <span class="comment">// 构造函数：按值传参没问题</span></span></span><br><span class="line"><span class="function">  : text(std::move(pwd)) &#123;</span>&#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="type">void</span> <span class="title">changeTo</span><span class="params">(<span class="type">const</span> std::string&amp; newPwd)</span>    <span class="comment">// 赋值更新：按 const&amp; 传参可能比按值快得多</span></span></span><br><span class="line"><span class="function">  </span>&#123; text = newPwd; &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">  std::string text;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+为什么 <code>changeTo</code> 用 <code>const std::string&amp;</code> 反而可能比按值传参快得多？<br>因为成员变量 <code>text</code> 里原本就已经分配有一块堆缓冲区了！如果新密码左值 <code>newPwd</code> 的长度不超过 <code>text</code> 现有的 <code>capacity()</code>，那么 <code>text = newPwd</code> 可以<strong>直接复用 <code>text</code> 原有的堆内存</strong>，实现了 <strong>0 次堆内存分配</strong>！<br>相反，如果你把 <code>changeTo</code> 写成按值传参 <code>void changeTo(std::string newPwd)</code>，在构造形参 <code>newPwd</code> 时就<strong>强制触发了一次全新的堆内存分配</strong>，再 <code>text = std::move(newPwd)</code> 时又触发一次对旧 <code>text</code> 缓冲区的<strong>堆内存释放</strong>！多出来的不是一次指针移动，而是一整套 <code>new</code> + <code>delete</code>！</li>
+</ul>
+<p>此外还有两个不能按值传参的理由：</p>
+<ol>
+<li><strong>调用链累积开销</strong>：如果函数 A 按值传给 B，B 又按值传给 C，多出来的移动次数会一层层累加。</li>
+<li><strong>对象切片（Slicing Problem）</strong>：如果形参是基类类型（且可能传入派生类对象），<strong>绝对不能按值传递</strong>，否则派生类部分会被直接切掉。</li>
+</ol>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/moderncpp/" class="tag">#现代C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/emc-8-42/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---Effective Modern C++(八)：条款42 考虑置入而非插入</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/emc-7-40/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---Effective Modern C++(七)：条款40 对并发用 std::atomic，对特种内存用 volatile</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
