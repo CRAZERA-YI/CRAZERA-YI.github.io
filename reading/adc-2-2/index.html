@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(二-2)：最小完备与易于使用 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="最小完备与易于使用在明确领域模型与信息隐藏之后，API 设计必须在“功能完备”与“接口极简”之间取得平衡，并确保调用方直觉上手、难以误用、行为正交、资源自动托管且跨平台一致。 1. 最小完备（Minimally Complete）“最小完备”要求 API 覆盖全部核心需求，同时遵循奥卡姆剃刀原则做到尽可能精简（as small as feasible, but no smaller），让接口能轻松">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(二-2)：最小完备与易于使用">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-2-2/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="最小完备与易于使用在明确领域模型与信息隐藏之后，API 设计必须在“功能完备”与“接口极简”之间取得平衡，并确保调用方直觉上手、难以误用、行为正交、资源自动托管且跨平台一致。 1. 最小完备（Minimally Complete）“最小完备”要求 API 覆盖全部核心需求，同时遵循奥卡姆剃刀原则做到尽可能精简（as small as feasible, but no smaller），让接口能轻松">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-07T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-07T05:23:15.122Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-07T12:00:00+08:00">
+      December 7, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(二-2)：最小完备与易于使用</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="最小完备与易于使用"><a href="#最小完备与易于使用" class="headerlink" title="最小完备与易于使用"></a>最小完备与易于使用</h1><p>在明确领域模型与信息隐藏之后，API 设计必须在“功能完备”与“接口极简”之间取得平衡，并确保调用方直觉上手、难以误用、行为正交、资源自动托管且跨平台一致。</p>
+<h2 id="1-最小完备（Minimally-Complete）"><a href="#1-最小完备（Minimally-Complete）" class="headerlink" title="1. 最小完备（Minimally Complete）"></a>1. 最小完备（Minimally Complete）</h2><p>“最小完备”要求 API 覆盖全部核心需求，同时遵循奥卡姆剃刀原则做到尽可能精简（<em>as small as feasible, but no smaller</em>），让接口能轻松装进调用者的心智模型。</p>
+<h3 id="1-1-不要过度承诺"><a href="#1-1-不要过度承诺" class="headerlink" title="1.1 不要过度承诺"></a>1.1 不要过度承诺</h3><p>每一个公开的类与方法都是终身维护承诺：<strong>发布后新增接口容易，删除或修改既有接口却代价高昂。</strong> 面对“以后也许用得上”的过度设计冲动，准则就是 <strong>When in doubt, leave it out</strong>：预想的通用需求未必发生；即便发生，日后基于真实反馈再向简单接口增量扩展，远比砍掉复杂接口容易。</p>
+<h3 id="1-2-避免重复（DRY）与适度重构"><a href="#1-2-避免重复（DRY）与适度重构" class="headerlink" title="1.2 避免重复（DRY）与适度重构"></a>1.2 避免重复（DRY）与适度重构</h3><p>DRY（单一数据源与单一职责）旨在将数据和行为集中于一处，常见手段包括函数重构、类层次抽象、依赖注入与自动化代码生成。但也要避免过早抽象（AHA），遵循 Martin Fowler 的三次法则（WET：重复两次尚可，第三次再抽象）。同时，DRY 不反对基于已有原语提供更友好的便捷入口（如 C++20 容器在 <code>find() != end()</code> 之上增加 <code>contains()</code>），只要底层数据源仍然唯一即可。</p>
+<h3 id="1-3-分层提供便捷-API"><a href="#1-3-分层提供便捷-API" class="headerlink" title="1.3 分层提供便捷 API"></a>1.3 分层提供便捷 API</h3><p>核心类追求“原语性（Primitiveness）”，只保留必须接触内部状态的最小操作集；而高频简单任务需要便捷封装避免调用方复制样板代码。解法是<strong>渐进式披露（Progressive Disclosure）——将便捷层完全独立于核心库之外</strong>。正如 OpenGL 核心库专注底层图元绘制，而完全独立的辅助库 GLU（仅调用 OpenGL 公开接口）用三行 <code>gluSphere()</code> 即可画球，GLUT 则进一步封装窗口与事件：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// GLU 作为独立高层便捷层，不侵入核心 OpenGL 接口</span></span><br><span class="line">GLUquadric *qobj = <span class="built_in">gluNewQuadric</span>();</span><br><span class="line"><span class="built_in">gluSphere</span>(qobj, radius, slices, stacks);</span><br><span class="line"><span class="built_in">gluDeleteQuadric</span>(qobj);</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-4-审慎添加虚函数"><a href="#1-4-审慎添加虚函数" class="headerlink" title="1.4 审慎添加虚函数"></a>1.4 审慎添加虚函数</h3><p>将方法声明为 <code>virtual</code> 会带来一系列工程隐患与 C++ 成本：</p>
+<ul>
+<li><strong>脆弱基类与失控风险</strong>：基类微调可能破坏未知子类假设；子类覆写可能漏锁破坏线程安全、漏调联动方法或直接 <code>delete this</code>；</li>
+<li><strong>运行期与 ABI 代价</strong>：每次调用需查虚表，对象增大一个指针，通常难以内联，且<strong>增删或重排虚函数会直接破坏二进制兼容性（ABI）</strong>；</li>
+<li><strong>重载隐藏</strong>：子类覆写同名函数会隐藏基类所有重载版本。</li>
+</ul>
+<p>除非明确需要“is-a”多态扩展，否则不要轻易使用 <code>virtual</code>。若必须开放继承，务必遵守：</p>
+<ul>
+<li>（1）含虚函数则析构函数必须 <code>virtual</code>；</li>
+<li>（2）文档化方法间的内部互调依赖；</li>
+<li>（3）绝不在构造或析构函数中调用虚函数。</li>
+</ul>
+<h2 id="2-易于使用（Easy-to-Use）"><a href="#2-易于使用（Easy-to-Use）" class="headerlink" title="2. 易于使用（Easy to Use）"></a>2. 易于使用（Easy to Use）</h2><p>接口应当遵守<strong>最小惊讶原则</strong>，尽量自文档化并让简单用例足够直接。</p>
+<h3 id="2-1-可发现性与难以误用"><a href="#2-1-可发现性与难以误用" class="headerlink" title="2.1 可发现性与难以误用"></a>2.1 可发现性与难以误用</h3><p>良好的命名与符合直觉的对象模型能提升可发现性，应<strong>尽量避免随意缩写</strong>（以免用户纠结 <code>GetCurrValue</code> 还是 <code>GetCurVal</code>）。更重要的是遵从 Scott Meyers 的首要准则——<strong>使接口难以被误用</strong>，借助强类型系统在编译期拦截参数顺序错误或非法选项：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 反例：同类型 bool 极易传反，调用处 FindString(text, true, false) 晦涩难懂</span></span><br><span class="line"><span class="function">std::string <span class="title">FindString</span><span class="params">(<span class="type">const</span> std::string &amp;text, <span class="type">bool</span> search_forward, <span class="type">bool</span> case_sensitive)</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 正例：使用 C++11 enum class 强类型枚举，传反直接编译报错</span></span><br><span class="line"><span class="keyword">enum class</span> <span class="title class_">SearchDirection</span> &#123; Forward, Backward &#125;;</span><br><span class="line"><span class="keyword">enum class</span> <span class="title class_">CaseSensitivity</span> &#123; Sensitive, Insensitive &#125;;</span><br><span class="line"></span><br><span class="line"><span class="function">std::string <span class="title">FindString</span><span class="params">(<span class="type">const</span> std::string &amp;text,</span></span></span><br><span class="line"><span class="params"><span class="function">                       SearchDirection direction,</span></span></span><br><span class="line"><span class="params"><span class="function">                       CaseSensitivity case_sensitivity)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<p>对于 <code>Date(int year, int month, int day)</code> 这类易混淆的多整型参数，可进一步引入轻量包装类（<code>explicit</code> 构造 + 静态工厂如 <code>Month::Jul()</code>）在编译期锁定参数顺序；C++11 用户自定义字面量（如 <code>100.0_degC</code>）同样可用于防止单位误用。</p>
+<h3 id="2-2-一致性（Consistent）"><a href="#2-2-一致性（Consistent）" class="headerlink" title="2.2 一致性（Consistent）"></a>2.2 一致性（Consistent）</h3><p>一致性覆盖命名词汇、参数顺序、错误处理与行业惯例：</p>
+<ul>
+<li>选定 <code>Begin</code>&#x2F;<code>End</code> 就不要混用 <code>Start</code>&#x2F;<code>Finish</code>；</li>
+<li>保持同类函数参数顺序一致（引以为戒：C 标准库 <code>bcopy(src, dst, n)</code> 与 <code>strncpy(dst, src, n)</code> 方向相反，<code>read</code> 将 fd 放首参而 <code>fgets</code> 放末参）；</li>
+<li>模仿标准库静态多态风格（如各容器虽无共同基类但统一提供 <code>size()</code> 与迭代器），或用模板类保障特化版本接口一致，并避免为一件事提供两套等价入口。</li>
+</ul>
+<h3 id="2-3-正交性（Orthogonal）"><a href="#2-3-正交性（Orthogonal）" class="headerlink" title="2.3 正交性（Orthogonal）"></a>2.3 正交性（Orthogonal）</h3><p>API 正交意味着<strong>方法没有隐蔽副作用，独立概念互不干扰</strong>。反例是劣质旅馆的淋浴旋钮：<code>SetPower()</code> 在调节水压时顺带线性&#x2F;非线性改变水温 <code>mTemperature</code>，导致某些水压水温组合永远无法达成且修改一处波及另一处。正交的 <code>IdealShower</code> 应拆分独立的 <code>SetTemperature()</code> 与 <code>SetPower()</code>；标准库中泛型算法独立于任意容器也是正交典范。</p>
+<h3 id="2-4-健壮的资源管理（RAII-与智能指针）"><a href="#2-4-健壮的资源管理（RAII-与智能指针）" class="headerlink" title="2.4 健壮的资源管理（RAII 与智能指针）"></a>2.4 健壮的资源管理（RAII 与智能指针）</h3><p>裸指针极易导致空解引用、重复释放、野指针、分配器混用与内存泄漏。现代 C++ API 应通过 C++11 智能指针明确所有权：</p>
+<ul>
+<li>返回动态分配对象或转移&#x2F;共享所有权时，返回 <code>std::shared_ptr</code> 或 <code>std::unique_ptr</code>；</li>
+<li>API 内部保留所有权仅允许外部探测访问时，返回 <code>std::weak_ptr</code>。</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> MyObjectPtr = std::shared_ptr&lt;MyObject&gt;;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyObject</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">static</span> MyObjectPtr <span class="title">CreateInstance</span><span class="params">()</span> </span>&#123; <span class="keyword">return</span> std::<span class="built_in">make_shared</span>&lt;MyObject&gt;(); &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>对锁、文件句柄等一切资源，贯彻 <strong>RAII（获取即初始化）</strong>——构造获取、析构自动释放（如 <code>std::lock_guard</code> &#x2F; <code>std::scoped_lock</code>），防止提前 <code>return</code> 或异常引发死锁：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">SetName</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">locker</span><span class="params">(mMutex)</span></span>; <span class="comment">// 任何路径退出函数均自动解锁</span></span><br><span class="line">    <span class="keyword">if</span> (name.<span class="built_in">empty</span>()) <span class="keyword">return</span>;</span><br><span class="line">    mName = name;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>注意析构函数无返回值且不应抛异常，若释放资源需检查错误并重试，可辅以显式 <code>Release()</code> 方法。</p>
+<h3 id="2-5-平台无关性"><a href="#2-5-平台无关性" class="headerlink" title="2.5 平台无关性"></a>2.5 平台无关性</h3><p><strong>严禁在公开头文件中使用平台相关的 <code>#if</code> &#x2F; <code>#ifdef</code></strong>（或 Debug&#x2F;Release 条件宏），防止 API 在不同平台暴露不同符号而迫使调用方同步写满条件编译。应保持公开接口全平台一致，将 <code>#ifdef</code> 隐藏在 <code>.cpp</code> 的能力探测函数中（如 <code>HasGPS()</code>）；必要时对原生系统句柄（如窗口句柄）采用 <code>void *</code> 跨平台统一返回（如 OpenCV 的 <code>cvGetWindowHandle()</code>）。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MobilePhone</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">HasGPS</span><span class="params">()</span> <span class="type">const</span></span>; <span class="comment">// 平台判断隐藏在 .cpp 实现中</span></span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">GetGPSLocation</span><span class="params">(<span class="type">double</span> &amp;lat, <span class="type">double</span> &amp;lon)</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-核心要点"><a href="#3-核心要点" class="headerlink" title="3. 核心要点"></a>3. 核心要点</h2><ul>
+<li><strong>拿不准就先留白，便捷层独立外挂</strong>：核心 API 保持最小原语集，便捷封装以独立模块或辅助库形式分层构建。</li>
+<li><strong>谨慎开放 <code>virtual</code></strong>：避免脆弱基类与 ABI 锁定；如必须继承，务必配齐虚析构且不在构造&#x2F;析构中调虚函数。</li>
+<li><strong>靠强类型、一致性与正交性防错</strong>：用 <code>enum class</code> 或包装类消灭同类型参数混淆，统一命名与参数顺序，消除 setter 副作用。</li>
+<li><strong>智能指针 + RAII 兜底资源安全，头文件严禁平台宏</strong>：用智能指针表达所有权，用作用域对象托管锁与句柄，把平台差异彻底留在 <code>.cpp</code> 中。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-2-3/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(二-3)：松耦合与稳定性原则</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-2-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

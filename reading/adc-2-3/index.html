@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(二-3)：松耦合与稳定性原则 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="松耦合与稳定性原则好的软件架构讲究“低耦合、高内聚”：组件内部高度聚焦，组件之间只保留最必要、最松散的联系。本文梳理 C++ API 削减耦合的实用技术，并总结版本演进、文档与测试对接口稳定性的支撑。 1. 耦合与内聚的评估维度耦合度衡量组件 A 改动时组件 B 被迫改动的程度，内聚度衡量单一组件内部功能的相关性。评估组件耦合紧密度有四个维度：  规模（Size）：公开类、方法与参数越少，耦合越松">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(二-3)：松耦合与稳定性原则">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-2-3/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="松耦合与稳定性原则好的软件架构讲究“低耦合、高内聚”：组件内部高度聚焦，组件之间只保留最必要、最松散的联系。本文梳理 C++ API 削减耦合的实用技术，并总结版本演进、文档与测试对接口稳定性的支撑。 1. 耦合与内聚的评估维度耦合度衡量组件 A 改动时组件 B 被迫改动的程度，内聚度衡量单一组件内部功能的相关性。评估组件耦合紧密度有四个维度：  规模（Size）：公开类、方法与参数越少，耦合越松">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-07T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:38.784Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-07T18:00:00+08:00">
+      December 7, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(二-3)：松耦合与稳定性原则</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="松耦合与稳定性原则"><a href="#松耦合与稳定性原则" class="headerlink" title="松耦合与稳定性原则"></a>松耦合与稳定性原则</h1><p>好的软件架构讲究“低耦合、高内聚”：组件内部高度聚焦，组件之间只保留最必要、最松散的联系。本文梳理 C++ API 削减耦合的实用技术，并总结版本演进、文档与测试对接口稳定性的支撑。</p>
+<h2 id="1-耦合与内聚的评估维度"><a href="#1-耦合与内聚的评估维度" class="headerlink" title="1. 耦合与内聚的评估维度"></a>1. 耦合与内聚的评估维度</h2><p>耦合度衡量组件 A 改动时组件 B 被迫改动的程度，内聚度衡量单一组件内部功能的相关性。评估组件耦合紧密度有四个维度：</p>
+<ul>
+<li><strong>规模（Size）</strong>：公开类、方法与参数越少，耦合越松（最小完备天然助力松耦合）；</li>
+<li><strong>可见性（Visibility）</strong>：显式传参远胜于暗中读写全局变量；</li>
+<li><strong>亲密度（Intimacy）</strong>：继承比组合耦合更紧密（子类能访问基类 <code>protected</code> 成员），传递依赖（A→B→C）也会隐蔽放大耦合；</li>
+<li><strong>灵活性（Flexibility）</strong>：修改接口签名时波及调用方的改造难度。</li>
+</ul>
+<p>架构上必须坚决杜绝<strong>循环依赖</strong>（双向直接或间接包含导致无法独立复用），并克制第三方依赖向公开头文件的渗透（例如 <code>png.h</code> 直接 <code>#include &quot;zlib.h&quot;</code> 会强迫所有调用方感知 <code>libz</code>）。</p>
+<h2 id="2-削减-C-耦合的五大手法"><a href="#2-削减-C-耦合的五大手法" class="headerlink" title="2. 削减 C++ 耦合的五大手法"></a>2. 削减 C++ 耦合的五大手法</h2><h3 id="2-1-仅按名称耦合（前向声明）"><a href="#2-1-仅按名称耦合（前向声明）" class="headerlink" title="2.1 仅按名称耦合（前向声明）"></a>2.1 仅按名称耦合（前向声明）</h3><p>当类 A 仅使用类 B 的指针或引用（无需知道 <code>sizeof(B)</code> 或调用 B 的方法）时，头文件中只需<strong>前向声明</strong> <code>class B;</code>，绝不 <code>#include &quot;B.h&quot;</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyObject</span>; <span class="comment">// 仅按名称耦合，免除编译期头文件依赖</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyObjectHolder</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">MyObjectHolder</span>();</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetObject</span><span class="params">(<span class="type">const</span> MyObject &amp;obj)</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-优先使用非成员、非友元函数"><a href="#2-2-优先使用非成员、非友元函数" class="headerlink" title="2.2 优先使用非成员、非友元函数"></a>2.2 优先使用非成员、非友元函数</h3><p>遵从 Scott Meyers 的建议：只要仅靠公有接口就能实现，就将函数声明为<strong>非成员、非友元函数</strong>（可置于同命名空间或独立辅助模块中）。成员函数能触及所有 <code>private</code>&#x2F;<code>protected</code> 内部细节，而自由函数与类内部实现零耦合，未来重构类成员时绝不受牵连（标准库算法 <code>std::for_each</code> 即是典范）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// myobject.h：类保持精简</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyObject</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function">std::string <span class="title">GetName</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::string mName;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// myobjecthelper.h：独立辅助模块</span></span><br><span class="line"><span class="keyword">namespace</span> MyObjectHelper &#123;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">PrintName</span><span class="params">(<span class="type">const</span> MyObject &amp;obj)</span></span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-3-有意识的冗余（Intentional-Redundancy）"><a href="#2-3-有意识的冗余（Intentional-Redundancy）" class="headerlink" title="2.3 有意识的冗余（Intentional Redundancy）"></a>2.3 有意识的冗余（Intentional Redundancy）</h3><p>复用往往伴随耦合。若两个大组件仅因复用某个小函数而互相依赖，或日志类 <code>TextChatLog</code> 仅仅为了获取用户名而持有庞大的 <code>ChatUser</code> 对象，<strong>适度引入数据或代码冗余反而能干净斩断依赖</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 重构后：直接冗余存储用户名字符串，彻底解除对重型类 ChatUser 的依赖</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TextChatLog</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">AddMessage</span><span class="params">(<span class="type">const</span> std::string &amp;user, <span class="type">const</span> std::string &amp;msg)</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">ChatEvent</span> &#123;</span><br><span class="line">        std::string mUserName; <span class="comment">// 替代原本持有的 ChatUser 对象</span></span><br><span class="line">        std::string mMessage;</span><br><span class="line">        <span class="type">size_t</span> mTimestamp;</span><br><span class="line">    &#125;;</span><br><span class="line">    std::vector&lt;ChatEvent&gt; mChatEvents;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>此举同时降低了内存开销（<code>sizeof(std::string) &lt; sizeof(ChatUser)</code>）。但刻意冗余须权衡后续需求变化（如用户改名是否要求历史记录同步刷新）并写明注释。</p>
+<h3 id="2-4-引入管理类（Manager-Classes）"><a href="#2-4-引入管理类（Manager-Classes）" class="headerlink" title="2.4 引入管理类（Manager Classes）"></a>2.4 引入管理类（Manager Classes）</h3><p>当多个高层操作（<code>SelectObject</code>、<code>MoveObject</code> 等）都要各自对接多种底层设备（<code>MouseInput</code>、<code>TabletInput</code>、<code>JoystickInput</code>）时，应引入统一的 <code>InputManager</code>，借助 <strong>Facade（外观）模式</strong>（封装简化已有接口）或 <strong>Mediator（中介者）模式</strong>（协调新增交互）将网状多对多依赖收敛为单向依赖，从而支持后续平滑扩展新工具或新设备。</p>
+<h3 id="2-5-回调、观察者与通知机制"><a href="#2-5-回调、观察者与通知机制" class="headerlink" title="2.5 回调、观察者与通知机制"></a>2.5 回调、观察者与通知机制</h3><p>下层模块（如异步拉取玩家名称的 <code>NameCache</code>）绝不应反向依赖上层模块（<code>PreGameLobby</code>、<code>InGame</code>）。正确模式是由上层注册监听，下层在事件就绪时反向通知。设计异步通知 API 须严防三大坑：</p>
+<ol>
+<li><strong>重入（Reentrancy）</strong>：用户回调可能反过来调用你的 API 甚至在遍历队列时修改队列，至少应做好防御或保障重入安全；</li>
+<li><strong>生命周期管理</strong>：必须提供安全退订机制（或采用智能指针），防止对象销毁后触发野指针崩溃，并避免重复注册；</li>
+<li><strong>事件顺序语义</strong>：明确通知发生在状态变更前还是变更后（如 Cocoa 明确区分 <code>willChange</code> 与 <code>didChange</code>），必要时向回调暴露受限安全接口。</li>
+</ol>
+<p>C++ 中常用的三种解耦通知机制：</p>
+<ul>
+<li><strong>回调函数</strong>：C 风格函数指针配合 <code>void *closure</code> 闭包；C++11 推荐用 <code>std::function</code> 配合 Lambda 捕获对象实例，无需额外静态胶水函数：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ModuleB</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">using</span> CallbackType = std::function&lt;<span class="built_in">void</span>(<span class="type">const</span> std::string &amp;, <span class="type">void</span> *)&gt;;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetCallback</span><span class="params">(CallbackType cb, <span class="type">void</span> *closure)</span> </span>&#123; mCb = std::<span class="built_in">move</span>(cb); mClosure = closure; &#125;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Invoke</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span> </span>&#123; <span class="keyword">if</span> (mCb) <span class="built_in">mCb</span>(name, mClosure); &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    CallbackType mCb;</span><br><span class="line">    <span class="type">void</span> *mClosure = <span class="literal">nullptr</span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 调用方使用 Lambda 绑定成员方法</span></span><br><span class="line">ModuleA a;</span><br><span class="line">ModuleB b;</span><br><span class="line">b.<span class="built_in">SetCallback</span>([&amp;a](<span class="type">const</span> std::string &amp;s, <span class="type">void</span> *d) &#123; a.<span class="built_in">CallbackMethod</span>(s, d); &#125;, <span class="literal">nullptr</span>);</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>观察者模式（Observer）与仿函数</strong>：克服无类型 <code>void *</code> 缺陷，定义含虚析构的抽象基类接口，由子类强类型持有状态，并用 <code>std::shared_ptr&lt;Observable&gt;</code> 托管生命周期（也可重载 <code>operator()</code> 实现仿函数风格）：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Observable</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">virtual</span> ~<span class="built_in">Observable</span>() = <span class="keyword">default</span>;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">CallbackMethod</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span> </span>= <span class="number">0</span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>信号槽（Signals &amp; Slots）</strong>：如 Qt 或 <code>boost::signals2</code> 提供的通用多播事件机制，发送方只需触发信号（<code>signal()</code>），完全不感知有哪些槽函数连接其上。</li>
+</ul>
+<h2 id="3-稳定、文档化与可测试性"><a href="#3-稳定、文档化与可测试性" class="headerlink" title="3. 稳定、文档化与可测试性"></a>3. 稳定、文档化与可测试性</h2><p>一个长期可靠的 API 除松耦合设计外，还必须落地三项工程保障：</p>
+<ul>
+<li><strong>稳定且面向未来（Stable &amp; Future-proof）</strong>：严格实施版本管理与兼容策略，避免相邻版本发生破坏性变更，并预留优雅扩展空间；</li>
+<li><strong>完备文档（Documented）</strong>：清晰说明能力范围、边界条件、错误语义与最佳实践；</li>
+<li><strong>自动化测试（Tested）</strong>：构建高覆盖率回归测试网，确保内部重构与优化不会意外打破既有契约（本书后续专章展开）。</li>
+</ul>
+<h2 id="4-核心要点"><a href="#4-核心要点" class="headerlink" title="4. 核心要点"></a>4. 核心要点</h2><ul>
+<li><strong>贯彻低耦合、高内聚</strong>：消除循环依赖，缩减参数与传递依赖，避免在公开头文件中暴露第三方库头。</li>
+<li><strong>前向声明 + 非成员函数</strong>：不需要完整类型布局一律用前向声明；基于公有接口的功能抽为非成员非友元函数。</li>
+<li><strong>善用刻意冗余与管理类</strong>：必要时用值冗余切断重型依赖（写清注释），用 Facade&#x2F;Mediator 管理类收口多对多交互。</li>
+<li><strong>异步通知守住安全底线</strong>：按需选用 <code>std::function</code> 回调、Observer 或信号槽，并严格处理重入、退订生命周期与事件时序语义。</li>
+<li><strong>版本化、文档与自动化回归测试</strong>是 API 长期演进不可或缺的工程基石。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/adc-2-2/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(二-2)：最小完备与易于使用</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
