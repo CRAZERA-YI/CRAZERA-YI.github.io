@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(三-1)：Pimpl 惯用法与单例模式 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="Pimpl 惯用法与单例模式第 3 章开始聚焦服务于 C++ API 工程的经典模式与惯用法。本文解析两个极其常用却极易写错的技术：彻底隔离头文件实现细节的 Pimpl 惯用法，以及应当谨慎克制使用的 Singleton 单例模式。 1. Pimpl 惯用法（Pointer to Implementation）1.1 原理与标准写法由于 C++ 编译器必须在编译期知晓类对象大小，常规写法不得不把">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(三-1)：Pimpl 惯用法与单例模式">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-3-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="Pimpl 惯用法与单例模式第 3 章开始聚焦服务于 C++ API 工程的经典模式与惯用法。本文解析两个极其常用却极易写错的技术：彻底隔离头文件实现细节的 Pimpl 惯用法，以及应当谨慎克制使用的 Singleton 单例模式。 1. Pimpl 惯用法（Pointer to Implementation）1.1 原理与标准写法由于 C++ 编译器必须在编译期知晓类对象大小，常规写法不得不把">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-08T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-08T05:15:27.496Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-08T12:00:00+08:00">
+      December 8, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(三-1)：Pimpl 惯用法与单例模式</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="Pimpl-惯用法与单例模式"><a href="#Pimpl-惯用法与单例模式" class="headerlink" title="Pimpl 惯用法与单例模式"></a>Pimpl 惯用法与单例模式</h1><p>第 3 章开始聚焦服务于 C++ API 工程的经典模式与惯用法。本文解析两个极其常用却极易写错的技术：彻底隔离头文件实现细节的 <strong>Pimpl 惯用法</strong>，以及应当谨慎克制使用的 <strong>Singleton 单例模式</strong>。</p>
+<h2 id="1-Pimpl-惯用法（Pointer-to-Implementation）"><a href="#1-Pimpl-惯用法（Pointer-to-Implementation）" class="headerlink" title="1. Pimpl 惯用法（Pointer to Implementation）"></a>1. Pimpl 惯用法（Pointer to Implementation）</h2><h3 id="1-1-原理与标准写法"><a href="#1-1-原理与标准写法" class="headerlink" title="1.1 原理与标准写法"></a>1.1 原理与标准写法</h3><p>由于 C++ 编译器必须在编译期知晓类对象大小，常规写法不得不把 <code>private</code> 成员和平台头文件（如 <code>&lt;windows.h&gt;</code>）暴露在公开 <code>.h</code> 中。<strong>Pimpl</strong>（Bridge 模式的 C++ 特化）在公开类中只保留一个指向前向声明 <code>Impl</code> 类的不透明指针，将所有私有成员、私有非虚方法与平台依赖全部移入 <code>.cpp</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// autotimer.h：干净无污染的公开头文件</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">AutoTimer</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">AutoTimer</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>;</span><br><span class="line">    ~<span class="built_in">AutoTimer</span>();</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">Impl</span>;   <span class="comment">// 私有嵌套声明，不污染全局命名空间</span></span><br><span class="line">    Impl *mImpl;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// autotimer.cpp：平台差异与内部逻辑完全封闭</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;autotimer.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">ifdef</span> _WIN32</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;windows.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/time.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">AutoTimer</span>::Impl</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">double</span> <span class="title">GetElapsed</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    std::string mName;</span><br><span class="line"><span class="meta">#<span class="keyword">ifdef</span> _WIN32</span></span><br><span class="line">    DWORD mStartTime;</span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">timeval</span> mStartTime;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">AutoTimer::<span class="built_in">AutoTimer</span>(<span class="type">const</span> std::string &amp;name) : <span class="built_in">mImpl</span>(<span class="keyword">new</span> AutoTimer::<span class="built_in">Impl</span>())</span><br><span class="line">&#123;</span><br><span class="line">    mImpl-&gt;mName = name;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">AutoTimer::~<span class="built_in">AutoTimer</span>()</span><br><span class="line">&#123;</span><br><span class="line">    std::cout &lt;&lt; mImpl-&gt;mName &lt;&lt; <span class="string">&quot;: took &quot;</span> &lt;&lt; mImpl-&gt;<span class="built_in">GetElapsed</span>() &lt;&lt; <span class="string">&quot; secs\n&quot;</span>;</span><br><span class="line">    <span class="keyword">delete</span> mImpl;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>设计要点：优先将 <code>Impl</code> 设为 <code>private</code> 嵌套类（仅当 <code>.cpp</code> 中其他函数需访问时才改 <code>public</code>）；推荐在 <code>Impl</code> 中放入所有私有数据与私有方法——但注意<strong>私有虚函数无法放进 <code>Impl</code></strong>（必须留在主类以供子类覆写），且若 <code>Impl</code> 需调用主类公有方法则需持有一个反向指针。</p>
+<h3 id="1-2-拷贝语义与智能指针托管"><a href="#1-2-拷贝语义与智能指针托管" class="headerlink" title="1.2 拷贝语义与智能指针托管"></a>1.2 拷贝语义与智能指针托管</h3><p>使用裸指针 <code>Impl *</code> 时，编译器默认的浅拷贝会导致多个对象指向同一个 <code>Impl</code> 并在析构时引发<strong>双重释放崩溃</strong>。应对策略有二：</p>
+<ol>
+<li>若不允许拷贝，用 C++11 <code>= delete</code> 禁用拷贝构造与赋值（或直接使用 <code>std::unique_ptr&lt;Impl&gt;</code>）；</li>
+<li>推荐使用智能指针（<code>std::shared_ptr&lt;Impl&gt;</code> 或 <code>std::unique_ptr&lt;Impl&gt;</code>）自动管理分配与释放，此时析构函数无需手动 <code>delete mImpl</code>：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">AutoTimer</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">AutoTimer</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>;</span><br><span class="line">    ~<span class="built_in">AutoTimer</span>(); <span class="comment">// 仍在 .cpp 中定义，确保析构时 Impl 已完整定义</span></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">Impl</span>;</span><br><span class="line">    std::shared_ptr&lt;Impl&gt; mImpl; <span class="comment">// 拷贝共享同一 Impl；若需值语义则需自定义深拷贝</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-3-优缺点与-const-传递性陷阱"><a href="#1-3-优缺点与-const-传递性陷阱" class="headerlink" title="1.3 优缺点与 const 传递性陷阱"></a>1.3 优缺点与 <code>const</code> 传递性陷阱</h3><ul>
+<li><strong>核心优势</strong>：彻底隐藏私有实现（防止 <code>#define private public</code> 宏破解）、消除头文件编译耦合、大幅加速编译，以及<strong>极强的 ABI 二进制兼容性</strong>（只要主类永远只含一个指针，增删 <code>Impl</code> 成员不会改变对象尺寸）。</li>
+<li><strong>主要代价</strong>：每次构造&#x2F;析构增加一次堆内存分配与间接寻址（高频小对象可借助 <strong>Fast Pimpl</strong> 为 <code>Impl</code> 重载固定池分配器 <code>new</code>&#x2F;<code>delete</code>）；实现代码需频繁写 <code>mImpl-&gt;</code>。</li>
+<li><strong><code>const</code> 检查失效陷阱</strong>：在主类的 <code>const</code> 方法中，编译器只检查 <code>mImpl</code> 指针本身不被重新赋值，<strong>不会阻止修改 <code>mImpl-&gt;mName</code>！</strong> 解法是成对提供私有访问器恢复 <code>const</code> 传递性：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">AutoTimer</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">ConstMember</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="built_in">GetConstImpl</span>()-&gt;<span class="built_in">ImplConstMember</span>(); &#125;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">NonConstMember</span><span class="params">()</span> </span>&#123; <span class="built_in">GetImpl</span>()-&gt;<span class="built_in">ImplNonConstMember</span>(); &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">Impl</span>;</span><br><span class="line">    <span class="function">std::shared_ptr&lt;Impl&gt; <span class="title">GetImpl</span><span class="params">()</span> </span>&#123; <span class="keyword">return</span> mImpl; &#125;</span><br><span class="line">    <span class="function">std::shared_ptr&lt;<span class="type">const</span> Impl&gt; <span class="title">GetConstImpl</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="keyword">return</span> mImpl; &#125;</span><br><span class="line">    std::shared_ptr&lt;Impl&gt; mImpl;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-4-纯-C-语言中的不透明指针"><a href="#1-4-纯-C-语言中的不透明指针" class="headerlink" title="1.4 纯 C 语言中的不透明指针"></a>1.4 纯 C 语言中的不透明指针</h3><p>纯 C 同样可在 <code>.h</code> 中 <code>typedef</code> 指向未定义 <code>struct</code> 的指针，将结构体定义隐藏于 <code>.c</code> 并配套 <code>Create</code>&#x2F;<code>Destroy</code> 函数：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="class"><span class="keyword">struct</span> <span class="title">AutoTimer</span> *<span class="title">AutoTimerPtr</span>;</span></span><br><span class="line">AutoTimerPtr <span class="title function_">AutoTimerCreate</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *name)</span>;</span><br><span class="line"><span class="type">void</span> <span class="title function_">AutoTimerDestroy</span><span class="params">(AutoTimerPtr ptr)</span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-单例模式（Singleton）"><a href="#2-单例模式（Singleton）" class="headerlink" title="2. 单例模式（Singleton）"></a>2. 单例模式（Singleton）</h2><p>Singleton 确保类全局唯一并受控访问，相比裸全局变量可控制创建销毁时机、避免命名空间污染与跨编译单元静态初始化顺序未定义问题。</p>
+<h3 id="2-1-C-11-线程安全实现与析构隐患"><a href="#2-1-C-11-线程安全实现与析构隐患" class="headerlink" title="2.1 C++11 线程安全实现与析构隐患"></a>2.1 C++11 线程安全实现与析构隐患</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Singleton</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">static</span> Singleton &amp;<span class="title">GetInstance</span><span class="params">()</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="type">static</span> Singleton instance; <span class="comment">// C++11 起保证局部静态变量初始化线程安全且无死锁</span></span><br><span class="line">        <span class="keyword">return</span> instance;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="built_in">Singleton</span>(<span class="type">const</span> Singleton &amp;) = <span class="keyword">delete</span>;</span><br><span class="line">    Singleton &amp;<span class="keyword">operator</span>=(<span class="type">const</span> Singleton &amp;) = <span class="keyword">delete</span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="built_in">Singleton</span>() = <span class="keyword">default</span>;</span><br><span class="line">    ~<span class="built_in">Singleton</span>() = <span class="keyword">default</span>; <span class="comment">// 私有化防止外部 delete（需继承则改为 protected）</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>工程中需注意三大细节：</p>
+<ol>
+<li><strong><code>GetInstance()</code> 返回引用而非指针</strong>，防止调用方误执行 <code>delete</code>；</li>
+<li><strong>必须使用 C++11 及以上编译器</strong>，否则局部静态变量初始化并非线程安全；</li>
+<li><strong>析构顺序与插件陷阱</strong>：静态变量按 LIFO 顺序析构，若 <code>Clipboard</code> 析构时调用了先一步被销毁的 <code>LogFile</code> 单例就会崩溃；此外，<code>dlopen</code> 加载的动态插件中的静态变量可能与主程序不共享同一地址。</li>
+</ol>
+<h3 id="2-2-慎用单例及三大替代方案"><a href="#2-2-慎用单例及三大替代方案" class="headerlink" title="2.2 慎用单例及三大替代方案"></a>2.2 慎用单例及三大替代方案</h3><p>GoF 原作者曾坦言最想从 23 种模式中移除的就是 Singleton——本质上它仍引入了全局状态，极易导致模块紧耦合、单元测试难以 Mock(模拟)，且一旦“唯一”假设被打破（如单文档编辑器升级多文档）将引发大面积重构。应优先考虑：</p>
+<ol>
+<li><strong>依赖注入（Dependency Injection）</strong>：通过构造函数或 setter(设值函数) 注入抽象接口（如 <code>std::shared_ptr&lt;Database&gt;</code>），既消除全局依赖又方便测试时替换 Mock 对象：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyClass</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">MyClass</span><span class="params">(std::shared_ptr&lt;Database&gt; db)</span> : mDatabase(std::move(db)) &#123;</span>&#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::shared_ptr&lt;Database&gt; mDatabase;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ol start="2">
+<li><strong>Monostate(单态) 模式</strong>：允许外部正常构造多个对象实例，但内部共享同一份静态数据&#x2F;静态成员（或 <code>.cpp</code> 文件作用域静态变量），使用完全透明无需 <code>GetInstance()</code>；但若全部写成 <code>static</code> 成员函数（如 <code>LLWeb</code>），则会丧失虚函数多态与自动构造&#x2F;析构能力。</li>
+<li><strong>会话上下文 &#x2F; 工具箱单例（Session Context）</strong>：除系统剪贴板等物理上真正唯一的对象外，将应用级状态收敛到一个顶层 <code>Document</code> 或 <code>SessionContext</code> 上下文中管理，未来拓展多实例时只需重构单一入口。</li>
+</ol>
+<h2 id="3-核心要点"><a href="#3-核心要点" class="headerlink" title="3. 核心要点"></a>3. 核心要点</h2><ul>
+<li><strong>用 Pimpl 彻底净化公开头文件</strong>：隔离平台依赖与私有细节，收获更快的编译速度与极佳的 ABI 稳定性。</li>
+<li><strong>智能指针管理 Pimpl 并守住 <code>const</code> 语义</strong>：优先选用 <code>std::unique_ptr</code> &#x2F; <code>std::shared_ptr</code> 避免双重释放，用 <code>GetImpl()</code> &#x2F; <code>GetConstImpl()</code> 找回编译器 <code>const</code> 检查。</li>
+<li><strong>C++11 下优先用局部静态单例</strong>：返回引用、禁用拷贝并私有化构造&#x2F;析构；留意跨单例析构顺序及动态插件中的多副本隐患。</li>
+<li><strong>先问是否真的需要全局状态</strong>：优先采用依赖注入、Monostate 或会话上下文替代泛滥的单例。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-3-2/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(三-2)：工厂方法、包装模式与观察者模式</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/html/tutorial-3/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">HTML入门教程(三)---列表与表格</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
