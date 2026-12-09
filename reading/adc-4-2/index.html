@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(四-2)：类设计与函数设计 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="类设计与函数设计顶层架构就位后，详细设计需要落到具体的 C++ 类边界与函数签名上。聚焦决定系统 80% 行为的 20% 核心类，克制使用继承并严守 Liskov 替换原则与迪米特法则，再配合清晰命名、短参数列表与一致的错误处理契约，才能产出难以误用的健壮接口。 1. 类设计选项与 SOLID 原则按 80&#x2F;20 法则集中精力设计系统 20% 的核心类。正如 Scott Meyers 所">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(四-2)：类设计与函数设计">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-4-2/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="类设计与函数设计顶层架构就位后，详细设计需要落到具体的 C++ 类边界与函数签名上。聚焦决定系统 80% 行为的 20% 核心类，克制使用继承并严守 Liskov 替换原则与迪米特法则，再配合清晰命名、短参数列表与一致的错误处理契约，才能产出难以误用的健壮接口。 1. 类设计选项与 SOLID 原则按 80&#x2F;20 法则集中精力设计系统 20% 的核心类。正如 Scott Meyers 所">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-09T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T14:38:28.081Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-09T18:00:00+08:00">
+      December 9, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(四-2)：类设计与函数设计</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="类设计与函数设计"><a href="#类设计与函数设计" class="headerlink" title="类设计与函数设计"></a>类设计与函数设计</h1><p>顶层架构就位后，详细设计需要落到具体的 C++ 类边界与函数签名上。聚焦决定系统 80% 行为的 20% 核心类，克制使用继承并严守 Liskov 替换原则与迪米特法则，再配合清晰命名、短参数列表与一致的错误处理契约，才能产出难以误用的健壮接口。</p>
+<h2 id="1-类设计选项与-SOLID-原则"><a href="#1-类设计选项与-SOLID-原则" class="headerlink" title="1. 类设计选项与 SOLID 原则"></a>1. 类设计选项与 SOLID 原则</h2><p>按 80&#x2F;20 法则集中精力设计系统 20% 的核心类。正如 Scott Meyers 所言，设计类即定义新类型，需审慎权衡：<strong>继承 vs 组合</strong>（<code>is-a</code>&#x2F;<code>was-a</code> 还是 <code>has-a</code>&#x2F;<code>holds-a</code>）、<strong>构造与拷贝语义</strong>（支持 <code>new</code> 还是工厂&#x2F;智能指针，资源类是否遵循 Rule of Three）、<strong>模板与操作符</strong>、<code>const</code>&#x2F;<code>explicit</code> 修饰，以及克制使用破坏封装的 <code>friend</code>。</p>
+<p><strong>SOLID 原则在 API 中的落点</strong>：</p>
+<ul>
+<li><strong>S（单一职责）</strong>：类应只有一个变化原因，呼应 DRY 原则。</li>
+<li><strong>O（开闭原则，OCP）</strong>：对不兼容的接口修改关闭，对功能扩展开放——保持公共接口稳定，通过组合、继承或插件扩展能力，内部实现依托回归测试安全演进。</li>
+<li><strong>L（里氏替换，LSP）</strong>：子类必须可无缝替换基类而不破坏原有行为契约。</li>
+<li><strong>I（接口隔离）</strong>：拆分臃肿接口，不强迫调用方依赖不需要的方法。</li>
+<li><strong>D（依赖倒置）</strong>：依赖抽象接口而非具体实现。</li>
+</ul>
+<h2 id="2-继承陷阱、LSP-与组合优先"><a href="#2-继承陷阱、LSP-与组合优先" class="headerlink" title="2. 继承陷阱、LSP 与组合优先"></a>2. 继承陷阱、LSP 与组合优先</h2><p>通用继承准则：<strong>要么为继承而设计（提供虚析构与明确契约），要么声明非虚析构禁止继承</strong>；继承深度控制在 2–3 层内；<strong>绝不向已发布的抽象接口追加纯虚函数</strong>（会直接破坏所有客户实现类）；除纯接口和 Mixin 外避免多重继承；使用 C++11 <code>override</code> 防止拼写错误导致的隐式隐藏。</p>
+<h3 id="2-1-违背-LSP-的经典反例：Sphere-继承-Ellipse"><a href="#2-1-违背-LSP-的经典反例：Sphere-继承-Ellipse" class="headerlink" title="2.1 违背 LSP 的经典反例：Sphere 继承 Ellipse"></a>2.1 违背 LSP 的经典反例：<code>Sphere</code> 继承 <code>Ellipse</code></h3><p>数学上圆是特殊的椭圆，但让 <code>Sphere</code> 公有继承 <code>Ellipse</code> 会破坏基类行为契约：客户端可调用继承来的 <code>SetMajorRadius(10)</code> 和 <code>SetMinorRadius(20)</code> 破坏球体不变量；若改为虚函数互相联动赋值，又制造出<strong>非正交副作用</strong>，导致如下测试失败：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">TestEllipse</span><span class="params">(Ellipse &amp;e)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    e.<span class="built_in">SetMajorRadius</span>(<span class="number">10.0f</span>);</span><br><span class="line">    e.<span class="built_in">SetMinorRadius</span>(<span class="number">20.0f</span>);</span><br><span class="line">    <span class="built_in">assert</span>(e.<span class="built_in">GetMajorRadius</span>() == <span class="number">10.0f</span> &amp;&amp; e.<span class="built_in">GetMinorRadius</span>() == <span class="number">20.0f</span>);</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// TestEllipse(sphere) 失败！Sphere 破坏了 Ellipse 的契约</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-替代方案：私有继承与组合"><a href="#2-2-替代方案：私有继承与组合" class="headerlink" title="2.2 替代方案：私有继承与组合"></a>2.2 替代方案：私有继承与组合</h3><p>若只想复用 <code>Ellipse</code> 的实现而不继承其公共契约，可用<strong>私有继承</strong>（<code>was-a</code>，必要时用 <code>using</code> 选择性暴露个别方法）或<strong>首选组合</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Sphere</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">Sphere</span><span class="params">(<span class="type">float</span> r)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetRadius</span><span class="params">(<span class="type">float</span> r)</span> </span>&#123; mEllipse.<span class="built_in">SetMajorRadius</span>(r); mEllipse.<span class="built_in">SetMinorRadius</span>(r); &#125;</span><br><span class="line">    <span class="function"><span class="type">float</span> <span class="title">GetRadius</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="keyword">return</span> mEllipse.<span class="built_in">GetMajorRadius</span>(); &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    Ellipse mEllipse; <span class="comment">// 组合：仅依赖 Ellipse 的 public 接口</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p><strong>优先组合而非继承</strong>：继承会耦合基类 <code>protected</code> 成员与内存布局；组合仅依赖目标类的 <code>public</code> 接口，若持有指针还能通过前置声明消除头文件依赖，大幅提升编译隔离度。</p>
+<h2 id="3-迪米特法则（Law-of-Demeter）与命名规范"><a href="#3-迪米特法则（Law-of-Demeter）与命名规范" class="headerlink" title="3. 迪米特法则（Law of Demeter）与命名规范"></a>3. 迪米特法则（Law of Demeter）与命名规范</h2><h3 id="3-1-迪米特法则：只与直接朋友交谈"><a href="#3-1-迪米特法则：只与直接朋友交谈" class="headerlink" title="3.1 迪米特法则：只与直接朋友交谈"></a>3.1 迪米特法则：只与直接朋友交谈</h3><p>函数只能调用：自身方法、直接成员变量、传入参数及函数内创建的局部对象。<strong>避免链式跨层调用</strong>（如 <code>mObjectA.GetObjectB().DoAction()</code>），这会暴露内部结构并制造隐蔽耦合。改进方式有二：由 <code>ObjectA</code> 提供门面转发方法 <code>mObjectA.DoAction()</code>，或将 <code>ObjectB &amp;</code> 作为参数显式注入函数。虽然会略增薄包装或参数量，但依赖关系完全显式可控。</p>
+<h3 id="3-2-类与函数命名规范"><a href="#3-2-类与函数命名规范" class="headerlink" title="3.2 类与函数命名规范"></a>3.2 类与函数命名规范</h3><ul>
+<li><strong>类名用名词</strong>：简洁自解释（<code>Bookmark</code>、<code>SelectionManager</code>），若超过 2–3 个词通常意味着职责过重；接口&#x2F;抽象类用形容词（<code>Renderable</code>）或 <code>I</code> 前缀（<code>IRenderer</code>）；顶层符号加命名空间或统一前缀（<code>gl</code>、<code>Q</code>）。</li>
+<li><strong>函数名用动词</strong>：读写用 <code>Get</code>&#x2F;<code>Set</code>（耗时检索改用 <code>Find</code>&#x2F;<code>Calculate</code>）；布尔查询用 <code>Is</code>&#x2F;<code>Are</code>&#x2F;<code>Has</code> 前缀（避开标准库 <code>empty()</code> 式“清空还是判空”的歧义）；<strong>名副其实地描述全部行为</strong>（<code>SharpenAndSaveImage()</code>，若过长则拆分函数）；<strong>精准配对反义词</strong>（<code>Add/Remove</code>、<code>Open/Close</code> 而非 <code>Open/Dismiss</code>）；禁用模糊缩写，缩略词大小写统一（<code>SendHttpsXml()</code>），<strong>严禁以下划线 <code>_</code> 开头命名</strong>（编译器保留）。</li>
+</ul>
+<h2 id="4-函数设计：参数控制与错误处理"><a href="#4-函数设计：参数控制与错误处理" class="headerlink" title="4. 函数设计：参数控制与错误处理"></a>4. 函数设计：参数控制与错误处理</h2><h3 id="4-1-精简参数列表"><a href="#4-1-精简参数列表" class="headerlink" title="4.1 精简参数列表"></a>4.1 精简参数列表</h3><ul>
+<li><strong>具名参数与正确类型</strong>：<code>strstr(haystack, needle)</code> 胜过 <code>(s1, s2)</code>；线代计算用 <code>double</code>，货币严禁浮点；传数组应使用 <code>std::vector</code>、<code>std::array</code> 或定长引用，杜绝让调用方猜测长度的裸指针 <code>GetBoundingBox(double *bbox)</code>。</li>
+<li><strong>参数个数控制在 5 个以内</strong>：人类短时记忆上限为 7 ± 2。参数过多时有三种收敛手法：<ol>
+<li><strong>抽象领域对象</strong>：将 6 个坐标合并为 <code>(const Point &amp;p1, const Point &amp;p2)</code>；</li>
+<li><strong>参数结构体</strong>：将可选参数打包进带默认构造与版本号&#x2F;字节大小字段的 <code>OpenWindowParams</code>，方便二进制兼容扩展；</li>
+<li><strong>具名参数惯用法（属性式 API）</strong>：通过 setter 逐项配置再调无参执行函数（如 <code>timer.setInterval(1000); timer.setSingleShot(true); timer.start();</code>），顺序无关且向后兼容。</li>
+</ol>
+</li>
+</ul>
+<h3 id="4-2-错误处理对比与最佳实践"><a href="#4-2-错误处理对比与最佳实践" class="headerlink" title="4.2 错误处理对比与最佳实践"></a>4.2 错误处理对比与最佳实践</h3><p>遵循 Ken Pugh 接口三定律（名副其实、不造成破坏、无法履职时必须通知），<strong>严禁在库中调用 <code>abort()</code> 或 <code>exit()</code></strong>。主流方案需全库一致并详加文档：</p>
+<table>
+<thead>
+<tr>
+<th align="left">机制</th>
+<th align="left">优势与适用场景</th>
+<th align="left">劣势与限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>错误码 &#x2F; <code>std::expected</code></strong></td>
+<td align="left">兼容纯 C、禁用异常项目或 Windows DLL 边界；开销可预测。C++17 可配 <code>std::tuple</code> 结构化绑定，C++23 可用 <code>std::expected&lt;T, E&gt;</code> 兼顾值与错误</td>
+<td align="left">需逐层检查；传统方式既返回值又报错时需输出参数（<code>int FindName(std::string &amp;out)</code>）</td>
+</tr>
+<tr>
+<td align="left"><strong>C++ 异常</strong></td>
+<td align="left">分离正常流与错误处理，可跨多层捕获，且是<strong>构造函数报错的唯一手段</strong></td>
+<td align="left">抛出时栈展开开销大；未捕获会崩；要求调用方全链路异常安全；Windows 上不可跨越不同运行时的 DLL 边界</td>
+</tr>
+</tbody></table>
+<p>选用异常时的工程规范：<strong>继承 <code>std::exception</code></strong> 并实现 <code>what()</code>（按逻辑错误而非每个物理报错建类，多继承需虚继承）；明确 <strong>Abrahams 异常安全等级</strong>（No-throw、强保证回滚、基于 RAII 的基本保证、无保证）；<strong>摒弃已淘汰的 <code>throw(A, B)</code> 异常规范</strong>，按 <code>const &amp;</code> 捕获且避免 <code>catch (...)</code>；<strong>快速、干净、详尽报错</strong>（能返回空集合时勿返 <code>nullptr</code>，报错需包含文件名及权限&#x2F;不存在等具体原因）。</p>
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li><strong>优先组合而非继承，严守 LSP</strong>：公有继承必须完全符合行为替换契约；仅复用实现时选组合（次选私有继承），保持继承扁平并禁止对已发布接口追加纯虚函数。</li>
+<li><strong>用迪米特法则抑制耦合</strong>：杜绝 <code>a.GetB().Do()</code> 链式调用，通过门面转发或显式传参保持依赖清晰。</li>
+<li><strong>用精准命名与短参数提升可发现性</strong>：布尔查询带 <code>Is/Has</code> 前缀、成对使用反义词；参数超 5 个时通过值对象、参数结构体或 Named Parameter Idiom 收敛。</li>
+<li><strong>统一错误处理契约</strong>：库代码严禁 <code>abort()</code>；跨 C&#x2F;DLL 边界用错误码或 <code>std::expected</code>，异常体系则需继承 <code>std::exception</code>、结合 RAII 明确安全保证并给出完整诊断上下文。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/html/tutorial-4/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">HTML入门教程(四)---表单与用户输入控件</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

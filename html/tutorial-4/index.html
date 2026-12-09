@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>HTML入门教程(四)---表单与用户输入控件 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="表单与用户输入控件引言前面三篇写的网页都是“单向广播”（你写什么，用户看什么）；一旦需要搜索框、登录注册、问卷提交、筛选条件、上传文件，就离不开网页里最重要的交互积木——表单（&lt;form&gt;）。 学表单时记住一条底层规律：表单控件里真正发给服务器的是 name&#x3D;value 键值对——哪怕输入框长得再好看，只要漏写了 name 属性，提交时它的值就不会被发出去！  1. &lt;form&amp;">
+<meta property="og:type" content="article">
+<meta property="og:title" content="HTML入门教程(四)---表单与用户输入控件">
+<meta property="og:url" content="https://crazera-yi.github.io/html/tutorial-4/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="表单与用户输入控件引言前面三篇写的网页都是“单向广播”（你写什么，用户看什么）；一旦需要搜索框、登录注册、问卷提交、筛选条件、上传文件，就离不开网页里最重要的交互积木——表单（&lt;form&gt;）。 学表单时记住一条底层规律：表单控件里真正发给服务器的是 name&#x3D;value 键值对——哪怕输入框长得再好看，只要漏写了 name 属性，提交时它的值就不会被发出去！  1. &lt;form&amp;">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-09T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T14:59:21.672Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="HTML">
+<meta property="article:tag" content="前端">
+<meta property="article:tag" content="教程">
+<meta property="article:tag" content="表单">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/html/">html</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-09T12:00:00+08:00">
+      December 9, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">HTML入门教程(四)---表单与用户输入控件</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="表单与用户输入控件"><a href="#表单与用户输入控件" class="headerlink" title="表单与用户输入控件"></a>表单与用户输入控件</h1><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p>前面三篇写的网页都是“单向广播”（你写什么，用户看什么）；一旦需要<strong>搜索框、登录注册、问卷提交、筛选条件、上传文件</strong>，就离不开网页里最重要的交互积木——<strong>表单（<code>&lt;form&gt;</code>）</strong>。</p>
+<p>学表单时记住一条底层规律：<strong>表单控件里真正发给服务器的是 <code>name=value</code> 键值对</strong>——哪怕输入框长得再好看，<strong>只要漏写了 <code>name</code> 属性，提交时它的值就不会被发出去！</strong></p>
+<hr>
+<h2 id="1-的两个核心属性：action-与-method"><a href="#1-的两个核心属性：action-与-method" class="headerlink" title="1. &lt;form&gt; 的两个核心属性：action 与 method"></a>1. <code>&lt;form&gt;</code> 的两个核心属性：<code>action</code> 与 <code>method</code></h2><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- method后面跟的是行为,一般来说用的比较多的就post和get了 --&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- action是要跳转到哪个地址 --&gt;</span></span><br><span class="line"><span class="comment">&lt;!---enctype表示数据以什么方式传输--&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">form</span> <span class="attr">action</span>=<span class="string">&quot;/search&quot;</span> <span class="attr">method</span>=<span class="string">&quot;get&quot;</span>&gt;</span></span><br><span class="line">  <span class="comment">&lt;!--再看看form里面包含的是什么--&gt;</span></span><br><span class="line">  <span class="comment">&lt;!--type用于设定输出框的类型,一般有以下几种--&gt;</span></span><br><span class="line">  <span class="comment">&lt;!--name是给处理数据的代码看的,给传入的数据一个代号--&gt;</span></span><br><span class="line">  <span class="comment">&lt;!--placeholder就是搜索框里面的那个提示词--&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;search&quot;</span> <span class="attr">name</span>=<span class="string">&quot;q&quot;</span> <span class="attr">placeholder</span>=<span class="string">&quot;搜索文章...&quot;</span>&gt;</span></span><br><span class="line">  <span class="comment">&lt;!--button也有多种--&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;submit&quot;</span>&gt;</span>搜索<span class="tag">&lt;/<span class="name">button</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">form</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">form</span> <span class="attr">action</span>=<span class="string">&quot;/register&quot;</span> <span class="attr">method</span>=<span class="string">&quot;post&quot;</span>&gt;</span></span><br><span class="line">  ...</span><br><span class="line"><span class="tag">&lt;/<span class="name">form</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">form</span> <span class="attr">action</span>=<span class="string">&quot;/upload&quot;</span> <span class="attr">method</span>=<span class="string">&quot;post&quot;</span> <span class="attr">enctype</span>=<span class="string">&quot;multipart/form-data&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;file&quot;</span> <span class="attr">name</span>=<span class="string">&quot;avatar&quot;</span> <span class="attr">accept</span>=<span class="string">&quot;image/*&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;submit&quot;</span>&gt;</span>上传头像<span class="tag">&lt;/<span class="name">button</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">form</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="button"><a href="#button" class="headerlink" title="button"></a>button</h3><table>
+<thead>
+<tr>
+<th>type 值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>submit</code></td>
+<td>提交按钮，提交所在表单（在表单内时的默认值）</td>
+</tr>
+<tr>
+<td><code>button</code></td>
+<td>普通按钮，不提交表单，通常配合 JavaScript 使用</td>
+</tr>
+<tr>
+<td><code>reset</code></td>
+<td>重置按钮，把表单内控件恢复默认值</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="2-绑定与-常用类型速查"><a href="#2-绑定与-常用类型速查" class="headerlink" title="2. &lt;label&gt; 绑定与 &lt;input&gt; 常用类型速查"></a>2. <code>&lt;label&gt;</code> 绑定与 <code>&lt;input&gt;</code> 常用类型速查</h2><h3 id="2-1-永远用-给输入框配名字"><a href="#2-1-永远用-给输入框配名字" class="headerlink" title="2.1 永远用 &lt;label&gt; 给输入框配名字"></a>2.1 永远用 <code>&lt;label&gt;</code> 给输入框配名字</h3><p>把 <code>&lt;label for=&quot;某id&quot;&gt;</code> 和输入框的 <code>id=&quot;某id&quot;</code> 绑定起来，用户<strong>点击文字本身就能直接聚焦输入框或勾选复选框</strong>（对手机端小勾选框尤其友好），同时满足无障碍规范：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!--通过for和id连接起来--&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">label</span> <span class="attr">for</span>=<span class="string">&quot;username&quot;</span>&gt;</span>用户名：<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;text&quot;</span> <span class="attr">id</span>=<span class="string">&quot;username&quot;</span> <span class="attr">name</span>=<span class="string">&quot;username&quot;</span> <span class="attr">placeholder</span>=<span class="string">&quot;请输入 3~16 位用户名&quot;</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-常用-type-全家桶"><a href="#2-2-常用-type-全家桶" class="headerlink" title="2.2 &lt;input&gt; 常用 type 全家桶"></a>2.2 <code>&lt;input&gt;</code> 常用 <code>type</code> 全家桶</h3><table>
+<thead>
+<tr>
+<th align="left"><code>type</code> 值</th>
+<th align="left">控件效果</th>
+<th align="left">典型场景与关键属性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>text</code></strong></td>
+<td align="left">单行文本（默认）</td>
+<td align="left">姓名、标题；支持 <code>placeholder</code>、<code>maxlength</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>password</code></strong></td>
+<td align="left">密码框（掩码圆点）</td>
+<td align="left">登录密码</td>
+</tr>
+<tr>
+<td align="left"><strong><code>email</code> &#x2F; <code>url</code></strong></td>
+<td align="left">邮箱 &#x2F; 网址框</td>
+<td align="left">手机端自动切出 <code>@</code> 键盘，自带基础格式校验</td>
+</tr>
+<tr>
+<td align="left"><strong><code>number</code></strong></td>
+<td align="left">数字框（带上下微调）</td>
+<td align="left">年龄、数量；配 <code>min</code>、<code>max</code>、<code>step</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>date</code> &#x2F; <code>time</code></strong></td>
+<td align="left">原生日期 &#x2F; 时间选择器</td>
+<td align="left">预约日期、生日</td>
+</tr>
+<tr>
+<td align="left"><strong><code>radio</code></strong></td>
+<td align="left"><strong>单选按钮</strong></td>
+<td align="left"><strong>同一组必须写相同的 <code>name</code>，不同的 <code>value</code>！</strong></td>
+</tr>
+<tr>
+<td align="left"><strong><code>checkbox</code></strong></td>
+<td align="left"><strong>多选复选框</strong></td>
+<td align="left">同意协议、兴趣多选；默认勾选加布尔属性 <code>checked</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>file</code></strong></td>
+<td align="left">文件选择</td>
+<td align="left">配 <code>accept=&quot;.png,.jpg&quot;</code> 限类型、<code>multiple</code> 允许多选</td>
+</tr>
+<tr>
+<td align="left"><strong><code>range</code></strong></td>
+<td align="left">滑动条</td>
+<td align="left">音量、价格区间；配 <code>min</code>&#x2F;<code>max</code>&#x2F;<code>step</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>hidden</code></strong></td>
+<td align="left">隐藏字段</td>
+<td align="left">页面看不见，但提交时会把 CSRF token 或记录 ID 一并带给后端</td>
+</tr>
+</tbody></table>
+<p>单选（<code>radio</code>）与多选（<code>checkbox</code>）经典写法：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 单选：同一组必须共享相同的 name=&quot;level&quot;，才能实现“互斥单选”！ --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">fieldset</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">legend</span>&gt;</span>你的当前阶段<span class="tag">&lt;/<span class="name">legend</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">label</span>&gt;</span><span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;radio&quot;</span> <span class="attr">name</span>=<span class="string">&quot;level&quot;</span> <span class="attr">value</span>=<span class="string">&quot;beginner&quot;</span> <span class="attr">checked</span>&gt;</span> 零基础入门<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">label</span>&gt;</span><span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;radio&quot;</span> <span class="attr">name</span>=<span class="string">&quot;level&quot;</span> <span class="attr">value</span>=<span class="string">&quot;intermediate&quot;</span>&gt;</span> 有其他语言基础<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">fieldset</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&lt;!-- 多选：勾选多项会提交多个同名参数 topic=html&amp;topic=python --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">fieldset</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">legend</span>&gt;</span>感兴趣的方向（可多选）<span class="tag">&lt;/<span class="name">legend</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">label</span>&gt;</span><span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;checkbox&quot;</span> <span class="attr">name</span>=<span class="string">&quot;topic&quot;</span> <span class="attr">value</span>=<span class="string">&quot;html&quot;</span> <span class="attr">checked</span>&gt;</span> HTML / CSS<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">label</span>&gt;</span><span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;checkbox&quot;</span> <span class="attr">name</span>=<span class="string">&quot;topic&quot;</span> <span class="attr">value</span>=<span class="string">&quot;python&quot;</span>&gt;</span> Python 爬虫<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">label</span>&gt;</span><span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;checkbox&quot;</span> <span class="attr">name</span>=<span class="string">&quot;topic&quot;</span> <span class="attr">value</span>=<span class="string">&quot;qt&quot;</span>&gt;</span> Qt / Qwt<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">fieldset</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>把 <code>&lt;input&gt;</code> 直接包在 <code>&lt;label&gt;...&lt;/label&gt;</code> 里面时，可以省掉 <code>for</code> 和 <code>id</code> 配对，同样支持点击文字勾选！<code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code> 则用来在视觉和语义上把相关控件框成一组。</p>
+</blockquote>
+<hr>
+<h2 id="3-多行文本、下拉框与按钮"><a href="#3-多行文本、下拉框与按钮" class="headerlink" title="3. 多行文本、下拉框与按钮"></a>3. 多行文本、下拉框与按钮</h2><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 1. 多行文本输入框（注意：默认值写在双标签中间，不是 value 属性！） --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">label</span> <span class="attr">for</span>=<span class="string">&quot;bio&quot;</span>&gt;</span>个人简介：<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">textarea</span> <span class="attr">id</span>=<span class="string">&quot;bio&quot;</span> <span class="attr">name</span>=<span class="string">&quot;bio&quot;</span> <span class="attr">rows</span>=<span class="string">&quot;4&quot;</span> <span class="attr">cols</span>=<span class="string">&quot;40&quot;</span> <span class="attr">placeholder</span>=<span class="string">&quot;简单介绍一下自己...&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">textarea</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&lt;!-- 2. 下拉选择框（可用 optgroup 分组） --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">label</span> <span class="attr">for</span>=<span class="string">&quot;city&quot;</span>&gt;</span>常用开发环境：<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;city&quot;</span> <span class="attr">name</span>=<span class="string">&quot;os&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">optgroup</span> <span class="attr">label</span>=<span class="string">&quot;桌面系统&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">option</span> <span class="attr">value</span>=<span class="string">&quot;win&quot;</span> <span class="attr">selected</span>&gt;</span>Windows<span class="tag">&lt;/<span class="name">option</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">option</span> <span class="attr">value</span>=<span class="string">&quot;mac&quot;</span>&gt;</span>macOS<span class="tag">&lt;/<span class="name">option</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">option</span> <span class="attr">value</span>=<span class="string">&quot;linux&quot;</span>&gt;</span>Linux<span class="tag">&lt;/<span class="name">option</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">optgroup</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&lt;!-- 3. 按钮三兄弟 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;submit&quot;</span>&gt;</span>提交表单<span class="tag">&lt;/<span class="name">button</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;reset&quot;</span>&gt;</span>清空重置<span class="tag">&lt;/<span class="name">button</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;button&quot;</span>&gt;</span>普通功能按钮（不会提交表单）<span class="tag">&lt;/<span class="name">button</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>&lt;form&gt;</code> 里的 <code>&lt;button&gt;</code> 默认是 <code>type=&quot;submit&quot;</code>**<br>很多人想在表单里放一个“发送验证码”或“预览”按钮，随手写了 <code>&lt;button&gt;预览&lt;/button&gt;</code> 没写 <code>type</code>，结果一点按钮整张表单直接提交刷新了页面！<strong>凡是放在 <code>&lt;form&gt;</code> 里不想触发表单提交的按钮，必须显式写 <code>type=&quot;button&quot;</code>！</strong></p>
+</blockquote>
+<hr>
+<h2 id="4-零-JS-实现原生-HTML5-校验-disabled-vs-readonly"><a href="#4-零-JS-实现原生-HTML5-校验-disabled-vs-readonly" class="headerlink" title="4. 零 JS 实现原生 HTML5 校验 + disabled vs readonly"></a>4. 零 JS 实现原生 HTML5 校验 + <code>disabled</code> vs <code>readonly</code></h2><p>不用写一行 JavaScript，浏览器原生就支持基础表单校验（不通过时会自动拦截提交并弹出提示）：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">form</span> <span class="attr">action</span>=<span class="string">&quot;/feedback&quot;</span> <span class="attr">method</span>=<span class="string">&quot;post&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">p</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">label</span> <span class="attr">for</span>=<span class="string">&quot;email&quot;</span>&gt;</span>联系邮箱（必填）：<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;email&quot;</span> <span class="attr">id</span>=<span class="string">&quot;email&quot;</span> <span class="attr">name</span>=<span class="string">&quot;email&quot;</span> <span class="attr">required</span> <span class="attr">placeholder</span>=<span class="string">&quot;name@example.com&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">p</span>&gt;</span></span><br><span class="line"></span><br><span class="line">  <span class="tag">&lt;<span class="name">p</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">label</span> <span class="attr">for</span>=<span class="string">&quot;age&quot;</span>&gt;</span>年龄（10~120）：<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;number&quot;</span> <span class="attr">id</span>=<span class="string">&quot;age&quot;</span> <span class="attr">name</span>=<span class="string">&quot;age&quot;</span> <span class="attr">min</span>=<span class="string">&quot;10&quot;</span> <span class="attr">max</span>=<span class="string">&quot;120&quot;</span> <span class="attr">value</span>=<span class="string">&quot;22&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">p</span>&gt;</span></span><br><span class="line"></span><br><span class="line">  <span class="tag">&lt;<span class="name">p</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- pattern 支持正则表达式校验，title 会在校验失败时作为提示语 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">label</span> <span class="attr">for</span>=<span class="string">&quot;code&quot;</span>&gt;</span>邀请码（4 位大写字母或数字）：<span class="tag">&lt;/<span class="name">label</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;text&quot;</span> <span class="attr">id</span>=<span class="string">&quot;code&quot;</span> <span class="attr">name</span>=<span class="string">&quot;code&quot;</span> <span class="attr">pattern</span>=<span class="string">&quot;[A-Z0-9]&#123;4&#125;&quot;</span> <span class="attr">title</span>=<span class="string">&quot;请输入 4 位大写字母或数字&quot;</span> <span class="attr">required</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">p</span>&gt;</span></span><br><span class="line"></span><br><span class="line">  <span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;submit&quot;</span>&gt;</span>提交反馈<span class="tag">&lt;/<span class="name">button</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">form</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="disabled-vs-readonly"><a href="#disabled-vs-readonly" class="headerlink" title="disabled vs readonly"></a><code>disabled</code> vs <code>readonly</code></h3><table>
+<thead>
+<tr>
+<th align="left">属性</th>
+<th align="left">外观与交互</th>
+<th align="center">能否被 Tab 聚焦</th>
+<th align="center"><strong>表单提交时是否发送该字段？</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>readonly</code></strong></td>
+<td align="left">看起来正常，不能改字但<strong>可以选中复制</strong></td>
+<td align="center">可以</td>
+<td align="center"><strong>会正常随表单提交</strong> （如不可改的订单号&#x2F;默认账号）</td>
+</tr>
+<tr>
+<td align="left"><strong><code>disabled</code></strong></td>
+<td align="left">变灰禁用，不能点也不能选</td>
+<td align="center">不可以</td>
+<td align="center"><strong>不会随表单提交</strong></td>
+</tr>
+</tbody></table>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/tutorial/" class="tag">#教程</a>
+      
+      <a href="/tags/HTML/" class="tag">#HTML</a>
+      
+      <a href="/tags/%E5%89%8D%E7%AB%AF/" class="tag">#前端</a>
+      
+      <a href="/tags/%E8%A1%A8%E5%8D%95/" class="tag">#表单</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-4-2/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(四-2)：类设计与函数设计</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-4-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(四-1)：需求、用例与架构设计</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
