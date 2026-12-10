@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(六-1)：命名空间、构造赋值、const 正确性与模板 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="命名空间、构造赋值、const 正确性与模板将良好的 API 设计落到 C++ 语法层面时，细节决定接口的健壮性：命名空间防止全局符号污染，Rule of Three 与 explicit 守护值语义与类型安全，const 正确性让编译器校验不可变契约，而显式模板实例化则能在保留泛型的同时彻底隐藏实现细节。 1. 命名空间（Namespaces）为防止不同库定义同名符号（如 String）引发链接">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(六-1)：命名空间、构造赋值、const 正确性与模板">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-6-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="命名空间、构造赋值、const 正确性与模板将良好的 API 设计落到 C++ 语法层面时，细节决定接口的健壮性：命名空间防止全局符号污染，Rule of Three 与 explicit 守护值语义与类型安全，const 正确性让编译器校验不可变契约，而显式模板实例化则能在保留泛型的同时彻底隐藏实现细节。 1. 命名空间（Namespaces）为防止不同库定义同名符号（如 String）引发链接">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-10T09:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:36.847Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-10T18:00:00+09:00">
+      December 10, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(六-1)：命名空间、构造赋值、const 正确性与模板</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="命名空间、构造赋值、const-正确性与模板"><a href="#命名空间、构造赋值、const-正确性与模板" class="headerlink" title="命名空间、构造赋值、const 正确性与模板"></a>命名空间、构造赋值、const 正确性与模板</h1><p>将良好的 API 设计落到 C++ 语法层面时，细节决定接口的健壮性：命名空间防止全局符号污染，Rule of Three 与 <code>explicit</code> 守护值语义与类型安全，<code>const</code> 正确性让编译器校验不可变契约，而显式模板实例化则能在保留泛型的同时彻底隐藏实现细节。</p>
+<h2 id="1-命名空间（Namespaces）"><a href="#1-命名空间（Namespaces）" class="headerlink" title="1. 命名空间（Namespaces）"></a>1. 命名空间（Namespaces）</h2><p>为防止不同库定义同名符号（如 <code>String</code>）引发链接或编译冲突，公共 API 必须隔离符号作用域：要么采用<strong>统一前缀</strong>（如 OpenGL <code>gl</code>、Qt <code>Q</code>、libpng <code>png_</code>，同时兼容 C），要么使用 <strong>C++ <code>namespace</code></strong>（支持嵌套隔离公私接口，如 <code>boost::variant</code> 与 <code>boost::detail::variant</code>）。</p>
+<p><strong>头文件铁律</strong>：绝不在公共头文件的全局作用域中使用 <code>using namespace ...;</code> 或 <code>using std::string;</code>——这会把符号强行导入所有客户文件的全局作用域，彻底架空命名空间。头文件中必须始终写全限定名（如 <code>std::string</code>）。</p>
+<h2 id="2-构造函数、赋值运算符与-explicit"><a href="#2-构造函数、赋值运算符与-explicit" class="headerlink" title="2. 构造函数、赋值运算符与 explicit"></a>2. 构造函数、赋值运算符与 <code>explicit</code></h2><p>对于包含状态的<strong>值对象（Value Objects）</strong>，若未显式定义，编译器会自动生成默认构造（仅当未定义任何其他构造时）、析构、浅拷贝构造和浅拷贝赋值。</p>
+<h3 id="2-1-三法则（Rule-of-Three）"><a href="#2-1-三法则（Rule-of-Three）" class="headerlink" title="2.1 三法则（Rule of Three）"></a>2.1 三法则（Rule of Three）</h3><p>只要类管理动态内存或独占资源，默认浅拷贝就会在析构时触发双重释放（Double Free）。必须遵守 <strong>Rule of Three</strong>：自定义了析构函数、拷贝构造函数、拷贝赋值运算符中的任一个（仅用于多态基类的空虚析构除外），就必须同时定义其余两个（C++11 演进为 Rule of Five，但未定义移动函数时会安全回退到拷贝操作，Rule of Three 依然有效）。</p>
+<p>赋值运算符四要点：入参用 <code>const &amp;</code>、返回 <code>*this</code> 引用支持连等、<strong>先判自赋值（<code>this != &amp;rhs</code>）</strong>、释放旧资源后再深拷贝新状态：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Array</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Array</span>() : <span class="built_in">mSize</span>(<span class="number">0</span>), <span class="built_in">mArray</span>(<span class="literal">nullptr</span>) &#123;&#125;</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">Array</span><span class="params">(<span class="type">int</span> size)</span> : mSize(size), mArray(new std::string[size]) &#123;</span>&#125;</span><br><span class="line">    ~<span class="built_in">Array</span>() &#123; <span class="keyword">delete</span>[] mArray; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">Array</span>(<span class="type">const</span> Array &amp;rhs)</span><br><span class="line">        : <span class="built_in">mSize</span>(rhs.mSize), <span class="built_in">mArray</span>(<span class="keyword">new</span> std::string[rhs.mSize])</span><br><span class="line">    &#123;</span><br><span class="line">        std::<span class="built_in">copy</span>(rhs.mArray, rhs.mArray + mSize, mArray);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    Array &amp;<span class="keyword">operator</span>=(<span class="type">const</span> Array &amp;rhs)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="keyword">this</span> != &amp;rhs) &#123;</span><br><span class="line">            <span class="keyword">delete</span>[] mArray;</span><br><span class="line">            mSize = rhs.mSize;</span><br><span class="line">            mArray = <span class="keyword">new</span> std::string[mSize];</span><br><span class="line">            std::<span class="built_in">copy</span>(rhs.mArray, rhs.mArray + mSize, mArray);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> *<span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="type">int</span> mSize;</span><br><span class="line">    std::string *mArray;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>若是不可复制的<strong>引用对象</strong>，则应禁用拷贝构造与拷贝赋值（C++03 设为 <code>private</code>，C++11 起用 <code>= delete</code>）。</p>
+<h3 id="2-2-用-explicit-拦截意外的隐式转换"><a href="#2-2-用-explicit-拦截意外的隐式转换" class="headerlink" title="2.2 用 explicit 拦截意外的隐式转换"></a>2.2 用 <code>explicit</code> 拦截意外的隐式转换</h3><p>单参数非拷贝构造函数若不加 <code>explicit</code>，会成为隐式类型转换通道。例如未加 <code>explicit</code> 时，调用 <code>void CheckArraySize(const Array &amp;array, int size)</code> 哪怕误传成 <code>CheckArraySize(10, 10)</code> 也能静默编译通过！因此<strong>所有单参数非拷贝构造函数都应默认声明为 <code>explicit</code></strong>（除非明确需要隐式转换）；必要时拷贝构造和 C++11 类型转换运算符也可加 <code>explicit</code> 以杜绝隐式开销与强转。</p>
+<h2 id="3-Const-正确性（Const-Correctness）"><a href="#3-Const-正确性（Const-Correctness）" class="headerlink" title="3. Const 正确性（Const Correctness）"></a>3. Const 正确性（Const Correctness）</h2><p><code>const</code> 既是编译器检查的不变式契约，也是清晰的接口文档，必须在设计初期就贯彻到位，后期返工极其痛苦。</p>
+<h3 id="3-1-方法的-const-与逻辑常量性"><a href="#3-1-方法的-const-与逻辑常量性" class="headerlink" title="3.1 方法的 const 与逻辑常量性"></a>3.1 方法的 <code>const</code> 与逻辑常量性</h3><p>成员函数末尾加 <code>const</code> 承诺不修改对象状态，并允许 <code>const</code> 对象调用。编译器按<strong>按位常量性</strong>检查（禁止改写任何非静态成员）；若涉及惰性缓存等不改变对外逻辑状态的内部更新（<strong>逻辑常量性</strong>），应使用 <code>mutable</code> 修饰内部缓存字段，而非移除方法上的 <code>const</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">HashTable</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">Size</span><span class="params">()</span> <span class="type">const</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (mSizeIsDirty) &#123;</span><br><span class="line">            mCachedSize = <span class="built_in">CalculateSize</span>(); <span class="comment">// mutable 允许在 const 方法内更新</span></span><br><span class="line">            mSizeIsDirty = <span class="literal">false</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> mCachedSize;</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">mutable</span> <span class="type">int</span> mCachedSize = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">mutable</span> <span class="type">bool</span> mSizeIsDirty = <span class="literal">true</span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-参数与返回值的-const"><a href="#3-2-参数与返回值的-const" class="headerlink" title="3.2 参数与返回值的 const"></a>3.2 参数与返回值的 <code>const</code></h3><p>引用或指针参数加 <code>const</code> 可明确其为只读输入而非输出参数（如 <code>StringToLower(const std::string &amp;str)</code>）；<code>const</code> 成员函数的指针&#x2F;引用入参通常也应尽量设为 <code>const</code>。</p>
+<p>返回值方面：按值返回副本时无需加 <code>const</code>；若返回内部成员引用则必须加 <code>const</code> 并警惕悬空引用风险。对比 <code>std::string GetName() const</code> 与 <code>const std::string &amp;GetName() const</code>，<strong>作者推荐优先按值返回</strong>：现代 RVO 优化已大幅消除拷贝成本，而返回 <code>const &amp;</code> 会把生命周期与多线程加锁责任转嫁给调用方，且调用方仍可通过 <code>const_cast</code> 强行篡改你的私有成员。</p>
+<h2 id="4-模板-API-设计：术语与实例化策略"><a href="#4-模板-API-设计：术语与实例化策略" class="headerlink" title="4. 模板 API 设计：术语与实例化策略"></a>4. 模板 API 设计：术语与实例化策略</h2><p>模板通过“模板参数（<code>T</code>）-&gt; 模板实参（<code>int</code>）-&gt; 实例化（生成特化）”工作，且具有<strong>惰性实例化</strong>特性——编译器仅实例化实际被调用到的成员函数；此外支持针对特定类型<strong>显式特化</strong>（<code>template &lt;&gt;</code>）以及针对指针等子集的<strong>偏特化</strong>（<code>template &lt;typename T&gt; class Stack&lt;T *&gt;</code>）。</p>
+<p>根据是否允许用户传入任意自定义类型，头文件组织分为两种模式：</p>
+<h3 id="4-1-隐式实例化（包含模型-Inclusion-Model）"><a href="#4-1-隐式实例化（包含模型-Inclusion-Model）" class="headerlink" title="4.1 隐式实例化（包含模型 Inclusion Model）"></a>4.1 隐式实例化（包含模型 Inclusion Model）</h3><p>若需支持客户端用任意自定义类型实例化（如智能指针或通用容器），编译器必须在调用点看到模板定义（历史上的 <code>export</code> 分离编译模型因支持极差已在 C++11 废弃并在 C++20 另作他用）。此时虽无法将定义移出头文件，但切忌全塞进类定义体内——应效仿 Boost 将实现隔离到单独的 <code>*_priv.h</code> 文件中：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// stack.h（公共接口保持整洁）</span></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Stack</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Push</span><span class="params">(T val)</span></span>;</span><br><span class="line">    <span class="function">T <span class="title">Pop</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">IsEmpty</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::vector&lt;T&gt; mStack;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;stack_priv.h&quot;</span> <span class="comment">// 隔离模板方法实现细节</span></span></span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-显式实例化（彻底隐藏实现）"><a href="#4-2-显式实例化（彻底隐藏实现）" class="headerlink" title="4.2 显式实例化（彻底隐藏实现）"></a>4.2 显式实例化（彻底隐藏实现）</h3><p>若仅需提供一组<strong>预设的有限特化类型</strong>（如 <code>Vector3D&lt;T&gt;</code> 只支持 <code>int</code>、<code>double</code>、<code>std::string</code>），即可将全部实现放入 <code>.cpp</code> 文件，并在 <code>.cpp</code> 末尾用 <code>template class</code> 显式实例化允许导出的版本，同时在头文件提供类型别名：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// stack.h（零实现细节暴露）</span></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt; <span class="keyword">class</span> <span class="title class_">Stack</span> &#123; <span class="comment">/* 仅声明 */</span> &#125;;</span><br><span class="line"><span class="keyword">using</span> IntStack    = Stack&lt;<span class="type">int</span>&gt;;</span><br><span class="line"><span class="keyword">using</span> DoubleStack = Stack&lt;<span class="type">double</span>&gt;;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// stack.cpp（实现完全隐藏）</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;stack.h&quot;</span></span></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt; <span class="type">void</span> Stack&lt;T&gt;::<span class="built_in">Push</span>(T val) &#123; mStack.<span class="built_in">push_back</span>(val); &#125;</span><br><span class="line"><span class="comment">// ...</span></span><br><span class="line"><span class="keyword">template</span> <span class="keyword">class</span> <span class="title class_">Stack</span>&lt;<span class="type">int</span>&gt;;</span><br><span class="line"><span class="keyword">template</span> <span class="keyword">class</span> <span class="title class_">Stack</span>&lt;<span class="type">double</span>&gt;;</span><br></pre></td></tr></table></figure>
+
+<p>显式实例化既复用了泛型代码，又<strong>彻底隐藏了私有实现</strong>，还能避免多编译单元重复实例化导致的编译与链接膨胀。</p>
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li><strong>严守命名空间规范</strong>：用 <code>namespace</code>（或 C 前缀）隔离公共符号，绝对禁止在公共头文件全局作用域使用 <code>using</code>。</li>
+<li><strong>管好资源拷贝与隐式转换</strong>：资源管理类严格遵循 Rule of Three 并检查自赋值；单参数非拷贝构造默认加 <code>explicit</code>。</li>
+<li><strong>从一开始贯彻 <code>const</code> 正确性</strong>：用 <code>mutable</code> 维护惰性缓存的逻辑常量性，用 <code>const &amp;</code> 区分只读入参，getter 优先<strong>按值返回</strong>避免悬空引用与 <code>const_cast</code> 破封。</li>
+<li><strong>按开放程度选择模板封装</strong>：需开放任意类型时用“主头文件 + <code>*_priv.h</code>”隔离；仅支持预设类型时将实现藏入 <code>.cpp</code> 并使用<strong>显式模板实例化</strong>。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/adc-5/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(五)：五大 API 风格对比</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
