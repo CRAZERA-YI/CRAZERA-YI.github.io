@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(七-1)：C++11 API 核心特性 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="C++11 API 核心特性自 2011 年起，C++ 确立了每三年更新一次的节奏，其中 C++11 是一次里程碑式升级。 1. 如何选择 C++ 标准版本选型需权衡四个因素：依赖库要求、客户端限制、平台编译器支持度、所需语言特性。 混合使用不同版本时，源码依赖通常无碍（新版编译器可编译旧版代码）；但预编译二进制依赖因 C++ 标准未规定统一 ABI 而存在风险——GCC 与 Clang 通常尽力">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(七-1)：C++11 API 核心特性">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-7-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="C++11 API 核心特性自 2011 年起，C++ 确立了每三年更新一次的节奏，其中 C++11 是一次里程碑式升级。 1. 如何选择 C++ 标准版本选型需权衡四个因素：依赖库要求、客户端限制、平台编译器支持度、所需语言特性。 混合使用不同版本时，源码依赖通常无碍（新版编译器可编译旧版代码）；但预编译二进制依赖因 C++ 标准未规定统一 ABI 而存在风险——GCC 与 Clang 通常尽力">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-11T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-11T05:20:27.901Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-11T18:00:00+08:00">
+      December 11, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(七-1)：C++11 API 核心特性</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="C-11-API-核心特性"><a href="#C-11-API-核心特性" class="headerlink" title="C++11 API 核心特性"></a>C++11 API 核心特性</h1><p>自 2011 年起，C++ 确立了每三年更新一次的节奏，其中 C++11 是一次里程碑式升级。</p>
+<h2 id="1-如何选择-C-标准版本"><a href="#1-如何选择-C-标准版本" class="headerlink" title="1. 如何选择 C++ 标准版本"></a>1. 如何选择 C++ 标准版本</h2><p>选型需权衡四个因素：<strong>依赖库要求、客户端限制、平台编译器支持度、所需语言特性</strong>。</p>
+<p>混合使用不同版本时，<strong>源码依赖</strong>通常无碍（新版编译器可编译旧版代码）；但<strong>预编译二进制依赖</strong>因 C++ 标准未规定统一 ABI 而存在风险——GCC 与 Clang 通常尽力维持稳定版本间 ABI 兼容（如 C++11 与 C++17），而 MSVC 的 MSVCRT 运行时随版本绑定，跨版本二进制不能混用。<strong>底线建议</strong>：现代 C++ 项目至少应以 C++11 为基线，在约束允许下尽量采用更新版本。</p>
+<h2 id="2-对象生命周期与资源管理"><a href="#2-对象生命周期与资源管理" class="headerlink" title="2. 对象生命周期与资源管理"></a>2. 对象生命周期与资源管理</h2><h3 id="2-1-移动构造函数与五法则（Rule-of-Five）"><a href="#2-1-移动构造函数与五法则（Rule-of-Five）" class="headerlink" title="2.1 移动构造函数与五法则（Rule of Five）"></a>2.1 移动构造函数与五法则（Rule of Five）</h3><p>C++03“三法则”指出：定义了析构、拷贝构造、拷贝赋值之一，就应定义全部三者。C++11 引入移动语义（转移资源所有权而非深拷贝，置空原对象指针）后扩展为<strong>五法则</strong>：若定义了析构、拷贝构造、拷贝赋值、移动构造、移动赋值中的任一函数，就应明确定义全部五个（未定义移动函数时编译器回退为拷贝，正确但损失性能）。<code>std::move</code> 仅将对象转为右值引用（<code>T &amp;&amp;</code>）以允许触发移动：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyClass</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">MyClass</span>();</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">MyClass</span><span class="params">(<span class="type">size_t</span> length)</span></span>;</span><br><span class="line">    ~<span class="built_in">MyClass</span>();</span><br><span class="line">    <span class="built_in">MyClass</span>(<span class="type">const</span> MyClass &amp;other);</span><br><span class="line">    MyClass &amp;<span class="keyword">operator</span>=(<span class="type">const</span> MyClass &amp;other);</span><br><span class="line">    <span class="built_in">MyClass</span>(MyClass &amp;&amp;other) <span class="keyword">noexcept</span> : <span class="built_in">mData</span>(other.mData) &#123; other.mData = <span class="literal">nullptr</span>; &#125;</span><br><span class="line">    MyClass &amp;<span class="keyword">operator</span>=(MyClass &amp;&amp;other) <span class="keyword">noexcept</span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; *mData;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-default-与-delete"><a href="#2-2-default-与-delete" class="headerlink" title="2.2 = default 与 = delete"></a>2.2 <code>= default</code> 与 <code>= delete</code></h3><ul>
+<li><strong><code>= default</code></strong>：要求编译器生成默认实现。手写空函数体 <code>MyClass() {}</code> 会破坏类型的 <strong>trivial（平凡）</strong> 属性，而 <code>= default</code> 可保留平凡性（如允许 <code>memcpy</code>）。</li>
+<li><strong><code>= delete</code></strong>：彻底禁用函数，替代 C++03 私有声明技巧（<code>private</code> 仍可能被类内或友元误调）。禁止拷贝时须同步禁用移动操作；且可将 <code>= default</code>&#x2F;<code>= delete</code> 置于 <code>.cpp</code> 中避免头文件内联暴露：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">NonCopyable</span> &#123;</span><br><span class="line">    <span class="built_in">NonCopyable</span>() = <span class="keyword">default</span>;</span><br><span class="line">    <span class="keyword">virtual</span> ~<span class="built_in">NonCopyable</span>() = <span class="keyword">default</span>;</span><br><span class="line">    <span class="built_in">NonCopyable</span>(<span class="type">const</span> NonCopyable &amp;) = <span class="keyword">delete</span>;</span><br><span class="line">    NonCopyable &amp;<span class="keyword">operator</span>=(<span class="type">const</span> NonCopyable &amp;) = <span class="keyword">delete</span>;</span><br><span class="line">    <span class="built_in">NonCopyable</span>(NonCopyable &amp;&amp;) = <span class="keyword">delete</span>;</span><br><span class="line">    NonCopyable &amp;<span class="keyword">operator</span>=(NonCopyable &amp;&amp;) = <span class="keyword">delete</span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-3-对象构造：委托构造、类内初始化与初始化列表"><a href="#2-3-对象构造：委托构造、类内初始化与初始化列表" class="headerlink" title="2.3 对象构造：委托构造、类内初始化与初始化列表"></a>2.3 对象构造：委托构造、类内初始化与初始化列表</h3><ul>
+<li><strong>委托构造</strong>：一个构造函数在初始化列表中调用同类另一个目标构造函数（不可再混写其他成员初始化，且编译器禁止循环委托），将校验与计算逻辑收口到一处。</li>
+<li><strong>类内数据成员初始化</strong>：直接在成员声明处赋初值（可被构造函数初始化列表覆盖），无需编写仅做初始化的构造函数，助力<strong>零法则（Rule of Zero）</strong>。</li>
+<li><strong><code>std::initializer_list</code> 构造</strong>：支持 <code>{1, 2, 3}</code> 列表初始化。注意区分：<code>MyClass{1}</code> 调 <code>initializer_list</code> 构造，<code>MyClass(1)</code> 调单 <code>int</code> 构造，空 <code>{}</code> 优先调更高效的默认构造。</li>
+</ul>
+<h3 id="2-4-智能指针（）"><a href="#2-4-智能指针（）" class="headerlink" title="2.4 智能指针（&lt;memory&gt;）"></a>2.4 智能指针（<code>&lt;memory&gt;</code>）</h3><p>对外暴露裸指针容易引发泄漏或双重释放，应按所有权语义选用智能指针：</p>
+<ul>
+<li><code>std::shared_ptr</code>：引用计数共享所有权（建议用 <code>using MyObjectPtr = std::shared_ptr&lt;MyObject&gt;;</code> 简化签名）。</li>
+<li><code>std::weak_ptr</code>：非拥有型弱引用，用于打破循环引用或缓存访问（调用方用 <code>expired()</code> 检查有效性）。</li>
+<li><code>std::unique_ptr</code>：独占所有权且不可拷贝；作为成员变量时，宿主类也自动不可拷贝。</li>
+</ul>
+<h2 id="3-类型安全、继承控制与异常契约"><a href="#3-类型安全、继承控制与异常契约" class="headerlink" title="3. 类型安全、继承控制与异常契约"></a>3. 类型安全、继承控制与异常契约</h2><h3 id="3-1-enum-class（作用域枚举）"><a href="#3-1-enum-class（作用域枚举）" class="headerlink" title="3.1 enum class（作用域枚举）"></a>3.1 <code>enum class</code>（作用域枚举）</h3><p>传统 <code>enum</code> 可隐式转 <code>int</code>、枚举值污染外层作用域、底层尺寸不确定且<strong>无法前置声明</strong>。<code>enum class</code> 彻底解决这四大痛点：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">enum class</span> <span class="title class_">Mode</span> : <span class="type">char</span>; <span class="comment">// 可直接前置声明并指定底层大小，降低头文件耦合</span></span><br><span class="line"><span class="function">FILE *<span class="title">OpenFile</span><span class="params">(<span class="type">const</span> std::string &amp;filename, Mode mode)</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">enum class</span> <span class="title class_">Mode</span> : <span class="type">char</span> &#123; Read, Write, Append &#125;;</span><br><span class="line"><span class="keyword">enum class</span> <span class="title class_">Permission</span> &#123; Read, Write, Execute &#125;; <span class="comment">// 同名值不冲突，不可隐式转 int</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-override、final-与-noexcept"><a href="#3-2-override、final-与-noexcept" class="headerlink" title="3.2 override、final 与 noexcept"></a>3.2 <code>override</code>、<code>final</code> 与 <code>noexcept</code></h3><ul>
+<li><strong><code>override</code></strong>：由编译器校验基类确实存在同签名虚函数，杜绝漏写 <code>virtual</code> 或拼写错误导致的静默隐藏。</li>
+<li><strong><code>final</code></strong>：禁止类继续派生或虚函数继续重写，替代非标准的 <code>sealed</code>，并赋能**去虚化（Devirtualization）**优化。工程准则：<strong>每个虚函数声明精确使用 <code>virtual</code>、<code>override</code>、<code>final</code> 之一</strong>。</li>
+<li><strong><code>noexcept</code></strong>：取代已弃用（并于 C++17 移除）的动态异常规范 <code>throw(...)</code>。其核心价值在于标识<strong>自定义移动构造与移动赋值不会抛异常</strong>，使 <code>std::vector</code> 扩容等场景可通过 <code>std::move_if_noexcept</code> 走高效移动路径；注意内含可能抛出 <code>std::bad_alloc</code> 的内存分配函数不应标 <code>noexcept</code>。</li>
+</ul>
+<h3 id="3-3-nullptr-与用户自定义字面量"><a href="#3-3-nullptr-与用户自定义字面量" class="headerlink" title="3.3 nullptr 与用户自定义字面量"></a>3.3 <code>nullptr</code> 与用户自定义字面量</h3><ul>
+<li><strong><code>nullptr</code></strong>：类型为 <code>std::nullptr_t</code>，不隐式转整数，消除 <code>NULL</code> 在 <code>Func(int)</code> 与 <code>Func(const char *)</code> 重载间的二义性。</li>
+<li><strong>用户自定义字面量</strong>：通过 <code>operator&quot;&quot; _后缀</code> 编码物理单位，再结合 <code>explicit</code> 构造拒绝裸浮点数，构造防误用接口（参数类型仅限 <code>long double</code>、<code>unsigned long long int</code>、<code>const char *</code> 等特定列表，C++20 新增 <code>char8_t</code>）：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Temperature</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">Temperature</span><span class="params">(<span class="type">double</span> celsius)</span> : mCelsius(celsius) &#123;</span>&#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="type">double</span> mCelsius;</span><br><span class="line">&#125;;</span><br><span class="line">Temperature <span class="keyword">operator</span><span class="string">&quot;&quot;</span> _degC(<span class="type">long</span> <span class="type">double</span> c) &#123; <span class="keyword">return</span> <span class="built_in">Temperature</span>(<span class="keyword">static_cast</span>&lt;<span class="type">double</span>&gt;(c)); &#125;</span><br><span class="line"><span class="comment">// ProcessTemperature(100.0_degC); // OK</span></span><br><span class="line"><span class="comment">// ProcessTemperature(100.0);      // 编译错误：explicit 阻断无单位裸值</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="4-命名空间、别名、模板与编译期求值"><a href="#4-命名空间、别名、模板与编译期求值" class="headerlink" title="4. 命名空间、别名、模板与编译期求值"></a>4. 命名空间、别名、模板与编译期求值</h2><h3 id="4-1-内联命名空间（inline-namespace）"><a href="#4-1-内联命名空间（inline-namespace）" class="headerlink" title="4.1 内联命名空间（inline namespace）"></a>4.1 内联命名空间（<code>inline namespace</code>）</h3><p><code>inline namespace</code> 的成员自动注入外层命名空间，同时符号修饰仍保留完整版本路径。客户端默认调用 <code>MyLibrary::Func()</code> 即绑定当前 <code>inline</code> 版本（如 <code>v2</code>）；预发布 <code>v3</code> 时可暂不标 <code>inline</code> 供显式试用，稳定后再切换 <code>inline</code> 归属；保留旧版本命名空间即可维持二进制 ABI 向后兼容。</p>
+<h3 id="4-2-using-别名与后置返回类型"><a href="#4-2-using-别名与后置返回类型" class="headerlink" title="4.2 using 别名与后置返回类型"></a>4.2 <code>using</code> 别名与后置返回类型</h3><ul>
+<li><strong><code>using</code></strong>：语义同 <code>typedef</code>，但函数指针签名更清晰（<code>using FuncPtr = int (*)(int, int);</code>），且支持 <code>typedef</code> 不支持的<strong>模板别名</strong>（<code>template &lt;class T&gt; using Vec = std::vector&lt;T&gt;;</code>）。</li>
+<li><strong>后置返回类型</strong>：<code>auto Add(const LeftT &amp;lhs, const RightT &amp;rhs) -&gt; decltype(lhs + rhs);</code> 解决了模板返回值依赖形参类型时、前缀位置尚未见到形参名的问题。</li>
+</ul>
+<h3 id="4-3-std-tuple、constexpr-与可变参数模板"><a href="#4-3-std-tuple、constexpr-与可变参数模板" class="headerlink" title="4.3 std::tuple、constexpr 与可变参数模板"></a>4.3 <code>std::tuple</code>、<code>constexpr</code> 与可变参数模板</h3><ul>
+<li><strong><code>std::tuple</code></strong>：可返回多值但只能通过下标 <code>std::get&lt;0&gt;(u)</code> 访问，缺乏语义。仅当各返回值彼此独立时才用 <code>tuple</code>，否则公开 API 应优先返回具名 <code>struct</code>。</li>
+<li><strong><code>constexpr</code></strong>：要求变量或函数可编译期求值，以支持 <code>switch case</code>、非类型模板实参与 <code>static_assert</code>。C++11 中 <code>constexpr</code> 函数仅能含单条 <code>return</code>、不可为虚函数、不能含循环、<code>static</code> 变量或 <code>try</code> 块。</li>
+<li><strong>可变参数模板</strong>：以参数包 <code>typename... T</code> 与 <code>sizeof...(T)</code> 配合递归（或 <code>sizeof...(T2) == 0</code> 分支）在编译期展开任意参数，相比 C <code>va_args</code> 类型安全且更易优化：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">printLine</span><span class="params">()</span> </span>&#123; std::cout &lt;&lt; std::endl; &#125;</span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T1, <span class="keyword">typename</span>... T2&gt;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">printLine</span><span class="params">(T1 var1, T2... var2)</span> </span>&#123;</span><br><span class="line">    std::cout &lt;&lt; var1;</span><br><span class="line">    <span class="built_in">printLine</span>(var2...);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="5-将既有-API-迁移至-C-11"><a href="#5-将既有-API-迁移至-C-11" class="headerlink" title="5. 将既有 API 迁移至 C++11"></a>5. 将既有 API 迁移至 C++11</h2><ul>
+<li><strong>兼容变更（不破坏 ABI&#x2F;源码）</strong>：委托构造、类内成员初始化、后置返回类型、<code>using</code> 替代 <code>typedef</code>、<code>override</code>、<code>constexpr</code>。这些只改实现、语法糖或增强编译检查，可安全渐进引入。</li>
+<li><strong>破坏性变更（影响 ABI 或源码）</strong>：裸指针改智能指针、<code>enum</code> 改 <code>enum class</code>、引入 <code>inline namespace</code>、添加 <code>final</code>、以可变参数模板替换 <code>va_arg</code>。涉及类型变化、符号重修饰或继承限制，建议优先用于新接口。</li>
+</ul>
+<h2 id="6-核心要点"><a href="#6-核心要点" class="headerlink" title="6. 核心要点"></a>6. 核心要点</h2><ul>
+<li>新项目至少采用 C++11；资源类按“五法则”补齐 <code>noexcept</code> 移动函数，无需自定义时用 <code>= default</code> 或“零法则”。</li>
+<li>接口优先用 <code>enum class</code>、<code>nullptr</code>、<code>= delete</code>、<code>using</code> 别名、字面量单位 + <code>explicit</code> 构造，返回多值优先用 <code>struct</code> 而非 <code>std::tuple</code>。</li>
+<li>虚函数严格三选一使用 <code>virtual</code> &#x2F; <code>override</code> &#x2F; <code>final</code>；可变参数接口用可变参数模板取代 <code>va_args</code>。</li>
+<li>存量 API 迁移时先落地兼容改进，再谨慎评估智能指针与 <code>inline namespace</code> 等破坏性重构。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/adc-6-2/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(六-2)：运算符重载、函数参数、常量与符号导出</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

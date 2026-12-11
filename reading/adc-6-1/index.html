@@ -20,8 +20,8 @@
 <meta property="og:site_name" content="陈某人的个人空间">
 <meta property="og:description" content="命名空间、构造赋值、const 正确性与模板将良好的 API 设计落到 C++ 语法层面时，细节决定接口的健壮性：命名空间防止全局符号污染，Rule of Three 与 explicit 守护值语义与类型安全，const 正确性让编译器校验不可变契约，而显式模板实例化则能在保留泛型的同时彻底隐藏实现细节。 1. 命名空间（Namespaces）为防止不同库定义同名符号（如 String）引发链接">
 <meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-12-10T09:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-06T05:49:36.847Z">
+<meta property="article:published_time" content="2026-12-10T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-11T02:24:09.432Z">
 <meta property="article:author" content="crazera">
 <meta property="article:tag" content="API设计">
 <meta property="article:tag" content="C++">
@@ -192,7 +192,7 @@
     
 
     
-    <time class="date" datetime="2026-12-10T18:00:00+09:00">
+    <time class="date" datetime="2026-12-10T18:00:00+08:00">
       December 10, 2026
     </time>
     
@@ -216,7 +216,7 @@
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">HashTable</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">Size</span><span class="params">()</span> <span class="type">const</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (mSizeIsDirty) &#123;</span><br><span class="line">            mCachedSize = <span class="built_in">CalculateSize</span>(); <span class="comment">// mutable 允许在 const 方法内更新</span></span><br><span class="line">            mSizeIsDirty = <span class="literal">false</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> mCachedSize;</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">mutable</span> <span class="type">int</span> mCachedSize = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">mutable</span> <span class="type">bool</span> mSizeIsDirty = <span class="literal">true</span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
 
 <h3 id="3-2-参数与返回值的-const"><a href="#3-2-参数与返回值的-const" class="headerlink" title="3.2 参数与返回值的 const"></a>3.2 参数与返回值的 <code>const</code></h3><p>引用或指针参数加 <code>const</code> 可明确其为只读输入而非输出参数（如 <code>StringToLower(const std::string &amp;str)</code>）；<code>const</code> 成员函数的指针&#x2F;引用入参通常也应尽量设为 <code>const</code>。</p>
-<p>返回值方面：按值返回副本时无需加 <code>const</code>；若返回内部成员引用则必须加 <code>const</code> 并警惕悬空引用风险。对比 <code>std::string GetName() const</code> 与 <code>const std::string &amp;GetName() const</code>，<strong>作者推荐优先按值返回</strong>：现代 RVO 优化已大幅消除拷贝成本，而返回 <code>const &amp;</code> 会把生命周期与多线程加锁责任转嫁给调用方，且调用方仍可通过 <code>const_cast</code> 强行篡改你的私有成员。</p>
+<p>返回值方面：按值返回副本时无需加 <code>const</code>；若返回内部成员引用则必须加 <code>const</code> 并警惕悬空引用风险。对比 <code>std::string GetName() const</code> 与 <code>const std::string &amp;GetName() const</code>，<strong>作者推荐优先按值返回</strong>：现代 RVO(返回值优化(Return Value Optimization)) 优化已大幅消除拷贝成本，而返回 <code>const &amp;</code> 会把生命周期与多线程加锁责任转嫁给调用方，且调用方仍可通过 <code>const_cast</code> 强行篡改你的私有成员。</p>
 <h2 id="4-模板-API-设计：术语与实例化策略"><a href="#4-模板-API-设计：术语与实例化策略" class="headerlink" title="4. 模板 API 设计：术语与实例化策略"></a>4. 模板 API 设计：术语与实例化策略</h2><p>模板通过“模板参数（<code>T</code>）-&gt; 模板实参（<code>int</code>）-&gt; 实例化（生成特化）”工作，且具有<strong>惰性实例化</strong>特性——编译器仅实例化实际被调用到的成员函数；此外支持针对特定类型<strong>显式特化</strong>（<code>template &lt;&gt;</code>）以及针对指针等子集的<strong>偏特化</strong>（<code>template &lt;typename T&gt; class Stack&lt;T *&gt;</code>）。</p>
 <p>根据是否允许用户传入任意自定义类型，头文件组织分为两种模式：</p>
 <h3 id="4-1-隐式实例化（包含模型-Inclusion-Model）"><a href="#4-1-隐式实例化（包含模型-Inclusion-Model）" class="headerlink" title="4.1 隐式实例化（包含模型 Inclusion Model）"></a>4.1 隐式实例化（包含模型 Inclusion Model）</h3><p>若需支持客户端用任意自定义类型实例化（如智能指针或通用容器），编译器必须在调用点看到模板定义（历史上的 <code>export</code> 分离编译模型因支持极差已在 C++11 废弃并在 C++20 另作他用）。此时虽无法将定义移出头文件，但切忌全塞进类定义体内——应效仿 Boost 将实现隔离到单独的 <code>*_priv.h</code> 文件中：</p>
@@ -258,7 +258,14 @@
   
 
   <div class="container post-prev-next" data-pagefind-ignore>
-    <a class="next"></a>
+    
+    <a href="/reading/adc-6-2/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(六-2)：运算符重载、函数参数、常量与符号导出</h3>
+      </div>
+    </a>
+    
     
     <a href="/reading/adc-5/" class="prev">
       <div class="text">

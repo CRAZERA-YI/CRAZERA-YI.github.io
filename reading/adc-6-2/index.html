@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(六-2)：运算符重载、函数参数、常量与符号导出 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="运算符重载、函数参数、常量与符号导出稳健的 C++ API 不仅需要清晰的抽象边界，还必须在语法与链接细节上守住封装防线。本文提炼《API Design for C++》第 6 章后半部分的核心工程实践：运算符重载、函数参数与默认实参、常量与枚举、规避 friend、跨平台符号导出以及自动化编码规范。 1. 运算符重载设计准则重载运算符能让自定义类型像内置类型一样直观（如 a * b + c *">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(六-2)：运算符重载、函数参数、常量与符号导出">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-6-2/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="运算符重载、函数参数、常量与符号导出稳健的 C++ API 不仅需要清晰的抽象边界，还必须在语法与链接细节上守住封装防线。本文提炼《API Design for C++》第 6 章后半部分的核心工程实践：运算符重载、函数参数与默认实参、常量与枚举、规避 friend、跨平台符号导出以及自动化编码规范。 1. 运算符重载设计准则重载运算符能让自定义类型像内置类型一样直观（如 a * b + c *">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-11T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:23.156Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-11T12:00:00+08:00">
+      December 11, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(六-2)：运算符重载、函数参数、常量与符号导出</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="运算符重载、函数参数、常量与符号导出"><a href="#运算符重载、函数参数、常量与符号导出" class="headerlink" title="运算符重载、函数参数、常量与符号导出"></a>运算符重载、函数参数、常量与符号导出</h1><p>稳健的 C++ API 不仅需要清晰的抽象边界，还必须在语法与链接细节上守住封装防线。本文提炼《API Design for C++》第 6 章后半部分的核心工程实践：运算符重载、函数参数与默认实参、常量与枚举、规避 <code>friend</code>、跨平台符号导出以及自动化编码规范。</p>
+<h2 id="1-运算符重载设计准则"><a href="#1-运算符重载设计准则" class="headerlink" title="1. 运算符重载设计准则"></a>1. 运算符重载设计准则</h2><p>重载运算符能让自定义类型像内置类型一样直观（如 <code>a * b + c * d</code>），但必须遵守<strong>最小惊讶原则（Rule of Least Surprise）</strong>。</p>
+<h3 id="1-1-不可重载与不建议重载的运算符"><a href="#1-1-不可重载与不建议重载的运算符" class="headerlink" title="1.1 不可重载与不建议重载的运算符"></a>1.1 不可重载与不建议重载的运算符</h3><ul>
+<li><strong>语法禁止重载</strong>：<code>.</code>、<code>.*</code>、<code>?:</code>、<code>::</code>、<code>#</code>、<code>##</code>、<code>sizeof</code>。</li>
+<li><strong>强烈避免重载</strong>：<code>&amp;&amp;</code>、<code>||</code>、一元 <code>&amp;</code> 以及 <code>,</code>（逗号）。内置逻辑运算符具备短路求值，逗号运算符有固定求值顺序；重载后退化为普通函数调用，会丢失这些语义保证。</li>
+</ul>
+<h3 id="1-2-自由函数-vs-成员函数"><a href="#1-2-自由函数-vs-成员函数" class="headerlink" title="1.2 自由函数 vs 成员函数"></a>1.2 自由函数 vs 成员函数</h3><p>C++ 强制要求以下运算符必须作为<strong>成员函数</strong>，以确保左侧为左值：<code>=</code>、<code>[]</code>、<code>-&gt;</code>、<code>-&gt;*</code>、<code>()</code>、类型转换 <code>(T)</code> 及 <code>new</code>&#x2F;<code>delete</code>。</p>
+<p>其余可重载运算符优先设为<strong>自由函数</strong>，理由如下：</p>
+<ol>
+<li><strong>对称性</strong>：成员二元运算符不支持左操作数隐式转换（<code>complex * 2.0</code> 可行，但 <code>2.0 * complex</code> 报错）；自由函数允许两侧同时触发隐式转换。</li>
+<li><strong>低耦合</strong>：自由函数无法访问 <code>private</code>&#x2F;<code>protected</code> 成员，只能依赖公有接口。</li>
+</ol>
+<blockquote>
+<p><strong>例外</strong>：若运算符确实需要访问私有或受保护成员，宁可改为<strong>成员函数</strong>，也不要把自由函数声明为 <code>friend</code>（客户端无法扩展友元列表）。</p>
+</blockquote>
+<h3 id="1-3-组合式设计与语法规范"><a href="#1-3-组合式设计与语法规范" class="headerlink" title="1.3 组合式设计与语法规范"></a>1.3 组合式设计与语法规范</h3><p>复合赋值（<code>+=</code>、<code>*=</code>）修改自身状态，适合设为成员函数；二元算术（<code>+</code>、<code>*</code>）应设为自由函数并直接复用复合赋值。关系运算符（<code>==</code>、<code>!=</code>、<code>&lt;</code>、<code>&lt;=</code>、<code>&gt;</code>、<code>&gt;=</code>）与流运算符（<code>&lt;&lt;</code>、<code>&gt;&gt;</code>）也应设为自由函数，分别借助公开的 <code>IsEqualTo()</code>&#x2F;<code>IsLessThan()</code> 原语或 getter&#x2F;<code>ToString()</code> 实现：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Complex</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Complex</span>(<span class="type">double</span> real, <span class="type">double</span> imag);</span><br><span class="line">    Complex &amp;<span class="keyword">operator</span>+=(<span class="type">const</span> Complex &amp;rhs); <span class="comment">// 成员：修改自身</span></span><br><span class="line">    <span class="function"><span class="type">double</span> <span class="title">GetReal</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function"><span class="type">double</span> <span class="title">GetImaginary</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">IsEqualTo</span><span class="params">(<span class="type">const</span> Complex &amp;rhs)</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">IsLessThan</span><span class="params">(<span class="type">const</span> Complex &amp;rhs)</span> <span class="type">const</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">Impl</span>;</span><br><span class="line">    Impl *mImpl;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 自由函数：对称转换 + 复用成员原语</span></span><br><span class="line"><span class="keyword">inline</span> Complex <span class="keyword">operator</span>+(<span class="type">const</span> Complex &amp;lhs, <span class="type">const</span> Complex &amp;rhs) &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">Complex</span>(lhs) += rhs;</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>==(<span class="type">const</span> Complex &amp;lhs, <span class="type">const</span> Complex &amp;rhs) &#123;</span><br><span class="line">    <span class="keyword">return</span> lhs.<span class="built_in">IsEqualTo</span>(rhs);</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>!=(<span class="type">const</span> Complex &amp;lhs, <span class="type">const</span> Complex &amp;rhs) &#123;</span><br><span class="line">    <span class="keyword">return</span> !(lhs == rhs);</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>&lt;(<span class="type">const</span> Complex &amp;lhs, <span class="type">const</span> Complex &amp;rhs) &#123;</span><br><span class="line">    <span class="keyword">return</span> lhs.<span class="built_in">IsLessThan</span>(rhs);</span><br><span class="line">&#125;</span><br><span class="line">std::ostream &amp;<span class="keyword">operator</span>&lt;&lt;(std::ostream &amp;os, <span class="type">const</span> Complex &amp;obj);</span><br></pre></td></tr></table></figure>
+
+<p>签名习惯应与内置类型一致：赋值类返回 <code>T1 &amp;</code>；前置 <code>++x</code> 返回 <code>T1 &amp;</code>，后置 <code>x++</code> 带 <code>int</code> 哑元并返回值拷贝 <code>T1</code>；关系与 <code>!</code> 返回 <code>bool</code>。<strong>类型转换运算符</strong>（无参、无显式返回类型，如 <code>operator const char *() const</code>）可支持自动类型转换；C++11 起建议酌情加 <code>explicit</code> 防止意外隐式转换。</p>
+<h2 id="2-函数参数与默认实参"><a href="#2-函数参数与默认实参" class="headerlink" title="2. 函数参数与默认实参"></a>2. 函数参数与默认实参</h2><h3 id="2-1-指针-vs-引用参数"><a href="#2-1-指针-vs-引用参数" class="headerlink" title="2.1 指针 vs 引用参数"></a>2.1 指针 vs 引用参数</h3><p>引用不可为空、不可重绑定、不能建数组且调用语法更简洁（<code>obj.Func()</code>）。工程中建议按语义区分：</p>
+<ul>
+<li><strong>输入参数</strong>：优先使用 <code>const T &amp;</code>，免去调用方取地址与实现端判空；仅当需要接受 <code>nullptr</code> 或编写纯 C API 时用指针。</li>
+<li><strong>输出参数</strong>：推荐非 <code>const</code> 指针（如 <code>obj.GetColor(&amp;r, &amp;g, &amp;b)</code>，Qt 风格），迫使调用方显式写 <code>&amp;</code> 以提示修改风险。由此推论，API 中的所有引用参数都应为 <code>const</code> 引用。</li>
+</ul>
+<h3 id="2-2-默认实参的隐患"><a href="#2-2-默认实参的隐患" class="headerlink" title="2.2 默认实参的隐患"></a>2.2 默认实参的隐患</h3><p>默认实参存在两个典型问题：一是以顺序默认值支持无意义的组合（如只传 <code>x</code> 不传 <code>y</code>）；二是<strong>默认值会直接编入客户端二进制</strong>，日后更改默认常量（如切换默认单位）必须重编所有调用方，且追加默认参数会破坏 ABI 符号兼容。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 不推荐：头文件中硬编码常量默认值</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">SphereBad</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">SphereBad</span>(<span class="type">double</span> x = <span class="number">0</span>, <span class="type">double</span> y = <span class="number">0</span>, <span class="type">double</span> radius = <span class="number">10.0</span>);</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 推荐：用函数重载将默认值隐藏在 .cpp 实现中</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Sphere</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Sphere</span>();</span><br><span class="line">    <span class="built_in">Sphere</span>(<span class="type">double</span> x, <span class="type">double</span> y);</span><br><span class="line">    <span class="built_in">Sphere</span>(<span class="type">double</span> x, <span class="type">double</span> y, <span class="type">double</span> radius);</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>仅当默认值为语义固定的空&#x2F;无效值（如 <code>nullptr</code>、<code>&quot;&quot;</code>）时适合保留默认实参；并应避免默认值构造昂贵的临时对象。</p>
+<h2 id="3-避免用-define-定义常量"><a href="#3-避免用-define-定义常量" class="headerlink" title="3. 避免用 #define 定义常量"></a>3. 避免用 <code>#define</code> 定义常量</h2><p>公共头文件中绝不能暴露 <code>#define</code> 代码宏；即使仅定义常量，也有四大缺陷：<strong>无类型检查、全局作用域污染、无访问控制（<code>public</code>&#x2F;<code>private</code>）、调试器看不到符号名</strong>。</p>
+<p>现代 C++ 应采用：</p>
+<ul>
+<li>类内 <code>static const</code> 成员（定义放 <code>.cpp</code>），或 C++17 起直接在头文件使用 <code>inline</code> 变量（如 <code>inline static const float FadeInTime = 0.3f;</code>）。</li>
+<li>成组选项常量改用 <code>enum class</code>，获得强类型与作用域隔离：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Morph</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="type">static</span> <span class="type">const</span> <span class="type">float</span> FadeInTime; <span class="comment">// C++03/11 定义在 .cpp；C++17 可用 inline static</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">enum class</span> <span class="title class_">Justification</span> &#123; Left, Right, Center, Full &#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-避免使用-friend"><a href="#4-避免使用-friend" class="headerlink" title="4. 避免使用 friend"></a>4. 避免使用 <code>friend</code></h2><p><code>friend</code> 基于<strong>符号名称</strong>授权，任何人只需在客户端定义一个同名类（如 <code>class Graph</code>），即可合法访问 <code>Node</code> 的全部 <code>private</code>&#x2F;<code>protected</code> 成员，彻底击穿封装边界：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Node</span> &#123;</span><br><span class="line">    <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">Graph</span>; <span class="comment">// 客户端可自建同名 class Graph 绕过访问控制</span></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetVisited</span><span class="params">()</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>应通过合理拆分职责消除友元：例如由 <code>Graph</code> 内部自行维护 <code>std::set&lt;Node *&gt;</code> 记录已访问节点，而不是把“是否被遍历”塞进 <code>Node</code>。<code>friend</code> 唯一合理的使用场景通常仅限于单元测试私有代码。</p>
+<h2 id="5-物理层面的符号导出控制"><a href="#5-物理层面的符号导出控制" class="headerlink" title="5. 物理层面的符号导出控制"></a>5. 物理层面的符号导出控制</h2><ol>
+<li><strong>内部链接（Internal Linkage）</strong>：<code>.cpp</code> 中的全局自由函数与变量默认具有外部链接，可被外部 <code>extern</code> 链接篡改。应使用 <code>static</code> 或匿名命名空间限制为当前编译单元私有：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">namespace</span> &#123;</span><br><span class="line">    <span class="type">int</span> INTERNAL_CONSTANT = <span class="number">42</span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Helper</span><span class="params">()</span> </span>&#123;&#125;</span><br><span class="line">&#125; <span class="comment">// namespace</span></span><br></pre></td></tr></table></figure>
+
+<ol start="2">
+<li><strong>动态库导出可见性</strong>：只有外部链接符号才能导出。MSVC 默认隐藏符号，需 <code>__declspec(dllexport)</code>&#x2F;<code>dllimport</code>；GCC&#x2F;Clang 默认全部导出，应开启 <code>-fvisibility=hidden</code> 翻转默认行为（可显著缩小库体积并加快加载），再用 <code>__attribute__((visibility(&quot;default&quot;)))</code> 精确导出公共 API（也可用 <code>.def</code>&#x2F;export map；C++20 模块则用 <code>export</code>）：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">if</span> defined _WIN32 || defined __CYGWIN__</span></span><br><span class="line">    <span class="meta">#<span class="keyword">ifdef</span> _EXPORTING</span></span><br><span class="line">        <span class="meta">#<span class="keyword">define</span> DLL_PUBLIC __declspec(dllexport)</span></span><br><span class="line">    <span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">        <span class="meta">#<span class="keyword">define</span> DLL_PUBLIC __declspec(dllimport)</span></span><br><span class="line">    <span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">elif</span> __GNUC__ &gt;= 4</span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> DLL_PUBLIC __attribute__((visibility(<span class="string">&quot;default&quot;</span>)))</span></span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> DLL_PUBLIC</span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="function">DLL_PUBLIC <span class="type">void</span> <span class="title">MyPublicFunction</span><span class="params">()</span></span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="6-编码规范与自动化"><a href="#6-编码规范与自动化" class="headerlink" title="6. 编码规范与自动化"></a>6. 编码规范与自动化</h2><p>具体风格（如 <code>char *a, *b;</code> 还是 <code>char* a, *b;</code>，或采用 Google C++ Style Guide）不如<strong>全项目一致</strong>重要；修改旧文件时应遵循原文件风格。规范应覆盖命名、头文件组织、注释、排版、类设计、C++ 最佳实践、可移植性与工程流程（如 <code>-Wextra</code>&#x2F;<code>-Weffc++</code>、警告即错误）。</p>
+<p>推荐使用 <code>clang-format</code> 配合根目录 <code>.clang-format</code> 与构建&#x2F;SCM 钩子自动执行排版，彻底消除风格争议：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">clang-format -style=Microsoft -dump-config &gt; .clang-format</span><br><span class="line">clang-format -style=file -i *.cpp *.h</span><br></pre></td></tr></table></figure>
+
+<h2 id="7-核心要点"><a href="#7-核心要点" class="headerlink" title="7. 核心要点"></a>7. 核心要点</h2><ul>
+<li>运算符尽量作为自由函数以保证对称性与低耦合，仅在需要私有访问或语法强制时设为成员函数；不要重载 <code>&amp;&amp;</code>、<code>||</code>、一元 <code>&amp;</code> 和 <code>,</code>。</li>
+<li>输入参数用 <code>const &amp;</code>，输出参数用指针以显式提示可变性；当默认实参会暴露实现常量时改用函数重载。</li>
+<li>用 <code>static const</code>（或 C++17 <code>inline</code> 变量）和 <code>enum class</code> 替代 <code>#define</code>；避免使用 <code>friend</code> 破坏封装。</li>
+<li><code>.cpp</code> 内部符号用匿名命名空间隐藏，GCC&#x2F;Clang 动态库开启 <code>-fvisibility=hidden</code> 显式导出公共符号；用 <code>clang-format</code> 自动落地编码规范。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-7-1/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(七-1)：C++11 API 核心特性</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-6-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(六-1)：命名空间、构造赋值、const 正确性与模板</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
