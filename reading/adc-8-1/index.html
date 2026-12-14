@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(八-1)：传参、头文件依赖与内存优化 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="传参、头文件依赖与内存优化优秀的 API 设计通常天然具备良好的性能，工程师不应为了微优化而扭曲对外接口的领域模型。在接口层面，通过规范传参方式、裁剪头文件依赖、合理声明编译期常量、使用初始化列表以及紧凑排列内存布局，即可在不暴露实现细节的前提下显著提升编译效率、运行速度与缓存命中率。 1. API 性能维度与优化原则影响 C++ API 性能的五个核心维度包括：编译速度（头文件数量与包含深度）、">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(八-1)：传参、头文件依赖与内存优化">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-8-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="传参、头文件依赖与内存优化优秀的 API 设计通常天然具备良好的性能，工程师不应为了微优化而扭曲对外接口的领域模型。在接口层面，通过规范传参方式、裁剪头文件依赖、合理声明编译期常量、使用初始化列表以及紧凑排列内存布局，即可在不暴露实现细节的前提下显著提升编译效率、运行速度与缓存命中率。 1. API 性能维度与优化原则影响 C++ API 性能的五个核心维度包括：编译速度（头文件数量与包含深度）、">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-13T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T12:32:36.363Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-13T12:00:00+08:00">
+      December 13, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(八-1)：传参、头文件依赖与内存优化</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="传参、头文件依赖与内存优化"><a href="#传参、头文件依赖与内存优化" class="headerlink" title="传参、头文件依赖与内存优化"></a>传参、头文件依赖与内存优化</h1><p>优秀的 API 设计通常天然具备良好的性能，工程师不应为了微优化而扭曲对外接口的领域模型。在接口层面，通过规范传参方式、裁剪头文件依赖、合理声明编译期常量、使用初始化列表以及紧凑排列内存布局，即可在不暴露实现细节的前提下显著提升编译效率、运行速度与缓存命中率。</p>
+<h2 id="1-API-性能维度与优化原则"><a href="#1-API-性能维度与优化原则" class="headerlink" title="1. API 性能维度与优化原则"></a>1. API 性能维度与优化原则</h2><p>影响 C++ API 性能的五个核心维度包括：<strong>编译速度</strong>（头文件数量与包含深度）、<strong>运行时速度</strong>（高频方法调用开销）、<strong>运行时内存开销</strong>（对象体积与 CPU 缓存局部性）、<strong>库体积</strong>（目标代码大小）以及<strong>启动时间</strong>（动态库符号绑定、静态初始化与路径搜索）。此外，可按需开启编译器选项优化（如无需 <code>dynamic_cast</code> 时使用 <code>-fno-rtti</code>）。</p>
+<p>优化须遵循两项原则：</p>
+<ul>
+<li><strong>不扭曲公有接口</strong>：除跨 RPC&#x2F;HTTP 等高延迟边界需引入批处理&#x2F;向量化接口外，绝大多数优化都应在实现层完成。</li>
+<li><strong>实测驱动与 Amdahl 定律</strong>：先保证逻辑清晰正确，再结合真实场景剖析瓶颈。若某热点仅占总耗时的 1%，即便提速 10 倍，整体收益也只有 10%。</li>
+</ul>
+<h2 id="2-输入参数使用-const-引用传递"><a href="#2-输入参数使用-const-引用传递" class="headerlink" title="2. 输入参数使用 const 引用传递"></a>2. 输入参数使用 const 引用传递</h2><p>C++ 默认按值传参会触发临时对象构造与析构。对非内置类型，只读输入参数应一律使用 <code>const</code> 引用（输出参数仍用指针以明示可变性）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">SetValue</span><span class="params">(std::string str)</span></span>;        <span class="comment">// 按值传递：拷贝构造 + 析构</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">SetValue</span><span class="params">(std::string &amp;str)</span></span>;       <span class="comment">// 非 const 引用：易误导调用方</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">SetValue</span><span class="params">(<span class="type">const</span> std::string &amp;str)</span></span>; <span class="comment">// 推荐：仅传地址开销且不可修改</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-1-按值传参的开销与对象切片"><a href="#2-1-按值传参的开销与对象切片" class="headerlink" title="2.1 按值传参的开销与对象切片"></a>2.1 按值传参的开销与对象切片</h3><p>若类内部持有成员或存在继承层次，按值传参（如 <code>SetObjectByValue(MyObject obj)</code>）会连带触发所有基类与成员的拷贝构造及析构；改用 <code>const MyObject &amp;</code> 后，赋值操作仅剩一次 <code>operator=</code> 调用。此外，基类按值传参还会导致<strong>对象切片（Slicing Problem）</strong>——派生类扩展成员被按基类尺寸截断。<code>const</code> 引用传参可彻底杜绝切片。</p>
+<h3 id="2-2-适用例外"><a href="#2-2-适用例外" class="headerlink" title="2.2 适用例外"></a>2.2 适用例外</h3><p>内置类型（<code>int</code>、<code>bool</code>、<code>float</code>、<code>double</code>、<code>char</code> 等可直入寄存器）、标准库迭代器、智能指针及轻量函数对象专为值传递设计，直接按值传递更高效。</p>
+<h2 id="3-最小化-include-依赖"><a href="#3-最小化-include-依赖" class="headerlink" title="3. 最小化 #include 依赖"></a>3. 最小化 #include 依赖</h2><h3 id="3-1-避免“Winnebago”巨型汇总头文件"><a href="#3-1-避免“Winnebago”巨型汇总头文件" class="headerlink" title="3.1 避免“Winnebago”巨型汇总头文件"></a>3.1 避免“Winnebago”巨型汇总头文件</h3><p>提供打包所有类的单一头文件看似方便，实则会严重恶化编译耦合（如 <code>windows.h</code> 拉入逾 20 万行、<code>Cocoa/Cocoa.h</code> 逾 10 万行）。即便有预编译头（<code>.pch</code>&#x2F;<code>.gch</code>）缓解，仍应按组件拆分小头文件，让客户端按需包含。</p>
+<h3 id="3-2-前置声明（Forward-Declarations）"><a href="#3-2-前置声明（Forward-Declarations）" class="headerlink" title="3.2 前置声明（Forward Declarations）"></a>3.2 前置声明（Forward Declarations）</h3><p>当头文件仅以指针或引用形式提及另一个类，且满足以下三个条件时，应优先使用前置声明替代 <code>#include</code>：</p>
+<ol>
+<li>无需知晓该类大小（不作值成员、不继承）。</li>
+<li>不调用其成员函数。</li>
+<li>不访问其成员变量（公有头文件中本就不应存在公有&#x2F;保护成员变量）。</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// A.h —— 仅使用指针和 const 引用，无需 #include &quot;B.h&quot;</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">B</span>;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">A</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetObject</span><span class="params">(<span class="type">const</span> B &amp;obj)</span></span>;</span><br><span class="line">    <span class="function">B <span class="title">GetObject</span><span class="params">()</span> <span class="type">const</span></span>; <span class="comment">// 按值声明在头文件中也合法，但仍推荐 const 引用</span></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    B *mObj; <span class="comment">// 若改为 B mObj; 则必须 #include &quot;B.h&quot;（或使用 Pimpl 隔离）</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>边界约束：</p>
+<ul>
+<li><strong>仅前置声明自有 API 符号</strong>：切勿前置声明标准库或第三方库类型（如 <code>std::string</code> 实际可能是 <code>typedef</code> 模板别名）；流类型请用标准库 <code>&lt;iosfwd&gt;</code>。</li>
+<li><strong>保证头文件自足</strong>：头文件必须显式包含或前置声明自身全部依赖，确保仅包含该头文件的空 <code>.cpp</code> 能独立编译通过。</li>
+</ul>
+<h3 id="3-3-冗余-include-卫哨"><a href="#3-3-冗余-include-卫哨" class="headerlink" title="3.3 冗余 #include 卫哨"></a>3.3 冗余 #include 卫哨</h3><p>在超大规模嵌套工程中，可在 <code>#include</code> 外层再加宏判断（Redundant Include Guards），使已包含文件免于再次打开读取：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">ifndef</span> BIGFILE_H</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;bigfile.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+
+<p>针对 $O(N^2)$ 最坏包含树（$N&#x3D;128$）的实测表明，该技巧在 macOS GCC 下提速 9.18 倍，Windows MSVC 下提速约 18 倍，Linux 下受磁盘缓存影响仅 1.03 倍。因其会泄漏内部宏名、破坏封装性，<strong>仅可在完全可控的自有 API 内部且实测有效时使用</strong>，绝不可用于外部库头文件。</p>
+<h2 id="4-常量声明与编译期求值"><a href="#4-常量声明与编译期求值" class="headerlink" title="4. 常量声明与编译期求值"></a>4. 常量声明与编译期求值</h2><p>在头文件全局作用域直接定义复杂常量（如 <code>const float</code> 或 <code>const std::string</code>）会导致每个包含该头文件的编译单元都分配存储空间，造成目标文件膨胀（Second Life Viewer 清理此类写法后生成体积下降约 10%）。解法包括：</p>
+<ol>
+<li>全局用 <code>extern</code>、类内用 <code>static const</code> 声明，并将定义放入 <code>.cpp</code>。</li>
+<li>C++17 起直接使用 <code>inline</code> 变量（如 <code>inline static const</code>）放在头文件中保持单实例链接。</li>
+<li>通过 <code>enum</code> 或静态 getter 函数隐藏常量存储。</li>
+</ol>
+<p>若需将常量用于编译期常量表达式（如数组长度），则需区分四个 <code>const</code> 系列关键字：</p>
+<table>
+<thead>
+<tr>
+<th align="left">关键字</th>
+<th align="left">标准</th>
+<th align="left">适用对象</th>
+<th align="left">核心语义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>const</code></td>
+<td align="left">C++98</td>
+<td align="left">变量&#x2F;方法</td>
+<td align="left">声明运行期不可变性，不保证编译期求值</td>
+</tr>
+<tr>
+<td align="left"><code>constexpr</code></td>
+<td align="left">C++11</td>
+<td align="left">变量&#x2F;函数</td>
+<td align="left">可编译期或运行期求值；函数与静态成员隐式 <code>inline</code></td>
+</tr>
+<tr>
+<td align="left"><code>consteval</code></td>
+<td align="left">C++20</td>
+<td align="left">函数</td>
+<td align="left">强制编译期求值（即时函数），隐式 <code>inline</code>，不可与 <code>constexpr</code> 同用</td>
+</tr>
+<tr>
+<td align="left"><code>constinit</code></td>
+<td align="left">C++20</td>
+<td align="left">静态&#x2F;线程变量</td>
+<td align="left">强制编译期完成静态初始化，消除加载期顺序问题，不可与 <code>constexpr</code> 同用</td>
+</tr>
+</tbody></table>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyAPI</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="keyword">constexpr</span> <span class="type">int</span> <span class="title">GetTableSize</span><span class="params">(<span class="type">int</span> elems)</span> </span>&#123; <span class="keyword">return</span> elems * <span class="number">2</span>; &#125;</span><br><span class="line">&#125;;</span><br><span class="line"><span class="type">double</span> myTable[MyAPI::<span class="built_in">GetTableSize</span>(<span class="number">2</span>)]; <span class="comment">// 编译期求值合法</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="5-构造函数初始化列表"><a href="#5-构造函数初始化列表" class="headerlink" title="5. 构造函数初始化列表"></a>5. 构造函数初始化列表</h2><p>在构造函数体内赋值会先触发成员默认构造再执行赋值，而初始化列表可直接一步构造。为隐藏实现细节，<strong>初始化列表应定义在 <code>.cpp</code> 文件中</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// avatar.h</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Avatar</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Avatar</span>(<span class="type">const</span> std::string &amp;first, <span class="type">const</span> std::string &amp;last);</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::string mFirstName, mLastName;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// avatar.cpp</span></span><br><span class="line">Avatar::<span class="built_in">Avatar</span>(<span class="type">const</span> std::string &amp;first, <span class="type">const</span> std::string &amp;last)</span><br><span class="line">    : <span class="built_in">mFirstName</span>(first), <span class="built_in">mLastName</span>(last) &#123;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>注意事项：(1) 列表顺序须与类内成员声明顺序一致；(2) 原生数组无法列表初始化，宜用 <code>std::vector</code>；(3) 派生类调用特定基类构造须置于成员初始化之前；(4) <code>const</code> 与引用成员必须使用初始化列表；(5) C++11 <strong>委托构造函数</strong>可在 <code>.cpp</code> 中将无参构造转发给带参构造，从而把默认值隐藏在实现文件内。</p>
+<h2 id="6-内存布局与缓存优化"><a href="#6-内存布局与缓存优化" class="headerlink" title="6. 内存布局与缓存优化"></a>6. 内存布局与缓存优化</h2><p>CPU 性能年均提升约 55% 而 DRAM 仅约 7%，现代架构下一次主存 cache miss 耗时可达 400+ 周期。缩小对象体积以提升缓存利用率的关键手段有五项：</p>
+<ol>
+<li><strong>按类型聚簇成员</strong>：同尺寸类型集中排列，消除结构体对齐填充字节（padding）。</li>
+<li><strong>位域（Bit Fields）</strong>：将多个 <code>bool</code> 压缩为单比特（<code>bool flag : 1;</code>），注意非 8 倍数位宽可能引入位掩码指令开销。</li>
+<li><strong>联合体 &#x2F; <code>std::variant</code></strong>：互斥数据共享同一内存区域。</li>
+<li><strong>非必要不加虚函数</strong>：首个 <code>virtual</code> 方法会为每个实例引入虚表指针（4 或 8 字节）。</li>
+<li><strong>显式宽度类型（<code>&lt;cstdint&gt;</code>）</strong>：用 <code>int8_t</code>、<code>uint16_t</code>、<code>int32_t</code> 替代宽泛的 <code>int</code>。</li>
+</ol>
+<p>书中 <code>Fireworks</code> 示例展示了上述手段的递进效果（32 位平台）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 未优化（Fireworks_A）：成员交错穿插 padding，sizeof == 48 字节</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Fireworks_A</span> &#123;</span><br><span class="line">    <span class="type">bool</span> mIsActive; <span class="type">int</span> mOriginX, mOriginY; <span class="type">bool</span> mVaryColor;</span><br><span class="line">    <span class="type">char</span> mRed; <span class="type">int</span> mRedVariance; <span class="type">char</span> mGreen; <span class="type">int</span> mGreenVariance;</span><br><span class="line">    <span class="type">char</span> mBlue; <span class="type">int</span> mBlueVariance; <span class="type">bool</span> mRepeatCycle;</span><br><span class="line">    <span class="type">int</span> mTotalParticles; <span class="type">bool</span> mFadeParticles;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 终极优化（Fireworks_D）：聚簇 + 位域 + 精确宽度类型，sizeof == 16 字节（缩减 66%）</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Fireworks_D</span> &#123;</span><br><span class="line">    <span class="type">bool</span> mIsActive : <span class="number">1</span>, mVaryColor : <span class="number">1</span>, mRepeatCycle : <span class="number">1</span>, mFadeParticles : <span class="number">1</span>;</span><br><span class="line">    <span class="type">uint8_t</span> mRed, mGreen, mBlue;</span><br><span class="line">    <span class="type">int8_t</span> mRedVariance, mGreenVariance, mBlueVariance;</span><br><span class="line">    <span class="type">int32_t</span> mTotalParticles;</span><br><span class="line">    <span class="type">int16_t</span> mOriginX, mOriginY;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>仅重排聚簇即可降至 32 字节（-33%），叠加位域降至 28 字节（-42%），再缩窄类型最终达 16 字节（-66%）。</p>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-8-2/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(八-2)：内联、写时复制、元素迭代与性能分析</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-7-3/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(七-3)：C++20 与 C++23 API 特性</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>CMake教程(一)---快速上手与核心基础语法 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="CMake 教程（一）：快速上手与核心基础语法CMake 不是编译器，也不是直接执行编译的工具，而是一个跨平台构建系统生成器（Build System Generator）——它读取 CMakeLists.txt，为不同平台生成对应的 Ninja、Makefile 或 Visual Studio 工程文件。本文梳理 CMake 的两阶段构建模型，以及日常开发必备的基础语法、变量、列表字符串操作、流">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CMake教程(一)---快速上手与核心基础语法">
+<meta property="og:url" content="https://crazera-yi.github.io/tool/cmake-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="CMake 教程（一）：快速上手与核心基础语法CMake 不是编译器，也不是直接执行编译的工具，而是一个跨平台构建系统生成器（Build System Generator）——它读取 CMakeLists.txt，为不同平台生成对应的 Ninja、Makefile 或 Visual Studio 工程文件。本文梳理 CMake 的两阶段构建模型，以及日常开发必备的基础语法、变量、列表字符串操作、流">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-14T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T12:08:41.049Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="CMake">
+<meta property="article:tag" content="教程">
+<meta property="article:tag" content="构建工具">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/tool/">工具</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-14T12:00:00+08:00">
+      December 14, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">CMake教程(一)---快速上手与核心基础语法</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="CMake-教程（一）：快速上手与核心基础语法"><a href="#CMake-教程（一）：快速上手与核心基础语法" class="headerlink" title="CMake 教程（一）：快速上手与核心基础语法"></a>CMake 教程（一）：快速上手与核心基础语法</h1><p>CMake 不是编译器，也不是直接执行编译的工具，而是一个<strong>跨平台构建系统生成器（Build System Generator）</strong>——它读取 <code>CMakeLists.txt</code>，为不同平台生成对应的 Ninja、Makefile 或 Visual Studio 工程文件。本文梳理 CMake 的两阶段构建模型，以及日常开发必备的基础语法、变量、列表字符串操作、流程控制和函数&#x2F;宏,在嵌入式领域喜欢用Makefile,相比于CMake来说,Makefile就差了一点可阅读性</p>
+<h2 id="1-两阶段构建模型与源码外构建"><a href="#1-两阶段构建模型与源码外构建" class="headerlink" title="1. 两阶段构建模型与源码外构建"></a>1. 两阶段构建模型与源码外构建</h2><p>使用 CMake 编译项目永远遵循两个独立阶段，并坚持<strong>源码外构建（Out-of-source Build）</strong>——绝不把生成物和源码混在同一个目录里，想重来时直接删掉 <code>build/</code> 目录即可。</p>
+<ol>
+<li><strong>配置（Configure）与生成（Generate）阶段</strong>：解析 <code>CMakeLists.txt</code>，探测编译器与依赖库，生成构建文件（如 <code>build.ninja</code> 或 <code>.sln</code>）。</li>
+<li><strong>构建（Build）阶段</strong>：调用底层构建工具（Ninja &#x2F; Make &#x2F; MSBuild）完成实际的编译与链接。</li>
+</ol>
+<p>现代 CMake（3.13+）推荐用 <code>-S</code>（源码目录）和 <code>-B</code>（构建目录），告别手动 <code>mkdir build &amp;&amp; cd build &amp;&amp; cmake ..</code>,当然这样写我觉得也没毛病：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 配置阶段：指定源码在当前目录，构建产物放到 build/</span></span><br><span class="line">cmake -S . -B build</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 构建阶段：跨平台统一构建命令，-j 指定并行线程数</span></span><br><span class="line">cmake --build build -j 8</span><br><span class="line"></span><br><span class="line"><span class="comment"># 清理构建产物（不删 CMakeCache.txt）</span></span><br><span class="line">cmake --build build --target clean</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-1-常用生成器（-G）与命令行-D-参数"><a href="#1-1-常用生成器（-G）与命令行-D-参数" class="headerlink" title="1.1 常用生成器（-G）与命令行 -D 参数"></a>1.1 常用生成器（<code>-G</code>）与命令行 <code>-D</code> 参数</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 使用 Ninja（速度最快，跨平台一致，强烈推荐）</span></span><br><span class="line">cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release</span><br><span class="line"></span><br><span class="line"><span class="comment"># 单配置生成器（Ninja / Unix Makefiles）：构建类型必须在配置阶段用 -D 指定</span></span><br><span class="line">cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug \</span><br><span class="line">  -DCMAKE_CXX_COMPILER=clang++ \</span><br><span class="line">  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON    <span class="comment"># 生成 compile_commands.json 供 clangd / IDE 使用</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 多配置生成器（Visual Studio / Xcode）：配置阶段不固定 Debug/Release，在构建阶段用 --config 指定</span></span><br><span class="line">cmake -S . -B build -G <span class="string">&quot;Visual Studio 17 2022&quot;</span> -A x64</span><br><span class="line">cmake --build build --config Release -j 8</span><br></pre></td></tr></table></figure>
+
+<p>常用 <code>-DCMAKE_BUILD_TYPE</code> 取值有四种：</p>
+<ul>
+<li><code>Debug</code>：无优化（<code>-O0</code>），带完整调试符号（<code>-g</code>）。</li>
+<li><code>Release</code>：最高优化（<code>-O3</code>），定义 <code>NDEBUG</code> 禁用 <code>assert</code>。</li>
+<li><code>RelWithDebInfo</code>：带优化（<code>-O2</code>）且保留调试符号（<code>-g</code>），适合线上排查和性能剖析。</li>
+<li><code>MinSizeRel</code>：按体积最小优化（<code>-Os</code>）。</li>
+</ul>
+<h2 id="2-最小-CMakeLists-txt-与构建目标"><a href="#2-最小-CMakeLists-txt-与构建目标" class="headerlink" title="2. 最小 CMakeLists.txt 与构建目标"></a>2. 最小 <code>CMakeLists.txt</code> 与构建目标</h2><p>一个最小可运行的现代 <code>CMakeLists.txt</code> 只需要三部分：最低版本要求、项目信息、构建目标（Target）。</p>
+<figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 必须放在最前面：既声明最低版本，也决定 CMake 启用哪个版本的策略（Policy）</span></span><br><span class="line"><span class="keyword">cmake_minimum_required</span>(VERSION <span class="number">3.16</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 从上到下的参数含义依次是,名称,版本号和语言（LANGUAGES CXX 可避免无谓检测 C 编译器）</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">project</span>(Demo              </span><br><span class="line">  VERSION <span class="number">1.2</span>.<span class="number">0</span></span><br><span class="line">  DESCRIPTION <span class="string">&quot;A CMake quickstart project&quot;</span></span><br><span class="line">  LANGUAGES CXX</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 全局设定 C++17 标准（工程大了以后更推荐用 target_compile_features 按目标设置）</span></span><br><span class="line"><span class="keyword">set</span>(CMAKE_CXX_STANDARD <span class="number">17</span>)</span><br><span class="line"><span class="keyword">set</span>(CMAKE_CXX_STANDARD_REQUIRED <span class="keyword">ON</span>)   <span class="comment"># 编译器不支持时直接报错，不要静默降级</span></span><br><span class="line"><span class="keyword">set</span>(CMAKE_CXX_EXTENSIONS <span class="keyword">OFF</span>)         <span class="comment"># 禁用 GNU 扩展（用 -std=c++17 而非 -std=gnu++17）</span></span><br><span class="line"><span class="comment"># GNU C++ 包含一些标准 C++ 没有的特性</span></span><br><span class="line"><span class="comment"># 例如，零长度数组在 GNU C++ 中是合法的，但 ISO C++ 标准明确禁止它</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 定义可执行文件目标,app是可执行文件的名称</span></span><br><span class="line"><span class="keyword">add_executable</span>(app</span><br><span class="line">  src/main.cpp</span><br><span class="line">  src/util.cpp</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-1-库目标（add-library）的五种形态"><a href="#2-1-库目标（add-library）的五种形态" class="headerlink" title="2.1 库目标（add_library）的五种形态"></a>2.1 库目标（<code>add_library</code>）的五种形态</h3><figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 静态库（.a / .lib）：编译进调用方，不写关键字则由 BUILD_SHARED_LIBS 决定</span></span><br><span class="line"><span class="keyword">add_library</span>(math_static STATIC src/<span class="keyword">math</span>.cpp) </span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 动态库（.so / .dll / .dylib）</span></span><br><span class="line"><span class="keyword">add_library</span>(math_shared SHARED src/<span class="keyword">math</span>.cpp)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 对象库（OBJECT）：只编译成 .o/.obj 不打包归档，适合多个目标复用同一组编译单元</span></span><br><span class="line"><span class="keyword">add_library</span>(common_objs OBJECT src/log.cpp src/time.cpp)</span><br><span class="line"><span class="comment"># 引用对象库的方式：</span></span><br><span class="line"><span class="keyword">add_executable</span>(server src/server.cpp $&lt;TARGET_OBJECTS:common_objs&gt;)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 接口库（INTERFACE）：没有自己的源文件（如纯头文件库 header-only），只负责向下游传递编译需求</span></span><br><span class="line"><span class="keyword">add_library</span>(my_headers INTERFACE)</span><br><span class="line"><span class="keyword">target_include_directories</span>(my_headers INTERFACE <span class="variable">$&#123;CMAKE_CURRENT_SOURCE_DIR&#125;</span>/<span class="keyword">include</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 别名库（ALIAS）：为现有目标起带命名空间的别名，常用于和 find_package 导入目标保持一致</span></span><br><span class="line"><span class="keyword">add_library</span>(Demo::<span class="keyword">math</span> ALIAS math_static)</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>add_library(mylib src/a.cpp)</code> 不显式写 <code>STATIC</code>&#x2F;<code>SHARED</code> 时，用户可通过 <code>cmake -DBUILD_SHARED_LIBS=ON</code> 一键在静态库和动态库之间切换，通用开源库通常这么写。</p>
+</blockquote>
+<h2 id="3-变量、缓存变量、选项与内置变量"><a href="#3-变量、缓存变量、选项与内置变量" class="headerlink" title="3. 变量、缓存变量、选项与内置变量"></a>3. 变量、缓存变量、选项与内置变量</h2><h3 id="3-1-普通变量（set-unset）"><a href="#3-1-普通变量（set-unset）" class="headerlink" title="3.1 普通变量（set &#x2F; unset）"></a>3.1 普通变量（<code>set</code> &#x2F; <code>unset</code>）</h3><p>CMake 里<strong>所有变量在底层本质上都是字符串</strong>，列表只是分号 <code>;</code> 分隔的字符串。引用变量用 <code>${VAR}</code>。</p>
+<figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">set</span>(MY_NAME <span class="string">&quot;hello cmake&quot;</span>)        <span class="comment"># 单个字符串</span></span><br><span class="line"><span class="keyword">set</span>(SRCS main.cpp foo.cpp bar.cpp) <span class="comment"># 等价于 &quot;main.cpp;foo.cpp;bar.cpp&quot;</span></span><br><span class="line"><span class="keyword">set</span>(SRCS <span class="string">&quot;main.cpp;foo.cpp&quot;</span>)      <span class="comment"># 显式分号写法，和上面完全相同</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">message</span>(STATUS <span class="string">&quot;Sources: $&#123;SRCS&#125;&quot;</span>)  <span class="comment"># message用于打印日志,注意需要用这个语法$&#123;&#125;把变量值解引用出来,不然只是字符串</span></span><br><span class="line"><span class="keyword">unset</span>(MY_NAME)                    <span class="comment"># 删除变量</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-缓存变量（CACHE）与开关选项（option）"><a href="#3-2-缓存变量（CACHE）与开关选项（option）" class="headerlink" title="3.2 缓存变量（CACHE）与开关选项（option）"></a>3.2 缓存变量（<code>CACHE</code>）与开关选项（<code>option</code>）</h3><p>普通变量只在当前目录&#x2F;函数作用域生效；缓存变量会写入 <code>build/CMakeCache.txt</code>，跨配置持久化，并能被命令行 <code>-D</code> 覆盖。</p>
+<figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 缓存变量语法：set(&lt;var&gt; &lt;value&gt; CACHE &lt;type&gt; &lt;docstring&gt; [FORCE])</span></span><br><span class="line"><span class="comment"># 常见 type: BOOL / PATH / FILEPATH / STRING / INTERNAL</span></span><br><span class="line"><span class="keyword">set</span>(APP_PORT <span class="string">&quot;8080&quot;</span> CACHE <span class="keyword">STRING</span> <span class="string">&quot;Default server listen port&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 注意：只要 CMakeCache.txt 里已经存在该变量，普通的 CACHE 赋值就不会再覆盖它！</span></span><br><span class="line"><span class="comment"># 除非外部没传 -D，或者显式加上 FORCE（慎用，会无视用户的 -D 参数）</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># option 是 BOOL 类型缓存变量的语法糖，默认值只能是 ON 或 OFF</span></span><br><span class="line"><span class="keyword">option</span>(ENABLE_TESTS <span class="string">&quot;Build unit tests&quot;</span> <span class="keyword">ON</span>)</span><br><span class="line"><span class="keyword">option</span>(USE_ASAN <span class="string">&quot;Enable AddressSanitizer&quot;</span> <span class="keyword">OFF</span>)</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-3-环境变量"><a href="#3-3-环境变量" class="headerlink" title="3.3 环境变量"></a>3.3 环境变量</h3><p>读取和临时修改当前 CMake 进程内的环境变量使用 <code>$ENV{NAME}</code>：</p>
+<figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">message</span>(STATUS <span class="string">&quot;System PATH = $ENV&#123;PATH&#125;&quot;</span>)</span><br><span class="line"><span class="keyword">set</span>(ENV&#123;CC&#125; <span class="string">&quot;/usr/bin/clang&quot;</span>)     <span class="comment"># 仅影响本次 cmake 运行过程，不会修改终端 shell 的环境</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-4-常用内置变量速查"><a href="#3-4-常用内置变量速查" class="headerlink" title="3.4 常用内置变量速查"></a>3.4 常用内置变量速查</h3><table>
+<thead>
+<tr>
+<th>变量名</th>
+<th>含义说明</th>
+<th>常见用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CMAKE_SOURCE_DIR</code></td>
+<td>最顶层根工程源码目录</td>
+<td>多子工程合并时尽量少用，防止子工程路径写死</td>
+</tr>
+<tr>
+<td><code>CMAKE_BINARY_DIR</code></td>
+<td>最顶层根工程构建目录</td>
+<td>同上，子工程里优先用 <code>CURRENT</code> 或 <code>PROJECT</code> 版</td>
+</tr>
+<tr>
+<td><code>PROJECT_SOURCE_DIR</code></td>
+<td>最近一次 <code>project()</code> 所在目录</td>
+<td>顶层库内部定位根目录</td>
+</tr>
+<tr>
+<td><code>CMAKE_CURRENT_SOURCE_DIR</code></td>
+<td>当前正在处理的 <code>CMakeLists.txt</code> 所在目录</td>
+<td>指定当前模块头文件路径、源文件</td>
+</tr>
+<tr>
+<td><code>CMAKE_CURRENT_BINARY_DIR</code></td>
+<td>当前模块对应的构建输出目录</td>
+<td>存放 <code>configure_file</code> 生成的头文件</td>
+</tr>
+<tr>
+<td><code>CMAKE_BUILD_TYPE</code></td>
+<td>单配置生成器下的构建类型（Debug&#x2F;Release 等）</td>
+<td>单配置判断（多配置下为空！）</td>
+</tr>
+<tr>
+<td><code>BUILD_SHARED_LIBS</code></td>
+<td>全局控制无显式指定类型的 <code>add_library</code> 是否编动态库</td>
+<td>一键切换动&#x2F;静态库</td>
+</tr>
+<tr>
+<td><code>WIN32</code> &#x2F; <code>UNIX</code> &#x2F; <code>APPLE</code></td>
+<td>平台判断布尔变量（注意 64 位 Windows 下 <code>WIN32</code> 也为真，macOS 下 <code>UNIX</code> 也为真）</td>
+<td>跨平台分支</td>
+</tr>
+<tr>
+<td><code>MSVC</code> &#x2F; <code>CMAKE_CXX_COMPILER_ID</code></td>
+<td>是否 MSVC &#x2F; 编译器标识（<code>GNU</code>、<code>Clang</code>、<code>MSVC</code>、<code>AppleClang</code>）</td>
+<td>区分编译器选项</td>
+</tr>
+</tbody></table>
+<h2 id="4-列表与字符串处理"><a href="#4-列表与字符串处理" class="headerlink" title="4. 列表与字符串处理"></a>4. 列表与字符串处理</h2><h3 id="4-1-list-常用子命令"><a href="#4-1-list-常用子命令" class="headerlink" title="4.1 list() 常用子命令"></a>4.1 <code>list()</code> 常用子命令</h3><figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">set</span>(FILES a.cpp b.cpp c.cpp)</span><br><span class="line"></span><br><span class="line"><span class="keyword">list</span>(APPEND FILES d.cpp)                  <span class="comment"># 末尾追加 -&gt; a.cpp;b.cpp;c.cpp;d.cpp</span></span><br><span class="line"><span class="keyword">list</span>(PREPEND FILES pre.cpp)               <span class="comment"># 头部插入</span></span><br><span class="line"><span class="keyword">list</span>(REMOVE_ITEM FILES b.cpp)             <span class="comment"># 按值移除元素</span></span><br><span class="line"><span class="keyword">list</span>(REMOVE_DUPLICATES FILES)             <span class="comment"># 去重</span></span><br><span class="line"><span class="keyword">list</span>(LENGTH FILES FILE_COUNT)             <span class="comment"># 获取长度存入 FILE_COUNT</span></span><br><span class="line"><span class="keyword">list</span>(GET FILES <span class="number">0</span> FIRST_FILE)              <span class="comment"># 取第 0 个元素</span></span><br><span class="line"><span class="keyword">list</span>(JOIN FILES <span class="string">&quot;, &quot;</span> FILES_STR)           <span class="comment"># 用指定分隔符拼接成普通字符串</span></span><br><span class="line"><span class="keyword">list</span>(FILTER FILES EXCLUDE REGEX <span class="string">&quot;.*_test\\.cpp$&quot;</span>)  <span class="comment"># 正则过滤（INCLUDE 保留 / EXCLUDE 剔除）</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-string-常用子命令"><a href="#4-2-string-常用子命令" class="headerlink" title="4.2 string() 常用子命令"></a>4.2 <code>string()</code> 常用子命令</h3><figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">set</span>(RAW <span class="string">&quot;  Hello, CMake World!  &quot;</span>)</span><br><span class="line"><span class="comment"># string (&lt;命令&gt; &lt;var&gt; &lt;var&gt;) #第一个变量是待处理变量,第二个是用于储存处理后的字符串的变量</span></span><br><span class="line"><span class="keyword">string</span>(STRIP <span class="string">&quot;$&#123;RAW&#125;&quot;</span> CLEANED)                    <span class="comment"># 去除首尾空白</span></span><br><span class="line"><span class="keyword">string</span>(TOLOWER <span class="string">&quot;$&#123;CLEANED&#125;&quot;</span> LOWER_STR)            <span class="comment"># 转小写（TOUPPER 转大写）</span></span><br><span class="line"><span class="keyword">string</span>(REPLACE <span class="string">&quot;CMake&quot;</span> <span class="string">&quot;Modern CMake&quot;</span> REPLACED <span class="string">&quot;$&#123;CLEANED&#125;&quot;</span>) </span><br><span class="line"><span class="comment"># 这行命令的意思是,把 $&#123;CLEANED&#125; 中所有的 &quot;CMake&quot; 替换成 &quot;Modern CMake&quot;,结果存入变量 REPLACED</span></span><br><span class="line"><span class="keyword">string</span>(LENGTH <span class="string">&quot;$&#123;CLEANED&#125;&quot;</span> STR_LEN)               <span class="comment"># 字符串长度</span></span><br><span class="line"><span class="keyword">string</span>(CONCAT FULL_NAME <span class="string">&quot;lib&quot;</span> <span class="string">&quot;demo&quot;</span> <span class="string">&quot;.so&quot;</span>)       <span class="comment"># 拼接多个字符串</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 正则提取（CMAKE_MATCH_1 存第一个捕获组）</span></span><br><span class="line"><span class="keyword">string</span>(REGEX MATCH <span class="string">&quot;v([0-9]+\\.[0-9]+)&quot;</span> _ <span class="string">&quot;version v3.28 ready&quot;</span>)</span><br><span class="line"><span class="keyword">message</span>(STATUS <span class="string">&quot;Matched version: $&#123;CMAKE_MATCH_1&#125;&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<h2 id="5-日志输出与流程控制"><a href="#5-日志输出与流程控制" class="headerlink" title="5. 日志输出与流程控制"></a>5. 日志输出与流程控制</h2><h3 id="5-1-日志输出：message"><a href="#5-1-日志输出：message" class="headerlink" title="5.1 日志输出：message()"></a>5.1 日志输出：<code>message()</code></h3><figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">message</span>(STATUS <span class="string">&quot;Building version $&#123;PROJECT_VERSION&#125;&quot;</span>)  <span class="comment"># 普通状态信息（前缀 -- ）</span></span><br><span class="line"><span class="keyword">message</span>(WARNING <span class="string">&quot;Deprecated option used&quot;</span>)              <span class="comment"># 黄色警告，继续配置</span></span><br><span class="line"><span class="keyword">message</span>(AUTHOR_WARNING <span class="string">&quot;Developer-only warning&quot;</span>)       <span class="comment"># 仅开发者警告（-Wno-dev 可关闭）</span></span><br><span class="line"><span class="keyword">message</span>(FATAL_ERROR <span class="string">&quot;OpenSSL is required!&quot;</span>)            <span class="comment"># 报错并立即中止配置</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="5-2-条件判断：if-elseif-else-endif"><a href="#5-2-条件判断：if-elseif-else-endif" class="headerlink" title="5.2 条件判断：if / elseif / else / endif"></a>5.2 条件判断：<code>if / elseif / else / endif</code></h3><p>CMake 中被视为**真（True）<strong>的值：<code>1</code>、<code>ON</code>、<code>YES</code>、<code>TRUE</code>、<code>Y</code>、非零数字。<br>被视为</strong>假（False）**的值：<code>0</code>、<code>OFF</code>、<code>NO</code>、<code>FALSE</code>、<code>N</code>、<code>IGNORE</code>、<code>NOTFOUND</code>、<code>&quot;&quot;</code>（空串）、以 <code>-NOTFOUND</code> 结尾的字符串。</p>
+<figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span>(ENABLE_TESTS <span class="keyword">AND</span> <span class="keyword">NOT</span> WIN32)</span><br><span class="line">  <span class="keyword">message</span>(STATUS <span class="string">&quot;Running POSIX tests&quot;</span>)</span><br><span class="line"><span class="keyword">elseif</span>(MSVC <span class="keyword">OR</span> CMAKE_CXX_COMPILER_ID <span class="keyword">STREQUAL</span> <span class="string">&quot;Clang&quot;</span>)</span><br><span class="line">  <span class="keyword">message</span>(STATUS <span class="string">&quot;MSVC or Clang&quot;</span>)</span><br><span class="line"><span class="keyword">endif</span>()</span><br></pre></td></tr></table></figure>
+
+<p>常用条件谓词：</p>
+<ul>
+<li><strong>字符串比较</strong>：<code>STREQUAL</code>、<code>STRLESS</code>、<code>STRGREATER</code>（如 <code>if(CMAKE_CXX_COMPILER_ID STREQUAL &quot;GNU&quot;)</code>）。</li>
+<li><strong>数值比较</strong>：<code>EQUAL</code>、<code>LESS</code>、<code>GREATER</code>、<code>LESS_EQUAL</code>、<code>GREATER_EQUAL</code>。</li>
+<li><strong>版本号比较</strong>：<code>VERSION_EQUAL</code>、<code>VERSION_GREATER_EQUAL</code>（如 <code>if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL &quot;12.0&quot;)</code>）。</li>
+<li><strong>正则匹配</strong>：<code>MATCHES</code>（如 <code>if(CMAKE_SYSTEM_PROCESSOR MATCHES &quot;arm|aarch64&quot;)</code>）。</li>
+<li><strong>存在性检查</strong>：<code>DEFINED VAR</code>、<code>EXISTS &quot;/path/to/file&quot;</code>、<code>IS_DIRECTORY &quot;/path&quot;</code>、<code>TARGET mylib</code>（某目标是否已定义）。</li>
+</ul>
+<blockquote>
+<p>注意陷阱：<code>if(VAR)</code> 默认把未加引号的标识符当作<strong>变量名</strong>去解引用，如果写成 <code>if(&quot;${VAR}&quot; STREQUAL &quot;foo&quot;)</code> 而 <code>${VAR}</code> 恰好展开成另一个变量名时，老版本会误解引用；现代写法直接写变量名不加 <code>${}</code>：<code>if(VAR STREQUAL &quot;foo&quot;)</code>，或者使用 <code>if(&quot;x${VAR}&quot; STREQUAL &quot;xfoo&quot;)</code> 防空串陷阱。</p>
+</blockquote>
+<h3 id="5-3-循环控制：foreach-与-while"><a href="#5-3-循环控制：foreach-与-while" class="headerlink" title="5.3 循环控制：foreach 与 while"></a>5.3 循环控制：<code>foreach</code> 与 <code>while</code></h3><figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 遍历列表（推荐 IN LISTS，避免变量里含分号时拆散）</span></span><br><span class="line"><span class="keyword">foreach</span>(src IN LISTS SRCS)</span><br><span class="line">  <span class="keyword">message</span>(STATUS <span class="string">&quot;File: $&#123;src&#125;&quot;</span>)</span><br><span class="line"><span class="keyword">endforeach</span>()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 遍历临时字面量条目</span></span><br><span class="line"><span class="keyword">foreach</span>(item IN ITEMS foo bar baz)</span><br><span class="line">  <span class="keyword">message</span>(STATUS <span class="string">&quot;Item: $&#123;item&#125;&quot;</span>)</span><br><span class="line"><span class="keyword">endforeach</span>()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 数值范围（闭区间 0..4；支持步长 RANGE 0 10 2）</span></span><br><span class="line"><span class="keyword">foreach</span>(i RANGE <span class="number">4</span>)</span><br><span class="line">  <span class="keyword">message</span>(STATUS <span class="string">&quot;i = $&#123;i&#125;&quot;</span>)</span><br><span class="line"><span class="keyword">endforeach</span>()</span><br><span class="line"></span><br><span class="line"><span class="comment"># while 循环，同样支持 break() 和 continue()</span></span><br><span class="line"><span class="keyword">set</span>(cnt <span class="number">0</span>)</span><br><span class="line"><span class="keyword">while</span>(cnt <span class="keyword">LESS</span> <span class="number">5</span>)</span><br><span class="line">  <span class="keyword">math</span>(EXPR cnt <span class="string">&quot;$&#123;cnt&#125; + 1&quot;</span>)   <span class="comment"># math(EXPR ...) 执行整数算术表达式</span></span><br><span class="line">  <span class="keyword">if</span>(cnt <span class="keyword">EQUAL</span> <span class="number">2</span>)</span><br><span class="line">    <span class="keyword">continue</span>()</span><br><span class="line">  <span class="keyword">endif</span>()</span><br><span class="line">  <span class="keyword">message</span>(STATUS <span class="string">&quot;cnt = $&#123;cnt&#125;&quot;</span>)</span><br><span class="line"><span class="keyword">endwhile</span>()</span><br></pre></td></tr></table></figure>
+
+<h2 id="6-函数（function）与宏（macro）"><a href="#6-函数（function）与宏（macro）" class="headerlink" title="6. 函数（function）与宏（macro）"></a>6. 函数（<code>function</code>）与宏（<code>macro</code>）</h2><h3 id="6-1-作用域差异与参数变量"><a href="#6-1-作用域差异与参数变量" class="headerlink" title="6.1 作用域差异与参数变量"></a>6.1 作用域差异与参数变量</h3><ul>
+<li><strong><code>function</code></strong>：有自己独立的局部作用域。内部修改变量不影响外部，想修改外部变量必须显式加 <code>PARENT_SCOPE</code>（CMake 3.25+ 也可用 <code>return(PROPAGATE VAR)</code>）。<code>return()</code> 只退出当前函数。</li>
+<li><strong><code>macro</code></strong>：本质是<strong>文本替换</strong>，没有独立作用域，直接读写调用方的变量；在 <code>macro</code> 内部调 <code>return()</code> 会直接把<strong>调用它的外层函数</strong>一起返回，极易踩坑！能用 <code>function</code> 就不用 <code>macro</code>。</li>
+</ul>
+<p>两者的内置参数变量：<code>ARGC</code>（参数总数）、<code>ARGV</code>（全部参数列表）、<code>ARGV0</code>&#x2F;<code>ARGV1</code>…、以及超出显式形参列表的额外参数 <code>ARGN</code>。</p>
+<figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span>(get_double val out_var)</span><br><span class="line">  <span class="keyword">math</span>(EXPR result <span class="string">&quot;$&#123;val&#125; * 2&quot;</span>)</span><br><span class="line">  <span class="comment"># 必须写 PARENT_SCOPE，否则调用方拿不到 out_var 的新值</span></span><br><span class="line">  <span class="keyword">set</span>(<span class="variable">$&#123;out_var&#125;</span> <span class="string">&quot;$&#123;result&#125;&quot;</span> PARENT_SCOPE)</span><br><span class="line"><span class="keyword">endfunction</span>()</span><br><span class="line"></span><br><span class="line">get_double(<span class="number">21</span> DOUBLED)</span><br><span class="line"><span class="keyword">message</span>(STATUS <span class="string">&quot;DOUBLED = $&#123;DOUBLED&#125;&quot;</span>)   <span class="comment"># 输出 42</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="6-2-工业级具名参数解析：cmake-parse-arguments"><a href="#6-2-工业级具名参数解析：cmake-parse-arguments" class="headerlink" title="6.2 工业级具名参数解析：cmake_parse_arguments"></a>6.2 工业级具名参数解析：<code>cmake_parse_arguments</code></h3><p>写公共工程辅助函数时，绝不要靠位置参数硬凑，直接用内置命令 <code>cmake_parse_arguments</code> 解析类似 <code>add_my_module(NAME foo SRCS a.cpp b.cpp PUBLIC_HDRS a.hpp ENABLE_LOG)</code> 的关键字参数：</p>
+<figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span>(add_my_module)</span><br><span class="line">  <span class="keyword">set</span>(options ENABLE_LOG SHARED)                    <span class="comment"># 开关型参数（出现即为 TRUE）</span></span><br><span class="line">  <span class="keyword">set</span>(oneValueArgs NAME VERSION)                    <span class="comment"># 单值参数</span></span><br><span class="line">  <span class="keyword">set</span>(multiValueArgs SRCS HEADERS DEPS)             <span class="comment"># 多值列表参数</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># 解析前缀 MYMOD_，生成 MYMOD_NAME、MYMOD_SRCS 等局部变量</span></span><br><span class="line">  <span class="keyword">cmake_parse_arguments</span>(MYMOD <span class="string">&quot;$&#123;options&#125;&quot;</span> <span class="string">&quot;$&#123;oneValueArgs&#125;&quot;</span> <span class="string">&quot;$&#123;multiValueArgs&#125;&quot;</span> <span class="variable">$&#123;ARGN&#125;</span>)</span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span>(<span class="keyword">NOT</span> MYMOD_NAME)</span><br><span class="line">    <span class="keyword">message</span>(FATAL_ERROR <span class="string">&quot;add_my_module: missing required NAME argument&quot;</span>)</span><br><span class="line">  <span class="keyword">endif</span>()</span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span>(MYMOD_SHARED)</span><br><span class="line">    <span class="keyword">add_library</span>(<span class="variable">$&#123;MYMOD_NAME&#125;</span> SHARED <span class="variable">$&#123;MYMOD_SRCS&#125;</span>)</span><br><span class="line">  <span class="keyword">else</span>()</span><br><span class="line">    <span class="keyword">add_library</span>(<span class="variable">$&#123;MYMOD_NAME&#125;</span> STATIC <span class="variable">$&#123;MYMOD_SRCS&#125;</span>)</span><br><span class="line">  <span class="keyword">endif</span>()</span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span>(MYMOD_ENABLE_LOG)</span><br><span class="line">    <span class="keyword">target_compile_definitions</span>(<span class="variable">$&#123;MYMOD_NAME&#125;</span> PRIVATE ENABLE_MODULE_LOG=<span class="number">1</span>)</span><br><span class="line">  <span class="keyword">endif</span>()</span><br><span class="line"><span class="keyword">endfunction</span>()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 调用方式清晰自解释：</span></span><br><span class="line">add_my_module(</span><br><span class="line">  NAME network_core</span><br><span class="line">  SHARED</span><br><span class="line">  ENABLE_LOG</span><br><span class="line">  SRCS src/net.cpp src/socket.cpp</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/tutorial/" class="tag">#教程</a>
+      
+      <a href="/tags/CMake/" class="tag">#CMake</a>
+      
+      <a href="/tags/%E6%9E%84%E5%BB%BA%E5%B7%A5%E5%85%B7/" class="tag">#构建工具</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/adc-8-2/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(八-2)：内联、写时复制、元素迭代与性能分析</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

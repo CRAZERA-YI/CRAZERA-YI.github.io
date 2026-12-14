@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(七-3)：C++20 与 C++23 API 特性 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="C++20 与 C++23 API 特性C++20 与 C++23 从根本上革新了接口封装与泛型约束机制：模块（Modules）挑战了沿用半个世纪的头文件机制，概念（Concepts）与三路比较运算符重塑了模板与比较接口，而 std::expected 与多维下标运算符则进一步补齐了现代 API 的表达短板。 1. C++20 API 核心特性1.1 模块（Modules）：具名模块与头文件单元传">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(七-3)：C++20 与 C++23 API 特性">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-7-3/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="C++20 与 C++23 API 特性C++20 与 C++23 从根本上革新了接口封装与泛型约束机制：模块（Modules）挑战了沿用半个世纪的头文件机制，概念（Concepts）与三路比较运算符重塑了模板与比较接口，而 std::expected 与多维下标运算符则进一步补齐了现代 API 的表达短板。 1. C++20 API 核心特性1.1 模块（Modules）：具名模块与头文件单元传">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-12T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:23.231Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-12T18:00:00+08:00">
+      December 12, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(七-3)：C++20 与 C++23 API 特性</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="C-20-与-C-23-API-特性"><a href="#C-20-与-C-23-API-特性" class="headerlink" title="C++20 与 C++23 API 特性"></a>C++20 与 C++23 API 特性</h1><p>C++20 与 C++23 从根本上革新了接口封装与泛型约束机制：模块（Modules）挑战了沿用半个世纪的头文件机制，概念（Concepts）与三路比较运算符重塑了模板与比较接口，而 <code>std::expected</code> 与多维下标运算符则进一步补齐了现代 API 的表达短板。</p>
+<h2 id="1-C-20-API-核心特性"><a href="#1-C-20-API-核心特性" class="headerlink" title="1. C++20 API 核心特性"></a>1. C++20 API 核心特性</h2><h3 id="1-1-模块（Modules）：具名模块与头文件单元"><a href="#1-1-模块（Modules）：具名模块与头文件单元" class="headerlink" title="1.1 模块（Modules）：具名模块与头文件单元"></a>1.1 模块（Modules）：具名模块与头文件单元</h3><p>传统 <code>.h</code>&#x2F;<code>.cpp</code> 机制迫使编译器在每个编译单元重复展开整棵 <code>#include</code> 树，且受宏污染严重。C++20 提供<strong>具名模块</strong>与<strong>头文件单元</strong>两种方案。</p>
+<p><strong>具名模块</strong>通过 <code>export module</code> 定义模块接口单元，并配合仅写 <code>module Name;</code> 的模块实现单元继续保持接口与实现的物理分离；只有 <code>export</code> 标记的符号对外可见，一举标准化了各平台差异化的动态符号导出语义：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// MathModule.cpp（模块接口单元，Clang 常用 .cppm）</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">module</span> MathModule;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">namespace</span> MathModule &#123;</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">Square</span><span class="params">(<span class="type">int</span> x)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">Cube</span><span class="params">(<span class="type">int</span> x)</span></span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// MathModuleImpl.cpp（模块实现单元）</span></span><br><span class="line"><span class="keyword">module</span> MathModule;</span><br><span class="line"><span class="keyword">namespace</span> MathModule &#123;</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">Square</span><span class="params">(<span class="type">int</span> x)</span> </span>&#123; <span class="keyword">return</span> x * x; &#125;</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">Cube</span><span class="params">(<span class="type">int</span> x)</span> </span>&#123; <span class="keyword">return</span> x * x * x; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// main.cpp</span></span><br><span class="line"><span class="keyword">import</span> MathModule;</span><br><span class="line"><span class="keyword">import</span> std; <span class="comment">// 不会泄漏 assert / INT_MAX 等标准库宏</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>宏隔离</strong>：具名模块不导出宏、不受外部宏干扰，<code>import</code> 顺序无关紧要（传统头文件仅能在 <code>module;</code> 前的全局模块片段引入）。</li>
+<li><strong>头文件单元（<code>import &quot;MathHeader.h&quot;;</code>）</strong>：作为过渡桥梁，预编译现有头文件供模块化导入；它不受外部宏污染，但<strong>会向调用方暴露自身宏定义</strong>，便于无需大改目录结构即可渐进迁移。</li>
+</ul>
+<h3 id="1-2-三路比较运算符（Spaceship-Operator-）"><a href="#1-2-三路比较运算符（Spaceship-Operator-）" class="headerlink" title="1.2 三路比较运算符（Spaceship Operator &lt;=&gt;）"></a>1.2 三路比较运算符（Spaceship Operator <code>&lt;=&gt;</code>）</h3><p>在类中声明 <code>auto operator&lt;=&gt;(const T &amp;) const = default;</code>，编译器即可按基类与非静态成员声明顺序自动生成全部 6 个比较运算符（<code>==</code>、<code>!=</code>、<code>&lt;</code>、<code>&lt;=</code>、<code>&gt;</code>、<code>&gt;=</code>）。</p>
+<p>若需自定义比较逻辑，须按序关系语义选择返回类型，并<strong>额外手动定义 <code>operator==</code></strong>（编译器不会用自定义 <code>&lt;=&gt;</code> 自动推导 <code>==</code>&#x2F;<code>!=</code>，避免低效比较）：</p>
+<ul>
+<li><code>std::strong_ordering</code>（<code>less</code> &#x2F; <code>equal</code> &#x2F; <code>greater</code>）：严格相等，对象完全等价可互换。</li>
+<li><code>std::weak_ordering</code>（<code>less</code> &#x2F; <code>equivalent</code> &#x2F; <code>greater</code>）：等价但可能存在无关差异（如忽略大小写）。</li>
+<li><code>std::partial_ordering</code>（含 <code>unordered</code>）：允许不可比较的值（如浮点数 <code>NaN</code>）。</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;compare&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Vector</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Vector</span>(<span class="type">int</span> x, <span class="type">int</span> y) : <span class="built_in">mX</span>(x), <span class="built_in">mY</span>(y) &#123;&#125;</span><br><span class="line">    std::strong_ordering <span class="keyword">operator</span>&lt;=&gt;(<span class="type">const</span> Vector &amp;rhs) <span class="type">const</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> (mX * mX + mY * mY) &lt;=&gt; (rhs.mX * rhs.mX + rhs.mY * rhs.mY);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="type">bool</span> <span class="keyword">operator</span>==(<span class="type">const</span> Vector &amp;rhs) <span class="type">const</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> (mX * mX + mY * mY) == (rhs.mX * rhs.mX + rhs.mY * rhs.mY);</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="type">int</span> mX = <span class="number">0</span>, mY = <span class="number">0</span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-3-约束、概念（Concepts）与简写函数模板"><a href="#1-3-约束、概念（Concepts）与简写函数模板" class="headerlink" title="1.3 约束、概念（Concepts）与简写函数模板"></a>1.3 约束、概念（Concepts）与简写函数模板</h3><p>传统模板错误常深埋于实例化内部。C++20 允许用 <code>requires</code> 结合 <code>&lt;concepts&gt;</code> 标准概念（如 <code>std::integral</code>、<code>std::regular</code> 等）或自定义 <code>concept</code>，把类型要求显式写在接口签名上并在调用点直接报错：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"><span class="keyword">concept</span> less_than_comparable = <span class="keyword">requires</span>(T a, T b) &#123; a &lt; b; &#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"><span class="function"><span class="keyword">requires</span> less_than_comparable&lt;T&gt;</span></span><br><span class="line"><span class="function">T <span class="title">minVal</span><span class="params">(T x, T y)</span> </span>&#123; <span class="keyword">return</span> (x &lt; y) ? x : y; &#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 简写函数模板</span></span><br><span class="line"><span class="function"><span class="keyword">auto</span> <span class="title">minValShort</span><span class="params">(less_than_comparable <span class="keyword">auto</span> x, less_than_comparable <span class="keyword">auto</span> y)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">return</span> (x &lt; y) ? x : y;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>简写语法限制</strong>：每个 <code>auto</code> 形参独立推导类型。若要求两参数类型必须完全一致、需设默认模板类型或使用可变参数包，仍须使用完整 <code>template &lt;...&gt;</code> 写法。</p>
+<h3 id="1-4-consteval-与-constinit"><a href="#1-4-consteval-与-constinit" class="headerlink" title="1.4 consteval 与 constinit"></a>1.4 <code>consteval</code> 与 <code>constinit</code></h3><ul>
+<li><strong><code>consteval</code>（立即函数）</strong>：强制函数<strong>必须在编译期求值</strong>，否则编译报错，且产物中不生成运行期符号，是<strong>取代带参 <code>#define</code> 函数宏的类型安全替代品</strong>（如 <code>consteval double Deg2Rad(double d) { ... }</code>）。</li>
+<li><strong><code>constinit</code></strong>：强制静态存储期或 <code>thread_local</code> 变量在编译期完成初始化（初值须由 <code>constexpr</code>&#x2F;<code>consteval</code> 产生），彻底避免跨编译单元静态初始化顺序问题。</li>
+</ul>
+<h3 id="1-5-迁移至-C-20-的工程权衡"><a href="#1-5-迁移至-C-20-的工程权衡" class="headerlink" title="1.5 迁移至 C++20 的工程权衡"></a>1.5 迁移至 C++20 的工程权衡</h3><ul>
+<li><strong>模块落地 caveats</strong>：各编译器工具链支持尚不均衡；二进制模块接口（BMI）不跨编译器甚至跨版本兼容；编译受模块依赖顺序约束而限制了传统并行编译；二进制模块不可读，仍需发布接口单元源码或完备文档。</li>
+<li><strong>兼容性</strong>：<code>requires</code> 约束、简写模板与 <code>constinit</code> 通常不破坏 ABI（约束仅阻断原本即非法的调用）；但把既有运行期函数改为 <code>consteval</code> 会移除二进制导出符号，<strong>破坏 ABI 兼容</strong>。</li>
+</ul>
+<h2 id="2-C-23-API-核心特性"><a href="#2-C-23-API-核心特性" class="headerlink" title="2. C++23 API 核心特性"></a>2. C++23 API 核心特性</h2><h3 id="2-1-std-expected"><a href="#2-1-std-expected" class="headerlink" title="2.1 std::expected&lt;T, E&gt;"></a>2.1 <code>std::expected&lt;T, E&gt;</code></h3><p>弥补 <code>std::optional</code> 无法说明失败原因的不足，<code>std::expected&lt;T, E&gt;</code> 在接口签名中明确表达“成功返回 <code>T</code>，失败返回错误详情 <code>E</code>”：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;expected&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> Image = std::vector&lt;std::byte&gt;;</span><br><span class="line"><span class="keyword">enum class</span> <span class="title class_">Error</span> &#123; NotFound, BadFormat, EmptyFile &#125;;</span><br><span class="line"></span><br><span class="line"><span class="function">std::expected&lt;Image, Error&gt; <span class="title">LoadImage</span><span class="params">(<span class="type">const</span> std::string &amp;filename)</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">auto</span> image = <span class="built_in">LoadImage</span>(<span class="string">&quot;image.png&quot;</span>);</span><br><span class="line"><span class="keyword">if</span> (image) &#123;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;Bytes = &quot;</span> &lt;&lt; image-&gt;<span class="built_in">size</span>() &lt;&lt; std::endl; <span class="comment">// 支持类指针访问</span></span><br><span class="line">&#125; <span class="keyword">else</span> <span class="keyword">if</span> (image.<span class="built_in">error</span>() == Error::NotFound) &#123;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;Image not found&quot;</span> &lt;&lt; std::endl;</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// 亦可快速降级：image.value_or(Image())</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-多维下标运算符-operator"><a href="#2-2-多维下标运算符-operator" class="headerlink" title="2.2 多维下标运算符 operator[]"></a>2.2 多维下标运算符 <code>operator[]</code></h3><p>得益于 C++20 弃用下标内逗号运算符，C++23 正式支持多参数 <code>operator[](size_t x, size_t y)</code> 及可变参数模板索引，使矩阵与多维网格直接支持 <code>array[x, y]</code> 读写，告别 <code>at(x, y)</code>、<code>operator()(x, y)</code> 或 <code>arr[x][y]</code> 变通写法。</p>
+<h3 id="2-3-新预处理指令：-elifdef、-elifndef、-warning-与-embed"><a href="#2-3-新预处理指令：-elifdef、-elifndef、-warning-与-embed" class="headerlink" title="2.3 新预处理指令：#elifdef、#elifndef、#warning 与 #embed"></a>2.3 新预处理指令：<code>#elifdef</code>、<code>#elifndef</code>、<code>#warning</code> 与 <code>#embed</code></h3><ul>
+<li><strong><code>#elifdef</code> &#x2F; <code>#elifndef</code></strong>：补齐 <code>#elif defined()</code> 与 <code>#elif !defined()</code> 简写。</li>
+<li><strong><code>#warning</code></strong>：正式标准化编译期警告指令，配合 <code>#error</code> 提示可选&#x2F;必选依赖缺失。</li>
+<li><strong><code>#embed</code></strong>：在预处理期将二进制文件展开为字节常量序列，结合 <code>constinit inline</code> 直接嵌入资源：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constinit</span> <span class="keyword">inline</span> <span class="type">const</span> <span class="type">char</span> image[] = &#123;</span><br><span class="line">    <span class="meta">#embed &lt;image.png&gt;</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-4-迁移至-C-23"><a href="#2-4-迁移至-C-23" class="headerlink" title="2.4 迁移至 C++23"></a>2.4 迁移至 C++23</h3><p>将既有返回值改为 <code>std::expected</code> 会同时破坏源码与 ABI 兼容，宜用于新接口；增补多维 <code>operator[]</code> 属非破坏性扩展；多数编译器已将 <code>#elifdef</code>、<code>#elifndef</code> 与 <code>#warning</code> 向下移植到旧标准模式，可提前采用。</p>
+<h2 id="3-核心要点"><a href="#3-核心要点" class="headerlink" title="3. 核心要点"></a>3. 核心要点</h2><ul>
+<li>C++20 模块消除头文件重复展开与宏污染并标准化 <code>export</code> 导出；过渡期可用 Header Units，具名模块仍应拆分接口与实现单元。</li>
+<li>优先使用 <code>= default</code> <code>&lt;=&gt;</code> 减少比较样板；自定义 <code>&lt;=&gt;</code> 须选定 <code>strong</code>&#x2F;<code>weak</code>&#x2F;<code>partial_ordering</code> 并手动补全 <code>operator==</code>。</li>
+<li>用 <code>requires</code>&#x2F;<code>concept</code> 前置模板报错；用 <code>consteval</code> 替代带参宏函数，用 <code>constinit</code> 消除静态初始化顺序隐患。</li>
+<li>C++23 中，需返回“值或错误详情”首选 <code>std::expected</code>，高维模型提供多维 <code>operator[]</code>，并用 <code>#warning</code> 与 <code>#embed</code> 增强构建提示与资源内嵌。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-8-1/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(八-1)：传参、头文件依赖与内存优化</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-7-2/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(七-2)：C++14 与 C++17 API 特性</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

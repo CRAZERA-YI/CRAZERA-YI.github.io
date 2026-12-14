@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(七-2)：C++14 与 C++17 API 特性 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="C++14 与 C++17 API 特性C++14 是对 C++11 的小幅打磨，而 C++17 则在头文件常量管理、零拷贝视图和值语义容器上带来了立竿见影的接口增强。 1. C++14 API 核心特性1.1 auto 返回类型推导：公有 API 的禁区C++14 允许省略返回值类型，由函数体 return 语句统一推导（如 auto Add(int x, int y);，多条 return 必">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(七-2)：C++14 与 C++17 API 特性">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-7-2/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="C++14 与 C++17 API 特性C++14 是对 C++11 的小幅打磨，而 C++17 则在头文件常量管理、零拷贝视图和值语义容器上带来了立竿见影的接口增强。 1. C++14 API 核心特性1.1 auto 返回类型推导：公有 API 的禁区C++14 允许省略返回值类型，由函数体 return 语句统一推导（如 auto Add(int x, int y);，多条 return 必">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-12T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T12:15:12.246Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-12T12:00:00+08:00">
+      December 12, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(七-2)：C++14 与 C++17 API 特性</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="C-14-与-C-17-API-特性"><a href="#C-14-与-C-17-API-特性" class="headerlink" title="C++14 与 C++17 API 特性"></a>C++14 与 C++17 API 特性</h1><p>C++14 是对 C++11 的小幅打磨，而 C++17 则在头文件常量管理、零拷贝视图和值语义容器上带来了立竿见影的接口增强。</p>
+<h2 id="1-C-14-API-核心特性"><a href="#1-C-14-API-核心特性" class="headerlink" title="1. C++14 API 核心特性"></a>1. C++14 API 核心特性</h2><h3 id="1-1-auto-返回类型推导：公有-API-的禁区"><a href="#1-1-auto-返回类型推导：公有-API-的禁区" class="headerlink" title="1.1 auto 返回类型推导：公有 API 的禁区"></a>1.1 <code>auto</code> 返回类型推导：公有 API 的禁区</h3><p>C++14 允许省略返回值类型，由函数体 <code>return</code> 语句统一推导（如 <code>auto Add(int x, int y);</code>，多条 <code>return</code> 必须类型一致）。但若只在 <code>.h</code> 中放置声明、将函数体放在 <code>.cpp</code>，客户端编译单元因看不到函数体而无法推导类型，直接编译失败。也就是说，<strong>返回类型推导会强迫你在头文件中暴露实现细节</strong>。除函数模板与 <code>.cpp</code> 内部 <code>static</code> 函数外，公有 API 不应使用此特性。</p>
+<h3 id="1-2-deprecated-属性"><a href="#1-2-deprecated-属性" class="headerlink" title="1.2 [[deprecated]] 属性"></a>1.2 <code>[[deprecated]]</code> 属性</h3><p>C++14 将废弃告警标准化，可修饰函数、模板、成员方法或变量（尚不能直接修饰整个 <code>class</code>&#x2F;<code>struct</code>&#x2F;<code>enum</code>）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">[[deprecated]] <span class="function"><span class="type">void</span> <span class="title">Initialize</span><span class="params">()</span></span>;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyObject</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    [[<span class="built_in">deprecated</span>(<span class="string">&quot;Use GetValues() instead&quot;</span>)]] <span class="function"><span class="type">int</span> <span class="title">GetValue</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">GetValues</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>长生命周期 API 的标准弃用流程为：<strong>引入新接口 → 标注 <code>[[deprecated(&quot;替代方案&quot;)]]</code> → 通知客户端迁移 → 确认全部切换后安全移除旧接口</strong>。</p>
+<h3 id="1-3-变量模板、放宽的-constexpr-与数字字面量"><a href="#1-3-变量模板、放宽的-constexpr-与数字字面量" class="headerlink" title="1.3 变量模板、放宽的 constexpr 与数字字面量"></a>1.3 变量模板、放宽的 <code>constexpr</code> 与数字字面量</h3><ul>
+<li><strong>变量模板</strong>：支持定义并特化模板化常量，取代过去 <code>struct Pi&lt;T&gt;::value</code> 的包装写法：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"><span class="keyword">constexpr</span> T pi = <span class="number">3.1415926535897932385</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;&gt;</span><br><span class="line"><span class="keyword">constexpr</span> <span class="type">float</span> pi&lt;<span class="type">float</span>&gt; = <span class="number">3.1415f</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li><strong>放宽 <code>constexpr</code></strong>：函数体内允许声明局部变量（非 <code>static</code>&#x2F;<code>thread_local</code>）、<code>if</code>&#x2F;<code>switch</code> 分支、<code>for</code>&#x2F;<code>while</code> 循环以及修改局部对象。</li>
+<li><strong>二进制字面量与分隔符</strong>：<code>0b</code>&#x2F;<code>0B</code> 前缀（如 <code>0b00001111</code>）适合位掩码，单引号分隔符（如 <code>1&#39;000&#39;000</code>、<code>0xffff&#39;ffff&#39;ffff&#39;ffff</code>）提升大数可读性。</li>
+</ul>
+<h3 id="1-4-迁移至-C-14"><a href="#1-4-迁移至-C-14" class="headerlink" title="1.4 迁移至 C++14"></a>1.4 迁移至 C++14</h3><p>最具价值的兼容改进是全面采用 <code>[[deprecated(msg)]]</code>；变量模板会改变既有接口写法，适合新接口；<code>constexpr</code> 增强、二进制字面量与分隔符可在确认客户端使用 C++14+ 编译器后直接采用。</p>
+<h2 id="2-C-17-API-核心特性"><a href="#2-C-17-API-核心特性" class="headerlink" title="2. C++17 API 核心特性"></a>2. C++17 API 核心特性</h2><p>C++17 正式移除了 <code>std::auto_ptr</code>、<code>register</code> 与动态异常规范 <code>throw(int)</code>，并引入多项重塑 C++ API 风格的组件。</p>
+<h3 id="2-1-inline-变量"><a href="#2-1-inline-变量" class="headerlink" title="2.1 inline 变量"></a>2.1 <code>inline</code> 变量</h3><p>C++03 在头文件中写 <code>const std::string VERSION = &quot;1.0&quot;;</code> 会导致每个包含它的编译单元各自持有一份静态副本造成膨胀；而改用 <code>extern</code> + <code>.cpp</code> 定义又隐藏了常量值、不利于纯头文件库。C++17 允许用 <code>inline</code> 修饰头文件的全局&#x2F;命名空间变量或类静态成员，由链接器将多份定义合并为单一实例（<code>static constexpr</code> 成员默认即为 <code>inline</code>）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">inline</span> <span class="type">const</span> std::string VERSION = <span class="string">&quot;1.0&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyObject</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">inline</span> <span class="type">static</span> <span class="type">const</span> std::string CLASS_VER = <span class="string">&quot;1.0&quot;</span>;</span><br><span class="line">    <span class="type">static</span> <span class="keyword">constexpr</span> std::string_view VIEW_VER = <span class="string">&quot;1.0&quot;</span>; <span class="comment">// 隐式 inline</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-std-string-view：只读视图与生命周期红线"><a href="#2-2-std-string-view：只读视图与生命周期红线" class="headerlink" title="2.2 std::string_view：只读视图与生命周期红线"></a>2.2 <code>std::string_view</code>：只读视图与生命周期红线</h3><p><code>std::string_view</code> 仅封装 <code>const char *</code> 与长度 <code>size_t</code>，支持从 <code>std::string</code> 和 <code>const char *</code> 隐式转换，且可按值传递。它也是字面量类型，适合声明 <code>constexpr</code> 字符串常量（<code>std::string</code> 在 C++20 前不可 <code>constexpr</code>）。</p>
+<p>由于 <code>string_view</code> <strong>不拥有底层内存</strong>且不保证以 <code>\0</code> 结尾（无 <code>c_str()</code>），工程上须严守边界：</p>
+<ul>
+<li><strong>推荐</strong>：作为只读函数入参，替代 <code>const std::string &amp;</code> 以消除字面量临时拷贝开销。</li>
+<li><strong>警惕</strong>：<strong>避免返回或作为成员存储 <code>std::string_view</code></strong>（除非指向程序全生命周期静态数据），否则极易产生悬垂引用或暴露内部句柄。</li>
+</ul>
+<h3 id="2-3-std-optional、std-any-与-std-variant"><a href="#2-3-std-optional、std-any-与-std-variant" class="headerlink" title="2.3 std::optional、std::any 与 std::variant"></a>2.3 <code>std::optional</code>、<code>std::any</code> 与 <code>std::variant</code></h3><ol>
+<li><strong><code>std::optional&lt;T&gt;</code></strong>：在对象内部直接存储可选值，无堆分配。用 <code>std::nullopt</code> 表示空值，支持 <code>has_value()</code>、<code>value()</code> 及 <code>*</code>&#x2F;<code>-&gt;</code>。适用于：区分配置“未定义”与“显式为 <code>false</code>”、查找无结果但非错误（免去 <code>npos</code>&#x2F;<code>-1</code> 魔数）、延迟加载以及透传可选参数。若需同时返回错误码，应改用 <code>std::pair&lt;T, Error&gt;</code> 或 C++23 <code>std::expected</code>。</li>
+<li><strong><code>std::any</code></strong>：类型安全的 <code>void *</code> 替代品（如解析异构 JSON 字典 <code>std::map&lt;std::string, std::any&gt;</code>），通过 <code>has_value()</code>、<code>type()</code> 与 <code>std::any_cast&lt;T&gt;()</code> 安全取值；因大小编译期未知，通常伴随动态堆分配。</li>
+<li><strong><code>std::variant&lt;Ts...&gt;</code></strong>：类型安全的 <code>union</code> 替代品，直接按最大候选类型在栈&#x2F;对象内分配，<strong>无堆分配开销</strong>。已知有限类型集合时优先用它替代 <code>std::any</code>，通过 <code>index()</code>、<code>std::holds_alternative&lt;T&gt;()</code> 与 <code>std::get&lt;T&gt;()</code> 操作，也可继承以添加便捷判断方法：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> DictionaryValue = std::variant&lt;std::string, <span class="type">int</span>, <span class="type">bool</span>&gt;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">StringOrInt</span> : <span class="keyword">public</span> std::variant&lt;std::string, <span class="type">int</span>&gt; &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">using</span> std::variant&lt;std::string, <span class="type">int</span>&gt;::variant;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">isString</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="keyword">return</span> std::<span class="built_in">holds_alternative</span>&lt;std::string&gt;(*<span class="keyword">this</span>); &#125;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">isInt</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="keyword">return</span> std::<span class="built_in">holds_alternative</span>&lt;<span class="type">int</span>&gt;(*<span class="keyword">this</span>); &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-4-嵌套命名空间与折叠表达式"><a href="#2-4-嵌套命名空间与折叠表达式" class="headerlink" title="2.4 嵌套命名空间与折叠表达式"></a>2.4 嵌套命名空间与折叠表达式</h3><ul>
+<li><strong>嵌套命名空间简写</strong>：<code>namespace Parent::Child { ... }</code> 减少缩进与括号配对，路径过长时可配合 <code>namespace Alias = Parent::Child::Grandchild;</code>。</li>
+<li><strong>折叠表达式（Fold Expressions）</strong>：直接对参数包应用二元运算符（包含一元左&#x2F;右折叠 <code>(... op args)</code>、<code>(args op ...)</code> 及带初值二元左&#x2F;右折叠 <code>(init op ... op args)</code>、<code>(args op ... op init)</code>），省去手写递归终止重载：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span>... Args&gt;</span><br><span class="line"><span class="function">T <span class="title">multiply</span><span class="params">(T first, Args... args)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">return</span> first * (args * ...); <span class="comment">// 一元右折叠，无需基础终止函数</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Args&gt;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">printLine</span><span class="params">(Args... args)</span> </span>&#123;</span><br><span class="line">    ((std::cout &lt;&lt; args), ...) &lt;&lt; std::endl;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-5-has-include、std-byte-与-maybe-unused"><a href="#2-5-has-include、std-byte-与-maybe-unused" class="headerlink" title="2.5 __has_include、std::byte 与 [[maybe_unused]]"></a>2.5 <code>__has_include</code>、<code>std::byte</code> 与 <code>[[maybe_unused]]</code></h3><ul>
+<li><strong><code>__has_include</code></strong>：在预处理期自动探测可选头文件（如 <code>#if __has_include(&quot;zlib.h&quot;)</code>），减少客户端手动配置 <code>-DHAVE_ZLIB</code> 的负担；兼容旧编译器时外层再加 <code>#if defined __has_include</code> 保护。</li>
+<li><strong><code>std::byte</code></strong>：底层为 <code>enum class byte : unsigned char {};</code>，仅开放位运算而禁止算术操作与整型隐式初始化，清晰区分“原始字节流”（<code>std::vector&lt;std::byte&gt;</code>）与“文本字符”。</li>
+<li><strong><code>[[maybe_unused]]</code></strong>：抑制未用参数告警，尤其适合仅在 <code>#ifdef</code> 分支内被使用的参数。应<strong>只放在 <code>.cpp</code> 函数定义上，不要污染 <code>.h</code> 公开声明</strong>。</li>
+</ul>
+<h3 id="2-6-迁移至-C-17"><a href="#2-6-迁移至-C-17" class="headerlink" title="2.6 迁移至 C++17"></a>2.6 迁移至 C++17</h3><ul>
+<li><strong>兼容变更</strong>：<code>inline</code> 变量（不改名时链接器通常可兼容处理）、嵌套命名空间简写、<code>__has_include</code>。</li>
+<li><strong>破坏性变更</strong>：使用折叠表达式后若删去原递归基础重载函数，可能导致旧客户端链接缺符号；修改既有签名改用 <code>optional</code>&#x2F;<code>any</code>&#x2F;<code>variant</code> 会破坏向后兼容，应仅用于新接口。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-7-3/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(七-3)：C++20 与 C++23 API 特性</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-7-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(七-1)：C++11 API 核心特性</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
