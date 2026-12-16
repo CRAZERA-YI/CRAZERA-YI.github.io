@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十-2)：保持向后兼容与 API 评审 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="保持向后兼容与 API 评审掌握兼容性分级之后，关键在于将其落到日常开发的每一行提交中。通过安全的增量扩展与旧接口演进、规范的废弃与移除流程、利用 C++11 内联命名空间实现 ABI 符号版本隔离，以及建立提交前与发布前双层 API 评审机制，才能让大型 C++ 接口库在长期迭代中保持稳健。 1. 保持向后兼容的演进策略1.1 安全地添加功能新增类、非虚方法或自由函数一般都具备源码兼容性。但有一">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十-2)：保持向后兼容与 API 评审">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-10-2/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="保持向后兼容与 API 评审掌握兼容性分级之后，关键在于将其落到日常开发的每一行提交中。通过安全的增量扩展与旧接口演进、规范的废弃与移除流程、利用 C++11 内联命名空间实现 ABI 符号版本隔离，以及建立提交前与发布前双层 API 评审机制，才能让大型 C++ 接口库在长期迭代中保持稳健。 1. 保持向后兼容的演进策略1.1 安全地添加功能新增类、非虚方法或自由函数一般都具备源码兼容性。但有一">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-15T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:35.134Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-15T12:00:00+08:00">
+      December 15, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十-2)：保持向后兼容与 API 评审</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="保持向后兼容与-API-评审"><a href="#保持向后兼容与-API-评审" class="headerlink" title="保持向后兼容与 API 评审"></a>保持向后兼容与 API 评审</h1><p>掌握兼容性分级之后，关键在于将其落到日常开发的每一行提交中。通过安全的增量扩展与旧接口演进、规范的废弃与移除流程、利用 C++11 内联命名空间实现 ABI 符号版本隔离，以及建立提交前与发布前双层 API 评审机制，才能让大型 C++ 接口库在长期迭代中保持稳健。</p>
+<h2 id="1-保持向后兼容的演进策略"><a href="#1-保持向后兼容的演进策略" class="headerlink" title="1. 保持向后兼容的演进策略"></a>1. 保持向后兼容的演进策略</h2><h3 id="1-1-安全地添加功能"><a href="#1-1-安全地添加功能" class="headerlink" title="1.1 安全地添加功能"></a>1.1 安全地添加功能</h3><p>新增类、非虚方法或自由函数一般都具备源码兼容性。但有一个绝对禁区——<strong>1.0 发布后切勿向抽象基类（ABC）新增纯虚函数</strong>，否则所有客户端派生类都将因未实现该方法而编译失败。正确做法是提供默认实现，声明为普通虚函数：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ABC</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">virtual</span> ~<span class="built_in">ABC</span>();</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">ExistingCall</span><span class="params">()</span> </span>= <span class="number">0</span>;</span><br><span class="line">    <span class="comment">// virtual void NewCall() = 0; // 危险：破坏所有客户端子类编译</span></span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">NewCall</span><span class="params">()</span></span>;         <span class="comment">// 正确：提供默认实现，保持向后兼容</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>若要求二进制（ABI）兼容，约束则更严格：不能新增成员变量、基类、模板参数，也不能为原本无虚函数的类添加首个虚函数（会改变对象内存尺寸）；部分编译器仅允许在虚表末尾追加新虚函数。</p>
+<h3 id="1-2-修改既有功能"><a href="#1-2-修改既有功能" class="headerlink" title="1.2 修改既有功能"></a>1.2 修改既有功能</h3><ul>
+<li><strong>仅需源码兼容</strong>：可在参数末尾追加带默认值的可选参数，或将原先 <code>void</code> 返回值改为 <code>bool</code> 等状态类型。</li>
+<li><strong>需兼容 C 接口或参数无法后置</strong>：引入新命名函数（如 Win32 <code>CreateWindow</code> → <code>CreateWindowEx</code> 或用 <code>CreateFile</code> 取代 <code>OpenFile</code>），旧函数内部转发调用。</li>
+<li><strong>需保持 ABI 兼容</strong>：绝不修改已有函数签名，必须通过<strong>函数重载</strong>或新命名函数提供新能力，在 <code>.cpp</code> 中让旧签名转发给新实现。</li>
+<li><strong>避免新增显式模板实例化</strong>：客户端可能已自行对同一类型做过显式实例化，贸然新增会触发重复定义错误。</li>
+<li><strong>以 Opt-in 开关维持功能兼容</strong>：若底层行为变更（如引入内部线程锁）可能影响老客户，可通过 <code>Version::EnableFeature(&quot;LOCKING&quot;, true)</code> 让新行为显式开启，默认保留旧行为。</li>
+</ul>
+<h2 id="2-废弃与移除功能"><a href="#2-废弃与移除功能" class="headerlink" title="2. 废弃与移除功能"></a>2. 废弃与移除功能</h2><h3 id="2-1-规范的废弃流程（Deprecation）"><a href="#2-1-规范的废弃流程（Deprecation）" class="headerlink" title="2.1 规范的废弃流程（Deprecation）"></a>2.1 规范的废弃流程（Deprecation）</h3><p>移除接口前必须至少经历一个废弃周期，在文档中标注替代方案的同时提供告警机制：</p>
+<ol>
+<li><strong>编译期告警</strong>：C++14 起直接使用标准 <code>[[deprecated(&quot;...&quot;)]]</code> 属性（可用于函数、模板与变量常量，暂不可直接修饰类&#x2F;结构体&#x2F;枚举）；老版本编译器则通过条件宏封装 GCC&#x2F;MSVC 扩展：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyObject</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    [[<span class="built_in">deprecated</span>(<span class="string">&quot;Use GetValues() instead&quot;</span>)]] <span class="function"><span class="type">int</span> <span class="title">GetValue</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">GetValues</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">ifdef</span> __GNUC__</span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> DEPRECATED __attribute__((deprecated))</span></span><br><span class="line"><span class="meta">#<span class="keyword">elif</span> defined(_MSC_VER)</span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> DEPRECATED __declspec(deprecated)</span></span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> DEPRECATED</span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+
+<ol start="2">
+<li><strong>运行期告警</strong>：在旧函数首行调用辅助函数 <code>Deprecated(oldFunc, newFunc)</code>，内部用 <code>std::set</code> 去重以保证每个废弃符号在单次运行中仅提示一次，避免刷屏。</li>
+</ol>
+<h3 id="2-2-移除功能的两条路径"><a href="#2-2-移除功能的两条路径" class="headerlink" title="2.2 移除功能的两条路径"></a>2.2 移除功能的两条路径</h3><p>确实因安全隐患或架构阻碍必须移除接口时，可采取两种温和方案：</p>
+<ul>
+<li><strong>升主版本并隔离旧版</strong>：如 Qt 3 → 4 打破兼容性时将遗留接口剥离至 <code>Qt3Support</code> 库并提供迁移指南，或更改安装目录与库名使新旧版本共存。此类大动作全生命周期应尽量避免（至多一次）。</li>
+<li><strong>保留符号但从文档隐藏</strong>：代码中保留符号确保老程序继续编译，但用宏（如 Qt <code>Q_QDOC</code>）或 Doxygen <code>\cond</code> &#x2F; <code>\endcond</code> 指令将其从文档中移除，引导新用户不再使用：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/// \cond DeprecatedInternal</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">MyDeprecatedFunction</span><span class="params">()</span></span>;</span><br><span class="line"><span class="comment">/// \endcond</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="3-内联命名空间实现符号级版本隔离"><a href="#3-内联命名空间实现符号级版本隔离" class="headerlink" title="3. 内联命名空间实现符号级版本隔离"></a>3. 内联命名空间实现符号级版本隔离</h2><p>C++11 的 <code>inline namespace</code> 会将其内部符号导出至外层命名空间，同时在编译器修饰名中保留内联命名空间前缀。借此可在同一二进制库中并存多个不兼容版本：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">namespace</span> MyLibrary &#123;</span><br><span class="line">    <span class="keyword">namespace</span> v1 &#123; <span class="function"><span class="type">void</span> <span class="title">MyFunction</span><span class="params">()</span></span>; &#125;</span><br><span class="line">    <span class="keyword">inline</span> <span class="keyword">namespace</span> v2 &#123; <span class="function"><span class="type">void</span> <span class="title">MyFunction</span><span class="params">()</span></span>; &#125; <span class="comment">// 默认解析至 v2</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>客户端调用 <code>MyLibrary::MyFunction()</code> 会自动绑定最新 <code>inline</code> 版本，而老代码仍可显式指定 <code>MyLibrary::v1::MyFunction()</code> 或 <code>using namespace MyLibrary::v1;</code> 继续链接旧符号，从而免受 ABI 破坏影响。代价是需长期维护历史符号实现（建议仅用于主版本或破坏性变更）。<strong>注意：若采用此机制，必须从 1.0 首个版本就启用 <code>inline namespace v1</code></strong>，中途引入会直接改变已有符号名从而破坏 ABI。</p>
+<h2 id="4-API-评审机制与自动化落地"><a href="#4-API-评审机制与自动化落地" class="headerlink" title="4. API 评审机制与自动化落地"></a>4. API 评审机制与自动化落地</h2><h3 id="4-1-API-评审的五大目的"><a href="#4-1-API-评审的五大目的" class="headerlink" title="4.1 API 评审的五大目的"></a>4.1 API 评审的五大目的</h3><p>OpenGL 曾专门设立架构评审委员会（ARB）来把关标准演进。日常工程中引入 API 评审旨在：<strong>守住向后兼容底线</strong>、<strong>维护设计一致性</strong>（避免 John Lakos 所言“为 10 个客户各加 1 个特性，导致每人背负 9 个无用复杂度”）、<strong>控制变更风险</strong>、<strong>确保接口面向未来演进（Evolution Ready）<strong>以及</strong>基于用户反馈复盘早期决策</strong>。</p>
+<h3 id="4-2-发布前评审（Prerelease）与提交前评审（Precommit）"><a href="#4-2-发布前评审（Prerelease）与提交前评审（Precommit）" class="headerlink" title="4.2 发布前评审（Prerelease）与提交前评审（Precommit）"></a>4.2 发布前评审（Prerelease）与提交前评审（Precommit）</h3><ol>
+<li><strong>发布前评审</strong>：通常在 Alpha 前举行，核心成员须包括<strong>技术型产品经理、技术负责人、文档负责人、测试负责人</strong>及资深一线工程师与记录员。大型团队宜在 GitHub 建立标准化提案模板（含元数据、动机、示例、公有符号变更原文、质量影响与备选方案）并强制双人审批。评审时<strong>聚焦公有符号 Diff 与 Doxygen 文档</strong>，逐条核查源码&#x2F;ABI 兼容、文档完备性、回归测试、循环依赖与性能影响，切忌疲劳突击。</li>
+<li><strong>提交前评审</strong>：发布前评审只是最后防线，更高效的做法是在合入主干前拦截公有头文件变更（纯实现修改免审）：<ul>
+<li>借鉴 Symbian 变更请求（CR）或 NetBeans <code>API_REVIEW</code> 流程，提交须附影响分析、迁移指南与兼容性测试。</li>
+<li>利用 GitHub <strong><code>CODEOWNERS</code> 文件指定任何 <code>.h</code> 文件改动必须由 API 评审组批准</strong>，配合 CI 钩子自动执行规范检查、静态分析与兼容性测试；同时在发版前保留一次总览评审作为最终兜底。</li>
+</ul>
+</li>
+</ol>
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li>增量扩展严禁向抽象基类添加纯虚函数；修改功能时，源码兼容可借助尾部默认参数或修改 <code>void</code> 返回值，ABI 兼容则必须使用重载或新命名函数。</li>
+<li>废弃接口须经过“文档提示 + <code>[[deprecated]]</code> 告警 + 至少一个版本过渡”；移除时可通过主版本隔离库（如 <code>Qt3Support</code>）或 <code>\cond</code> 文档隐藏来平滑过渡。</li>
+<li><code>inline namespace</code> 能有效隔离多版本 ABI 符号，但必须从 1.0 首个版本即预先引入，且需权衡多套历史实现的维护成本。</li>
+<li>建立“提交前门禁（<code>CODEOWNERS</code> + CI 拦截头文件变更）+ 发布前全量评审（聚焦公有符号 Diff 与文档）”的双层评审机制，是保障 API 长期稳定与一致性的核心工程手段。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-11/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(十一)：API 文档与 Doxygen 实践</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-10-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(十-1)：版本号、分支策略与兼容性级别</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

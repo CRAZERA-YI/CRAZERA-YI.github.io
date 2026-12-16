@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(九)：并发 API 设计与线程安全接口 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="并发 API 设计与线程安全接口并发（Concurrency）将问题拆解为独立执行单元并安全组合，而并行（Parallelism）强调利用多核同时执行任务。设计支持多线程的 C++ API，需要依托现代 C++ 内存模型，通过无状态接口、安全的静态数据初始化、RAII 同步机制以及 Thread-Safe Interface 模式，从接口边界上消除数据竞争、竞态条件与死锁风险。 1. C++ 多线">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(九)：并发 API 设计与线程安全接口">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-9/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="并发 API 设计与线程安全接口并发（Concurrency）将问题拆解为独立执行单元并安全组合，而并行（Parallelism）强调利用多核同时执行任务。设计支持多线程的 C++ API，需要依托现代 C++ 内存模型，通过无状态接口、安全的静态数据初始化、RAII 同步机制以及 Thread-Safe Interface 模式，从接口边界上消除数据竞争、竞态条件与死锁风险。 1. C++ 多线">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-14T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:35.107Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-14T12:00:00+08:00">
+      December 14, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(九)：并发 API 设计与线程安全接口</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="并发-API-设计与线程安全接口"><a href="#并发-API-设计与线程安全接口" class="headerlink" title="并发 API 设计与线程安全接口"></a>并发 API 设计与线程安全接口</h1><p>并发（Concurrency）将问题拆解为独立执行单元并安全组合，而并行（Parallelism）强调利用多核同时执行任务。设计支持多线程的 C++ API，需要依托现代 C++ 内存模型，通过无状态接口、安全的静态数据初始化、RAII 同步机制以及 Thread-Safe Interface 模式，从接口边界上消除数据竞争、竞态条件与死锁风险。</p>
+<h2 id="1-C-多线程演进与四个抽象层次"><a href="#1-C-多线程演进与四个抽象层次" class="headerlink" title="1. C++ 多线程演进与四个抽象层次"></a>1. C++ 多线程演进与四个抽象层次</h2><p>C++98&#x2F;03 未定义多线程内存模型，编译器与 CPU 缓存的指令&#x2F;写重排使原生代码无法保证跨平台并发安全，只能依赖 pthreads 或 Boost.Thread。<strong>C++11 首次确立了标准并发内存模型</strong>（C++20 进一步完善了 ARM、Power 与 GPU 内存序支持），并强制编译器保证局部 <code>static</code> 变量初始化的线程安全性与无死锁。</p>
+<p>C++ 并发特性由低到高分为四个层次：</p>
+<ol>
+<li><strong>内存模型层</strong>：<code>std::atomic</code>、<code>std::memory_order</code>、线程安全局部 <code>static</code> 及 <code>thread_local</code>。</li>
+<li><strong>线程模型层</strong>：<code>std::thread</code>、<code>std::mutex</code>、<code>std::lock_guard</code>、<code>std::unique_lock</code>、<code>std::condition_variable</code> 与 <code>std::call_once</code>。</li>
+<li><strong>任务执行层</strong>：<code>std::async</code> 与 <code>std::future</code>，隐藏线程管理与信号量细节。</li>
+<li><strong>容器与算法层</strong>：标准库容器基础线程安全承诺，以及 C++17 引入的并行算法执行策略。</li>
+</ol>
+<h2 id="2-核心并发术语辨析"><a href="#2-核心并发术语辨析" class="headerlink" title="2. 核心并发术语辨析"></a>2. 核心并发术语辨析</h2><h3 id="2-1-数据竞争（Data-Race）vs-竞态条件（Race-Condition）"><a href="#2-1-数据竞争（Data-Race）vs-竞态条件（Race-Condition）" class="headerlink" title="2.1 数据竞争（Data Race）vs 竞态条件（Race Condition）"></a>2.1 数据竞争（Data Race）vs 竞态条件（Race Condition）</h3><p>两者本质不同且互不包含：</p>
+<ul>
+<li><strong>数据竞争</strong>：多线程未同步地同时访问同一内存地址且至少一方在写，导致未定义行为。需通过互斥锁或原子操作解决。</li>
+<li><strong>竞态条件</strong>：逻辑正确性依赖事件执行时序的语义缺陷。即便单次读写均已加锁（无数据竞争），组合逻辑仍可能出错（如经典的“先检查后执行”）：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">bool</span> <span class="title">TransferBalance</span><span class="params">(<span class="type">const</span> Amount &amp;amount, Account *from, Account *to)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="comment">// 即便 GetBalance/AddToBalance 各自加锁，两线程仍可能同时通过检查并双倍扣款</span></span><br><span class="line">    <span class="keyword">if</span> (from-&gt;<span class="built_in">GetBalance</span>() &lt; amount) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    to-&gt;<span class="built_in">AddToBalance</span>(amount);</span><br><span class="line">    from-&gt;<span class="built_in">AddToBalance</span>(-amount);</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>修复方法是将整个事务临界区纳入同一锁保护下原子执行。</p>
+<h3 id="2-2-线程安全级别与标准库取舍"><a href="#2-2-线程安全级别与标准库取舍" class="headerlink" title="2.2 线程安全级别与标准库取舍"></a>2.2 线程安全级别与标准库取舍</h3><p>API 的线程安全保证分为三级：<strong>非线程安全</strong>（如大多数 C++98&#x2F;03 代码）、<strong>部分线程安全</strong>（如 STL 容器：多线程同时读同一对象安全、写不同对象安全，但同时写同一对象需调用方加锁）以及<strong>完全线程安全</strong>（无数据竞争与竞态条件）。</p>
+<p>类似 <code>if (!vec.empty()) vec.pop_back();</code> 的组合调用仍会在客户端产生竞态。STL 选择不内置锁也不添加大量 <code>pop_back_if_not_empty()</code> 类复合方法，正是为了维护接口的“最小完备性”，把事务级锁粒度交由调用方把控。</p>
+<h3 id="2-3-可重入性（Reentrancy）"><a href="#2-3-可重入性（Reentrancy）" class="headerlink" title="2.3 可重入性（Reentrancy）"></a>2.3 可重入性（Reentrancy）</h3><p>可重入指函数在执行中途被信号或硬件中断打断并再次进入时仍能正确运行。<strong>可重入与线程安全不等价</strong>：基于普通互斥锁的线程安全函数，若在同一线程中被中断重入并再次加锁，会立即<strong>自死锁</strong>。编写可重入函数需遵守：只操作传入数据、不持有&#x2F;返回非 <code>const</code> 静态全局指针、不调用非可重入函数、避免非递归锁及自修改代码。</p>
+<h3 id="2-4-异步任务与并行算法对-API-的影响"><a href="#2-4-异步任务与并行算法对-API-的影响" class="headerlink" title="2.4 异步任务与并行算法对 API 的影响"></a>2.4 异步任务与并行算法对 API 的影响</h3><p><code>std::async</code> 与 <code>std::future</code> 可将任何普通函数或 Lambda 直接异步执行：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> future = std::<span class="built_in">async</span>(std::launch::async, []() &#123;</span><br><span class="line">    <span class="type">int</span> result = <span class="number">0</span>;</span><br><span class="line">    <span class="comment">// 执行后台计算</span></span><br><span class="line">    <span class="keyword">return</span> result;</span><br><span class="line">&#125;);</span><br><span class="line"><span class="keyword">auto</span> result = future.<span class="built_in">get</span>(); <span class="comment">// 需要时阻塞获取结果</span></span><br></pre></td></tr></table></figure>
+
+<p>与 Swift 等必须用 <code>async</code>&#x2F;<code>await</code> 传染函数签名的语言不同，C++ 的异步能力对现有 API 完全零侵入。同样，C++17 并行算法策略（<code>std::execution::seq</code>、<code>par</code>、<code>par_unseq</code> 及 C++20 <code>unseq</code>）主要影响实现或调用方；仅当你自己对外提供并行算法接口时，才需参照标准库接收执行策略参数。</p>
+<h2 id="3-共享数据管理与同步"><a href="#3-共享数据管理与同步" class="headerlink" title="3. 共享数据管理与同步"></a>3. 共享数据管理与同步</h2><h3 id="3-1-无状态-API（Stateless-APIs）"><a href="#3-1-无状态-API（Stateless-APIs）" class="headerlink" title="3.1 无状态 API（Stateless APIs）"></a>3.1 无状态 API（Stateless APIs）</h3><p>函数参数与局部变量位于线程独立栈上，因此<strong>纯函数式无状态接口天然线程安全</strong>。将有状态的修改方法重构为“接收输入、返回新结果”的静态无状态接口，能大幅降低同步负担：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 无状态设计：无成员共享状态，多线程可直接并发调用</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">NumberSequence</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">static</span> std::vector&lt;<span class="type">int</span>&gt; <span class="title">Reverse</span><span class="params">(<span class="type">const</span> std::vector&lt;<span class="type">int</span>&gt; &amp;seq)</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-共享数据的线程安全初始化"><a href="#3-2-共享数据的线程安全初始化" class="headerlink" title="3.2 共享数据的线程安全初始化"></a>3.2 共享数据的线程安全初始化</h3><p>应避免在全局、文件、命名空间或类静态作用域定义需复杂初始化的共享对象，以防库加载期内存浪费与跨编译单元初始化顺序崩溃。推荐四种安全方案：</p>
+<ol>
+<li><strong>函数局部 <code>static</code></strong>：延迟至首次调用创建，C++11 起保证初始化线程安全。</li>
+<li><strong><code>std::call_once</code> + <code>std::once_flag</code></strong>：确保多步复杂初始化在并发下绝对只执行一次。</li>
+<li><strong><code>thread_local</code>（C++11）</strong>：每线程独享独立副本（如每线程独立的随机数引擎）。</li>
+<li><strong>单线程启动期显式初始化</strong>：要求客户端在创建工作线程前于主线程完成 <code>Init()</code>。</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">MyClass &amp;<span class="title">GetInstance</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">static</span> MyClass sData;</span><br><span class="line">    <span class="type">static</span> std::once_flag sFlag;</span><br><span class="line">    std::<span class="built_in">call_once</span>(sFlag, []() &#123; <span class="comment">/* 安全执行单次复杂初始化 */</span> &#125;);</span><br><span class="line">    <span class="keyword">return</span> sData;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">double</span> <span class="title">RandomDouble</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">thread_local</span> <span class="type">static</span> std::random_device rd;</span><br><span class="line">    <span class="function"><span class="keyword">thread_local</span> <span class="type">static</span> std::mt19937 <span class="title">gen</span><span class="params">(rd())</span></span>;</span><br><span class="line">    <span class="function"><span class="keyword">thread_local</span> std::uniform_real_distribution&lt;<span class="type">double</span>&gt; <span class="title">dist</span><span class="params">(<span class="number">0.0</span>, <span class="number">1.0</span>)</span></span>;</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">dist</span>(gen);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-3-RAII-作用域锁与锁粒度"><a href="#3-3-RAII-作用域锁与锁粒度" class="headerlink" title="3.3 RAII 作用域锁与锁粒度"></a>3.3 RAII 作用域锁与锁粒度</h3><p>务必使用 <code>std::lock_guard</code> 或 <code>std::unique_lock</code> 实现作用域自动解锁，避免提前返回或异常导致的死锁。构造函数通常无需加锁（尚未暴露给其他线程，除非访问全局共享状态）；应优先使用<strong>实例级非静态互斥锁</strong>而非类静态全局锁，避免不同实例间相互阻塞。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">NumberSequence</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">NumberSequence</span>(<span class="type">const</span> std::vector&lt;<span class="type">int</span>&gt; &amp;seq) : <span class="built_in">mSequence</span>(seq) &#123;&#125;</span><br><span class="line">    <span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">Get</span><span class="params">()</span> <span class="type">const</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">lock</span><span class="params">(mMutex)</span></span>;</span><br><span class="line">        <span class="keyword">return</span> mSequence; <span class="comment">// 返回副本</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Reverse</span><span class="params">()</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">lock</span><span class="params">(mMutex)</span></span>;</span><br><span class="line">        std::<span class="built_in">reverse</span>(mSequence.<span class="built_in">begin</span>(), mSequence.<span class="built_in">end</span>());</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">mutable</span> std::mutex mMutex;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; mSequence;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-并发-API-最佳实践与-Thread-Safe-Interface-模式"><a href="#4-并发-API-最佳实践与-Thread-Safe-Interface-模式" class="headerlink" title="4. 并发 API 最佳实践与 Thread-Safe Interface 模式"></a>4. 并发 API 最佳实践与 Thread-Safe Interface 模式</h2><h3 id="4-1-七项并发设计原则"><a href="#4-1-七项并发设计原则" class="headerlink" title="4.1 七项并发设计原则"></a>4.1 七项并发设计原则</h3><ol>
+<li><strong>限制共享可变数据</strong>：收口至受同步保护的极少数接口背后。</li>
+<li><strong>返回数据副本</strong>：减少长链路持锁引用，让客户端基于副本工作后单次提交。</li>
+<li><strong>切分独立数据对象</strong>：降低线程间交叉依赖。</li>
+<li><strong>最小化临界区</strong>：绝不在锁内执行耗时 I&#x2F;O 或无关逻辑。</li>
+<li><strong>面向高层任务建模</strong>：优先基于 <code>std::async</code> 等任务抽象，而非直接暴露线程控制。</li>
+<li><strong>绝不依赖 <code>volatile</code> 做同步</strong>：<code>volatile</code> 仅阻止编译器寄存器缓存优化，<strong>不提供原子性，也不禁止指令重排</strong>，无法修复数据竞争。</li>
+<li><strong>多平台高压测试</strong>：不可忽视偶发故障，在核数少于线程数及多时序条件下压测，并配合 Helgrind、Intel Inspector 等工具排查。</li>
+</ol>
+<h3 id="4-2-Thread-Safe-Interface（线程安全接口）模式"><a href="#4-2-Thread-Safe-Interface（线程安全接口）模式" class="headerlink" title="4.2 Thread-Safe Interface（线程安全接口）模式"></a>4.2 Thread-Safe Interface（线程安全接口）模式</h3><p>为避免类内方法互相调用导致普通互斥锁<strong>自死锁</strong>（同时免去递归锁开销），且防止派生类重写虚函数时忘记加锁，应采用 Thread-Safe Interface 模式：</p>
+<ol>
+<li><strong>仅 <code>public</code> 方法负责加锁与释放锁</strong>，随后直接调用 <code>private</code>&#x2F;<code>protected</code> 实现方法。</li>
+<li><strong><code>private</code>&#x2F;<code>protected</code> 方法假定锁已持有</strong>，内部不再加锁，且<strong>绝不反向调用任何 <code>public</code> 方法</strong>；同时将可重写的虚函数限定为 <code>protected</code>。</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyObject</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Foo</span><span class="params">()</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">lockGuard</span><span class="params">(mLock)</span></span>; <span class="comment">// 统一由公有入口加锁</span></span><br><span class="line">        <span class="built_in">DoFoo</span>();</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">protected</span>:</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">DoFoo</span><span class="params">()</span> </span>&#123; <span class="comment">/* 基类实现，无需加锁 */</span> &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::mutex mLock;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyDerivedObject</span> : <span class="keyword">public</span> MyObject</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">protected</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">DoFoo</span><span class="params">()</span> <span class="keyword">override</span> </span>&#123; <span class="comment">/* 派生类专注重写逻辑，无法绕过 Foo() 的锁保护 */</span> &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li>构建可移植并发 C++ 库需基于 C++11 及以上内存模型；严格区分无同步读写导致的<strong>数据竞争</strong>与时序逻辑缺陷导致的<strong>竞态条件</strong>。</li>
+<li>尽量设计无状态、纯函数式接口；必须共享数据时，利用局部 <code>static</code>、<code>std::call_once</code> 或 <code>thread_local</code> 安全初始化，避开全局静态初始化陷阱。</li>
+<li>始终通过 RAII 作用域锁保护共享可变状态，优先返回副本并缩窄临界区；牢记 <code>volatile</code> 与线程同步无关。</li>
+<li>采用 Thread-Safe Interface 模式（公有非虚入口加锁 + <code>private</code>&#x2F;<code>protected</code> 无锁实现与受保护虚函数），可同时杜绝类内自死锁与继承重写破坏锁安全的问题。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/tool/cmake-1/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">CMake教程(一)---快速上手与核心基础语法</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-8-2/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(八-2)：内联、写时复制、元素迭代与性能分析</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

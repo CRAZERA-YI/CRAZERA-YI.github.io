@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十一)：API 文档与 Doxygen 实践 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="API 文档与 Doxygen 实践头文件只能规定函数与类的调用约定（签名、参数和返回值类型），无法表达运行时行为、边界约束与内存所有权语义。没有配套文档的 API 是不完整的规格说明，系统化的文档设计与 Doxygen 自动化生成是决定 API 能否被正确复用与长期演进的关键工程环节。 1. 为什么要编写 API 文档即便接口本身遵循了良好的设计原则（一致、易发现、难用错），也无法替代高质量的文">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十一)：API 文档与 Doxygen 实践">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-11/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="API 文档与 Doxygen 实践头文件只能规定函数与类的调用约定（签名、参数和返回值类型），无法表达运行时行为、边界约束与内存所有权语义。没有配套文档的 API 是不完整的规格说明，系统化的文档设计与 Doxygen 自动化生成是决定 API 能否被正确复用与长期演进的关键工程环节。 1. 为什么要编写 API 文档即便接口本身遵循了良好的设计原则（一致、易发现、难用错），也无法替代高质量的文">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-15T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:47:57.471Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-15T18:00:00+08:00">
+      December 15, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十一)：API 文档与 Doxygen 实践</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="API-文档与-Doxygen-实践"><a href="#API-文档与-Doxygen-实践" class="headerlink" title="API 文档与 Doxygen 实践"></a>API 文档与 Doxygen 实践</h1><p>头文件只能规定函数与类的调用约定（签名、参数和返回值类型），无法表达运行时行为、边界约束与内存所有权语义。没有配套文档的 API 是不完整的规格说明，系统化的文档设计与 Doxygen 自动化生成是决定 API 能否被正确复用与长期演进的关键工程环节。</p>
+<h2 id="1-为什么要编写-API-文档"><a href="#1-为什么要编写-API-文档" class="headerlink" title="1. 为什么要编写 API 文档"></a>1. 为什么要编写 API 文档</h2><p>即便接口本身遵循了良好的设计原则（一致、易发现、难用错），也无法替代高质量的文档。很多时候，决定开发者采用你的 API 还是转向竞品的，恰恰是文档的专业程度。</p>
+<h3 id="1-1-明确接口行为（Behavior-Specification）"><a href="#1-1-明确接口行为（Behavior-Specification）" class="headerlink" title="1.1 明确接口行为（Behavior Specification）"></a>1.1 明确接口行为（Behavior Specification）</h3><p>仅看 C++ 头文件中的函数签名，调用者往往无法判断核心行为细节。例如下面这个 <code>RGBColor</code> 类：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">RGBColor</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">RGBColor</span>(<span class="type">float</span>, <span class="type">float</span>, <span class="type">float</span>);</span><br><span class="line">    ~<span class="built_in">RGBColor</span>();</span><br><span class="line">    <span class="function"><span class="type">float</span> <span class="title">Red</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function"><span class="type">float</span> <span class="title">Green</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function"><span class="type">float</span> <span class="title">Blue</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Set</span><span class="params">(<span class="type">float</span>, <span class="type">float</span>, <span class="type">float</span>)</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>这份签名完全合法，却留下了三个致命盲区：</p>
+<ul>
+<li><strong>取值范围</strong>：<code>0.0..1.0</code>、<code>0..100</code> 百分比、还是 <code>0.0..255.0</code>？</li>
+<li><strong>越界策略</strong>：传入超范围值时是原样保留、截断（clamp）、取模，还是缩放？</li>
+<li><strong>参数顺序</strong>：如果不看参数名，只能猜测顺序是红、绿、蓝。</li>
+</ul>
+<p>在头文件声明旁补全精简的三斜杠注释与具名参数，就能立即消除歧义：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/// Represents a single RGB (Red, Green, Blue) color</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">RGBColor</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="comment">/// Create an RGB color from three floats in the range 0..1.</span></span><br><span class="line">    <span class="comment">/// Out of range values will be clamped to this range.</span></span><br><span class="line">    <span class="built_in">RGBColor</span>(<span class="type">float</span> red, <span class="type">float</span> green, <span class="type">float</span> blue);</span><br><span class="line">    ~<span class="built_in">RGBColor</span>();</span><br><span class="line"></span><br><span class="line">    <span class="comment">/// Return the red component of the color, in the range 0..1</span></span><br><span class="line">    <span class="function"><span class="type">float</span> <span class="title">Red</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="comment">/// Return the green component of the color, in the range 0..1</span></span><br><span class="line">    <span class="function"><span class="type">float</span> <span class="title">Green</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="comment">/// Return the blue component of the color, in the range 0..1</span></span><br><span class="line">    <span class="function"><span class="type">float</span> <span class="title">Blue</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/// Set the RGB color with three floats in the range 0..1.</span></span><br><span class="line">    <span class="comment">/// Out of range values will be clamped to lie between 0..1.</span></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Set</span><span class="params">(<span class="type">float</span> red, <span class="type">float</span> green, <span class="type">float</span> blue)</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>工程实践中应在编写头文件时同步撰写基础注释，待接口稳定后再润色补充；也可以在版本控制系统的提交钩子（commit hook）中检查新增公共接口是否缺失文档，将其作为阻断或提示反馈。</p>
+<h3 id="1-2-记录接口契约（Design-by-Contract）"><a href="#1-2-记录接口契约（Design-by-Contract）" class="headerlink" title="1.2 记录接口契约（Design by Contract）"></a>1.2 记录接口契约（Design by Contract）</h3><p>契约式设计（Contract Programming）源于霍尔逻辑（Hoare Logic），由 Bertrand Meyer 系统化提出，核心包含三类契约条款：</p>
+<ol>
+<li><strong>前置条件（Preconditions）</strong>：调用方在调用函数前必须满足的约束，否则函数不保证正确工作。</li>
+<li><strong>后置条件（Postconditions）</strong>：函数执行完毕后承诺满足的状态或结果条件。</li>
+<li><strong>类不变式（Class Invariants）</strong>：类的每个实例在其可观测生命周期内（构造后、析构前以及每次公有方法调用前后）都必须成立的状态约束。</li>
+</ol>
+<p>在 Doxygen 中可以用 <code>\pre</code>、<code>\post</code> 和 <code>\invariant</code> 直接记录契约：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/// \brief Calculate the square root of a floating-point number.</span></span><br><span class="line"><span class="comment">/// \pre value &gt;= 0</span></span><br><span class="line"><span class="comment">/// \post fabs((result * result) - value) &lt; 0.001</span></span><br><span class="line"><span class="function"><span class="type">double</span> <span class="title">SquareRoot</span><span class="params">(<span class="type">double</span> value)</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">/// \brief A container that operates on sequences of characters.</span></span><br><span class="line"><span class="comment">/// \invariant size() &gt;= 0 &amp;&amp; c_str() != NULL &amp;&amp; data() != NULL</span></span><br><span class="line"><span class="comment">/// \invariant empty() implies c_str()[0] == &#x27;\0&#x27;</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">String</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="comment">/// \brief Append str to this string object.</span></span><br><span class="line">    <span class="comment">/// \post size() == @pre.size() + str.size()</span></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">append</span><span class="params">(<span class="type">const</span> std::string &amp;str)</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>当涉及继承体系时，派生类方法的前置条件<strong>只能放宽、不能收紧</strong>（必须兼容基类能处理的所有输入），而后置条件<strong>必须继承基类全部承诺</strong>并可追加更严格的保证（符合里氏替换原则）。</p>
+<h3 id="1-3-传达隐式的行为变更"><a href="#1-3-传达隐式的行为变更" class="headerlink" title="1.3 传达隐式的行为变更"></a>1.3 传达隐式的行为变更</h3><p>并非所有 API 破坏性变更都会改动函数签名。有时底层实现改变了接口的语义约定，此时代码虽保持<strong>源码兼容</strong>与<strong>二进制兼容</strong>，却不再<strong>功能兼容（Functionally Compatible）</strong>。</p>
+<p>例如 <code>GetChildren()</code> 原约定“无子节点时返回 <code>nullptr</code>”，迫使调用方每次必须判空；若后续版本改为“无子节点时返回一个指向 <code>nullptr</code> 元素的非空指针”，签名毫发未动，但调用逻辑与安全假设已经改变，必须通过更新返回值文档明确告知用户：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/// Return a list of children in the hierarchy.</span></span><br><span class="line"><span class="comment">///</span></span><br><span class="line"><span class="comment">/// \return A non-null pointer to a list of child nodes.</span></span><br><span class="line"><span class="comment">///         The list is terminated with a nullptr.</span></span><br><span class="line"><span class="function"><span class="type">const</span> Node *<span class="title">GetChildren</span><span class="params">()</span> <span class="type">const</span></span>;</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-4-应该记录哪些内容"><a href="#1-4-应该记录哪些内容" class="headerlink" title="1.4 应该记录哪些内容"></a>1.4 应该记录哪些内容</h3><p>API 的<strong>每一个公共元素</strong>（类、函数、枚举、常量、<code>typedef</code>&#x2F;别名）都必须有文档。对于函数与类，应重点检查以下清单：</p>
+<ul>
+<li><strong>抽象与职责</strong>：类代表什么核心概念，与周边模块的关系如何。</li>
+<li><strong>输入输出与单位</strong>：参数合法值（能否传 <code>nullptr</code>）、返回值含义、参数单位以及精度&#x2F;时钟基准（如定时器是墙钟时间还是进程时间、是否会漂移）。</li>
+<li><strong>错误与异常</strong>：检查哪些错误条件、抛出何种异常、哪些输入会导致未定义行为（如 <code>sqrt(-1.0)</code>）。</li>
+<li><strong>契约、副作用与并发</strong>：前置&#x2F;后置条件、是否线程安全、时间&#x2F;空间复杂度。</li>
+<li><strong>内存与多态约定</strong>：动态内存所有权归属（调用方是否负责释放）；虚函数内部是否调用同类其他方法，派生类重写时应注意什么。</li>
+<li><strong>生命周期与演进</strong>：引入版本（<code>\since</code>）、是否废弃及替代方案（<code>\deprecated</code>）、已知缺陷、代码样例与交叉引用。</li>
+</ul>
+<p>此外，API 作者往往“被实现细节污染了心智”（mentally contaminated by the implementation），容易默认用户知道隐含前提。务必请同事、QA 或技术文档工程师以新手视角审阅文档，力求文档具备完整（Complete）、一致（Consistent）、易获取（Effortlessly accessible）与不冗余（Nonrepetitive）四项特质。</p>
+<hr>
+<h2 id="2-API-文档的主要类型"><a href="#2-API-文档的主要类型" class="headerlink" title="2. API 文档的主要类型"></a>2. API 文档的主要类型</h2><p>一个成熟的 API 文档体系通常由以下五类文档组成，并应按主版本分别归档（避免 Wiki 等混杂多个版本内容导致用户误读）：</p>
+<h3 id="2-1-自动化生成的-API-参考文档"><a href="#2-1-自动化生成的-API-参考文档" class="headerlink" title="2.1 自动化生成的 API 参考文档"></a>2.1 自动化生成的 API 参考文档</h3><p>从公共头文件（<code>.h</code>&#x2F;<code>.hpp</code>）而非 <code>.cpp</code> 中提取注释生成参考手册。把文档写在头文件中不仅能保证闭源发布时用户可见，也最容易在接口修改时同步更新。常见工具包括 Doxygen、HeaderDoc、Doc-O-Matic、ROBODoc 等。</p>
+<h3 id="2-2-概览文档（Overview）"><a href="#2-2-概览文档（Overview）" class="headerlink" title="2.2 概览文档（Overview）"></a>2.2 概览文档（Overview）</h3><p>以人工撰写的高层散文介绍 API 的设计目标、核心概念、架构图、系统依赖、安装配置、问题反馈渠道及生命周期阶段（预发布、稳定、维护、废弃）。对于包含大量插件&#x2F;滤镜&#x2F;错误码的 API，可通过脚本解析代码或数据文件，自动替换 Markdown 中由特殊 HTML 注释标记的区块，保证概览表格与代码实时同步：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">| ID | Name | Description |</span><br><span class="line">| -- | ---- | ----------- |</span><br><span class="line">&lt;!--- START GENERATED CONTENT ---&gt;</span><br><span class="line">Median Filter | Removes noise by blending pixel brightness | window<span class="emphasis">_size</span></span><br><span class="line"><span class="emphasis">Gaussian Blur | Blurs an image with a Gaussian function | x_</span>size, y<span class="emphasis">_size</span></span><br><span class="line"><span class="emphasis">&lt;!--- END GENERATED CONTENT ---&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-3-示例与教程（Examples-Tutorials）"><a href="#2-3-示例与教程（Examples-Tutorials）" class="headerlink" title="2.3 示例与教程（Examples &amp; Tutorials）"></a>2.3 示例与教程（Examples &amp; Tutorials）</h3><p>相比逐个类的参考文档，开发者的第一诉求是如何完成具体任务：</p>
+<ul>
+<li><strong>简短代码片段</strong>：剔除样板代码，直击核心 API 调用。</li>
+<li><strong>完整可运行 Demo</strong>：随源码发布，方便用户直接拷贝起步。</li>
+<li><strong>分步教程与 UML 时序图</strong>：展示多步骤任务协作与调用时序。</li>
+<li><strong>FAQ 与社区贡献示例</strong>：单独放在 <code>contrib</code> 目录以明确官方支持边界。</li>
+</ul>
+<p>工程技巧：尽量直接从<strong>单元测试</strong>中抽取代码片段嵌入文档，可确保所有示例代码永远能编译通过且与最新版本一致。</p>
+<h3 id="2-4-发布说明（Release-Notes）"><a href="#2-4-发布说明（Release-Notes）" class="headerlink" title="2.4 发布说明（Release Notes）"></a>2.4 发布说明（Release Notes）</h3><p>除首个版本外，每次发布都应提供精炼的 Release Notes，涵盖：版本主题与新特性、下载地址、<strong>源码&#x2F;二进制不兼容说明</strong>、已修复 Bug 列表、废弃或移除的功能、升级迁移指南、已知问题与规避方式。</p>
+<h3 id="2-5-许可证信息（License-Information）"><a href="#2-5-许可证信息（License-Information）" class="headerlink" title="2.5 许可证信息（License Information）"></a>2.5 许可证信息（License Information）</h3><p>必须在显眼位置声明 API 许可证。<strong>未声明许可证意味着用户默认没有任何合法使用权</strong>。许可证主要分为商业专有（Proprietary）与自由开源（FOSS&#x2F;FLOSS，由 FSF 与 OSI 认证）两大类，其中开源协议又分为传染性（Copyleft）与宽松型（Permissive）：</p>
+<table>
+<thead>
+<tr>
+<th align="left">许可证</th>
+<th align="left">类型</th>
+<th align="left">对闭源商业产品的核心影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>GNU GPL</strong></td>
+<td align="left">强 Copyleft</td>
+<td align="left">衍生作品必须同样以 GPL 开源，无法用于闭源专有产品</td>
+</tr>
+<tr>
+<td align="left"><strong>GNU LGPL</strong></td>
+<td align="left">弱 Copyleft</td>
+<td align="left">允许闭源程序以动态链接等方式使用库，但对库本身的修改须开源且需满足替换&#x2F;链接条件</td>
+</tr>
+<tr>
+<td align="left"><strong>MPL (Mozilla)</strong></td>
+<td align="left">弱 Copyleft</td>
+<td align="left">允许与专有代码组合发布，对 MPL 文件本身的修改必须以 MPL 回馈</td>
+</tr>
+<tr>
+<td align="left"><strong>BSD &#x2F; MIT &#x2F; Apache</strong></td>
+<td align="left">宽松 Permissive</td>
+<td align="left">允许闭源衍生产品分发（需保留版权与免责声明；Apache 另含专利授权条款）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="3-文档可用性与包容性语言"><a href="#3-文档可用性与包容性语言" class="headerlink" title="3. 文档可用性与包容性语言"></a>3. 文档可用性与包容性语言</h2><h3 id="3-1-文档可用性（Usability）与学习障碍"><a href="#3-1-文档可用性（Usability）与学习障碍" class="headerlink" title="3.1 文档可用性（Usability）与学习障碍"></a>3.1 文档可用性（Usability）与学习障碍</h3><p>研究表明，开发者往往没有耐心通读长篇文档；文档过多过杂反而会淹没关键警告。提升文档可用性的关键实践包括：</p>
+<ul>
+<li><strong>清晰的入口索引页</strong>：给出整体地图，标明各章节的目标受众（开发者、架构师、法务等）。</li>
+<li><strong>一致的视觉风格与面包屑导航</strong>：混合自动生成页、手写教程和社区内容时保持统一主题，并用面包屑（如 <code>index &gt; overview &gt; concepts</code>）防止迷失。</li>
+<li><strong>全文检索与图示化</strong>：支持对参考手册和正文统一检索；善用 UML 图帮助快速扫读。</li>
+<li><strong>术语一致且克制</strong>：避免不必要的生僻行话。</li>
+</ul>
+<p>Martin Robillard 的研究指出，阻碍学习 API 的五大文档缺陷分别是：<strong>缺少代码示例</strong>、<strong>内容残缺</strong>、<strong>缺乏任务导向（只讲类不讲怎么做事）</strong>、<strong>缺少设计动机与架构说明</strong>、<strong>文档格式难以获取</strong>。</p>
+<h3 id="3-2-包容性语言（Inclusive-Language）"><a href="#3-2-包容性语言（Inclusive-Language）" class="headerlink" title="3.2 包容性语言（Inclusive Language）"></a>3.2 包容性语言（Inclusive Language）</h3><p>现代软件工程面向全球多元背景的开发者，文档与 API 命名应注重表达的客观性与包容性（如 GitHub 将默认分支 <code>master</code> 改为 <code>main</code>），避免使用带有种族、性别、年龄或身心能力隐喻的词汇。常见术语替换建议如下：</p>
+<table>
+<thead>
+<tr>
+<th align="left">传统术语</th>
+<th align="left">推荐替代词</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Black box &#x2F; White box</td>
+<td align="left">Closed box &#x2F; Open box</td>
+</tr>
+<tr>
+<td align="left">Blacklist &#x2F; Whitelist</td>
+<td align="left">Deny list &#x2F; Allow list（或 Reject &#x2F; Accept list）</td>
+</tr>
+<tr>
+<td align="left">Master &#x2F; Slave</td>
+<td align="left">Primary &#x2F; Secondary（或 Main &#x2F; Replica、Host &#x2F; Client）</td>
+</tr>
+<tr>
+<td align="left">Master (分支&#x2F;节点)</td>
+<td align="left">Main &#x2F; Primary &#x2F; Default</td>
+</tr>
+<tr>
+<td align="left">Dummy</td>
+<td align="left">Placeholder &#x2F; Sample &#x2F; Boilerplate</td>
+</tr>
+<tr>
+<td align="left">Sanity check</td>
+<td align="left">Consistency check</td>
+</tr>
+<tr>
+<td align="left">Female &#x2F; Male (接头)</td>
+<td align="left">Socket &#x2F; Connector（或 Port &#x2F; Plug）</td>
+</tr>
+<tr>
+<td align="left">Man-in-the-middle</td>
+<td align="left">Intermediary attack &#x2F; Machine-in-the-middle</td>
+</tr>
+</tbody></table>
+<p>此外，在举例人名、代词（优先使用复数或 <code>they/their</code>）以及技术描述（如用 <code>built-in</code> 替代 <code>native</code>，用 <code>legacy</code> 替代 <code>grandfathered</code>）时也应保持中立专业。</p>
+<hr>
+<h2 id="4-Doxygen-实战指南"><a href="#4-Doxygen-实战指南" class="headerlink" title="4. Doxygen 实战指南"></a>4. Doxygen 实战指南</h2><p>Doxygen（支持 C++、C、Objective-C、Python 等，输出 HTML&#x2F;LaTeX&#x2F;PDF&#x2F;XML&#x2F;man）是 C++ 生态最主流的自动化文档工具。</p>
+<h3 id="4-1-配置文件核心选项"><a href="#4-1-配置文件核心选项" class="headerlink" title="4.1 配置文件核心选项"></a>4.1 配置文件核心选项</h3><p>通过 <code>doxygen -g</code> 生成默认 <code>Doxyfile</code>（ASCII <code>key = value</code> 格式），常用调整项如下：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">PROJECT_NAME</span>    = MyAPI</span><br><span class="line"><span class="attr">FULL_PATH_NAMES</span> = <span class="literal">NO</span></span><br><span class="line"><span class="attr">TAB_SIZE</span>        = <span class="number">4</span></span><br><span class="line"><span class="attr">FILE_PATTERNS</span>   = *.h *.hpp *.dox</span><br><span class="line"><span class="attr">RECURSIVE</span>       = <span class="literal">YES</span></span><br><span class="line"><span class="attr">HTML_OUTPUT</span>     = apidocs</span><br><span class="line"><span class="attr">GENERATE_LATEX</span>  = <span class="literal">NO</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-注释风格与常用命令"><a href="#4-2-注释风格与常用命令" class="headerlink" title="4.2 注释风格与常用命令"></a>4.2 注释风格与常用命令</h3><p>Doxygen 支持 <code>/** ... */</code>、<code>/*! ... */</code>、<code>/// ...</code>、<code>//! ...</code> 四种风格，推荐统一使用 <code>///</code>。常用语义命令与排版命令：</p>
+<ul>
+<li><strong>实体声明</strong>：<code>\file</code>、<code>\class</code>、<code>\brief</code>、<code>\author</code>、<code>\date</code>、<code>\since</code>、<code>\version</code></li>
+<li><strong>参数与返回值</strong>：<code>\param[in]</code>、<code>\param[out]</code>、<code>\param[in,out]</code>、<code>\return</code>、<code>\exception</code></li>
+<li><strong>契约与警示</strong>：<code>\pre</code>、<code>\post</code>、<code>\invariant</code>、<code>\deprecated</code>、<code>\warning</code>、<code>\attention</code>、<code>\bug</code>、<code>\note</code></li>
+<li><strong>代码与交叉引用</strong>：<code>\code ... \endcode</code>、<code>\verbatim ... \endverbatim</code>、<code>\see</code>、<code>\ref</code>、<code>\link ... \endlink</code></li>
+<li><strong>行内格式</strong>：<code>\b</code>（粗体）、<code>\c</code>（等宽代码字体）、<code>\e</code>（斜体）、<code>\n</code>（换行）</li>
+</ul>
+<h3 id="4-3-架构页与分组（overview-dox）"><a href="#4-3-架构页与分组（overview-dox）" class="headerlink" title="4.3 架构页与分组（overview.dox）"></a>4.3 架构页与分组（<code>overview.dox</code>）</h3><p>将全库概览放在独立的 <code>.dox</code> 文件中，利用 <code>\mainpage</code> 定义首页，<code>\section</code>&#x2F;<code>\subsection</code> 分节，<code>\page</code> 定义专题页，并用 <code>\defgroup</code> 与 <code>\ingroup</code> 按功能模块归类：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/// \mainpage API Documentation</span></span><br><span class="line"><span class="comment">/// \section sec_Contents Contents</span></span><br><span class="line"><span class="comment">/// \li \ref sec_Overview</span></span><br><span class="line"><span class="comment">/// \li \ref sec_SeeAlso</span></span><br><span class="line"><span class="comment">///</span></span><br><span class="line"><span class="comment">/// \section sec_Overview Overview</span></span><br><span class="line"><span class="comment">/// Your overview text here.</span></span><br><span class="line"><span class="comment">///</span></span><br><span class="line"><span class="comment">/// \section sec_SeeAlso See Also</span></span><br><span class="line"><span class="comment">/// \li \ref page_Versioning</span></span><br><span class="line"><span class="comment">///</span></span><br><span class="line"><span class="comment">/// \page page_Versioning API Versioning</span></span><br><span class="line"><span class="comment">/// Overview of API Versioning.</span></span><br><span class="line"><span class="comment">/// \link group_Versioning View All Versioning Classes \endlink</span></span><br><span class="line"><span class="comment">///</span></span><br><span class="line"><span class="comment">/// \defgroup group_Versioning Versioning System</span></span><br><span class="line"><span class="comment">/// See \ref page_Versioning for a detailed description.</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="4-4-文件、类、方法与枚举的规范模板"><a href="#4-4-文件、类、方法与枚举的规范模板" class="headerlink" title="4.4 文件、类、方法与枚举的规范模板"></a>4.4 文件、类、方法与枚举的规范模板</h3><p>Doxygen 支持以下核心实战写法：</p>
+<ol>
+<li><strong>文件头注释</strong>：使用 <code>\file</code> 与 <code>\ingroup</code> 归属模块，写明版权与版本信息。</li>
+<li><strong>类注释</strong>：<code>\class ClassName header.h include/header.h</code> 可显式指定推荐的 <code>#include</code> 路径。</li>
+<li><strong>成员分组</strong>：用 <code>/// \name 组名</code> 配合 <code>//@{</code> 和 <code>//@}</code> 将相关方法分组展示，打破默认的字母或声明顺序。</li>
+<li><strong>枚举值行尾注释</strong>：使用 <code>///&lt;</code> 将注释绑定到<strong>前一个</strong>元素，避免行内枚举注释错位。</li>
+</ol>
+<p>综合示例（节选自书中的 <code>version.h</code>）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/// \file    version.h</span></span><br><span class="line"><span class="comment">/// \brief   Access the API&#x27;s version information.</span></span><br><span class="line"><span class="comment">/// \since   1.0</span></span><br><span class="line"><span class="comment">/// \ingroup group_Versioning</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">ifndef</span> VERSION_H</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> VERSION_H</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">/// \brief Status code for version checks.</span></span><br><span class="line"><span class="keyword">enum</span> <span class="title class_">VersionStatus</span> &#123;</span><br><span class="line">    VERSION_OK,       <span class="comment">///&lt; Current version satisfies requirement</span></span><br><span class="line">    VERSION_TOO_OLD   <span class="comment">///&lt; Current version is below minimum required</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">/// \class Version version.h API/version.h</span></span><br><span class="line"><span class="comment">/// \brief Access the version information for the API</span></span><br><span class="line"><span class="comment">///</span></span><br><span class="line"><span class="comment">/// Query current version via \c GetVersion or compare with \c IsAtLeast.</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Version</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="comment">/// \name Version Numbers</span></span><br><span class="line">    <span class="comment">//@&#123;</span></span><br><span class="line">    <span class="comment">/// \brief Return the API major version number.</span></span><br><span class="line">    <span class="comment">/// \return The major version number as an integer.</span></span><br><span class="line">    <span class="comment">/// \since 1.0</span></span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">int</span> <span class="title">GetMajor</span><span class="params">()</span></span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/// \brief Return the API full version number.</span></span><br><span class="line">    <span class="comment">/// \return The version string, e.g., &quot;1.0.1&quot;.</span></span><br><span class="line">    <span class="function"><span class="type">static</span> std::string <span class="title">GetVersion</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="comment">//@&#125;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">/// \name Version Number Math</span></span><br><span class="line">    <span class="comment">//@&#123;</span></span><br><span class="line">    <span class="comment">/// \brief Compare the current version against a specific version.</span></span><br><span class="line">    <span class="comment">/// \param[in] major The major version number to compare against</span></span><br><span class="line">    <span class="comment">/// \param[in] minor The minor version number to compare against</span></span><br><span class="line">    <span class="comment">/// \param[in] patch The patch version number to compare against</span></span><br><span class="line">    <span class="comment">/// \return Returns true if current version &gt;= specified version</span></span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">bool</span> <span class="title">IsAtLeast</span><span class="params">(<span class="type">int</span> major, <span class="type">int</span> minor, <span class="type">int</span> patch)</span></span>;</span><br><span class="line">    <span class="comment">//@&#125;</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li><strong>行为必须文档化</strong>：头文件签名无法表达取值范围、越界策略、单位精度与内存所有权；好的文档必须准确说明“怎么用”和“不同输入下如何表现”。</li>
+<li><strong>注释写在头文件中</strong>：在编写 <code>.h</code> 时同步撰写接口文档，并配置 Doxygen 从头文件提取参考手册；避免把公共文档藏在 <code>.cpp</code> 里。</li>
+<li><strong>显式声明契约与版本演进</strong>：使用前置条件、后置条件与类不变式固化接口语义；当发生不改签名但改行为的“非功能兼容”变更时，务必通过文档和 Release Notes 明确告知。</li>
+<li><strong>文档形式要立体且可验证</strong>：结合参考手册、高层概览、单元测试驱动的可运行示例、Release Notes 和明确的开源&#x2F;商业 License，做到按主版本隔离归档。</li>
+<li><strong>兼顾可用性与包容性</strong>：提供索引、搜索、图示和任务导向的教程，同时采用中立、尊重、无歧义的工程术语。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-12-1/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(十二-1)：API 测试类型与编写好测试</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-10-2/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(十-2)：保持向后兼容与 API 评审</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十-1)：版本号、分支策略与兼容性级别 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="版本号、分支策略与兼容性级别1.0 版本的发布不是 API 设计的终点，而是向后兼容契约真正经受考验的起点。建立语义清晰的版本号与版本查询接口、围绕主干制定严格的分支演进纪律，并精确界定源码、二进制（ABI）、功能与向前兼容性级别，是软件生态长期稳定演进的基石。 1. 版本号规范与版本查询 API1.1 主、次、补丁版本号语义C++ API 应坚持标准的三段式 MAJOR.MINOR.PATCH">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十-1)：版本号、分支策略与兼容性级别">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-10-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="版本号、分支策略与兼容性级别1.0 版本的发布不是 API 设计的终点，而是向后兼容契约真正经受考验的起点。建立语义清晰的版本号与版本查询接口、围绕主干制定严格的分支演进纪律，并精确界定源码、二进制（ABI）、功能与向前兼容性级别，是软件生态长期稳定演进的基石。 1. 版本号规范与版本查询 API1.1 主、次、补丁版本号语义C++ API 应坚持标准的三段式 MAJOR.MINOR.PATCH">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-14T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:35.122Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-14T18:00:00+08:00">
+      December 14, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十-1)：版本号、分支策略与兼容性级别</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="版本号、分支策略与兼容性级别"><a href="#版本号、分支策略与兼容性级别" class="headerlink" title="版本号、分支策略与兼容性级别"></a>版本号、分支策略与兼容性级别</h1><p>1.0 版本的发布不是 API 设计的终点，而是向后兼容契约真正经受考验的起点。建立语义清晰的版本号与版本查询接口、围绕主干制定严格的分支演进纪律，并精确界定源码、二进制（ABI）、功能与向前兼容性级别，是软件生态长期稳定演进的基石。</p>
+<h2 id="1-版本号规范与版本查询-API"><a href="#1-版本号规范与版本查询-API" class="headerlink" title="1. 版本号规范与版本查询 API"></a>1. 版本号规范与版本查询 API</h2><h3 id="1-1-主、次、补丁版本号语义"><a href="#1-1-主、次、补丁版本号语义" class="headerlink" title="1.1 主、次、补丁版本号语义"></a>1.1 主、次、补丁版本号语义</h3><p>C++ API 应坚持标准的三段式 <code>MAJOR.MINOR.PATCH</code> 编号（如 <code>1.2.3</code>）：</p>
+<ul>
+<li><strong>主版本号（Major）</strong>：重大变革或<strong>破坏向后兼容</strong>时递增。在共享库文件名中嵌入主版本号（如 <code>libFoo2.so</code>）可实现多代不兼容库共存。</li>
+<li><strong>次版本号（Minor）</strong>：新增向后兼容特性或重要修复时递增。用户升级无需改代码，但若使用了新接口则无法无痛回退。</li>
+<li><strong>补丁版本号（Patch）</strong>：仅修复缺陷或安全漏洞，<strong>不改动公有接口</strong>，应同时保证向后与向前兼容，支持任意升降级。</li>
+</ul>
+<p>预发布可用 <code>1.0.0a</code>&#x2F;<code>b</code>&#x2F;<code>rc</code> 标识，但非纯数字后缀会增加版本比较逻辑的复杂度。另类方案如 TeX 逼近 $\pi$ 的版本号（传递极度稳定信号）、Ubuntu 年月代号、Linux 内核早期的奇偶制各有特定背景，但不适合作为通用 API 变更烈度的度量。</p>
+<h3 id="1-2-提供编译期与运行期-Version-API"><a href="#1-2-提供编译期与运行期-Version-API" class="headerlink" title="1.2 提供编译期与运行期 Version API"></a>1.2 提供编译期与运行期 Version API</h3><p>客户端既需要用 <code>#if</code> 做条件编译（避免链接旧库时找不到新符号），也需要在运行期动态分流或输出日志。因此版本接口需同时提供<strong>预处理宏</strong>与<strong>运行期查询类</strong>（少数允许用 <code>#define</code> 定义常量的例外）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// version.h</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> API_MAJOR 1</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> API_MINOR 2</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> API_PATCH 0</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Version</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">int</span> <span class="title">GetMajor</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">int</span> <span class="title">GetMinor</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">int</span> <span class="title">GetPatch</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">static</span> std::string <span class="title">GetVersion</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">bool</span> <span class="title">IsAtLeast</span><span class="params">(<span class="type">int</span> major, <span class="type">int</span> minor, <span class="type">int</span> patch)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">bool</span> <span class="title">HasFeature</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>; <span class="comment">// 直接探测特性可用性</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p><code>HasFeature(&quot;THREADSAFE&quot;)</code> 让调用方直接查询能力而非硬编码记忆版本号，在开源分叉或不同厂商实现同一规范（如 OpenGL 扩展机制）时尤为关键，建议自 1.0 起即预留该接口。</p>
+<h2 id="2-软件分支策略与多产品线文件格式"><a href="#2-软件分支策略与多产品线文件格式" class="headerlink" title="2. 软件分支策略与多产品线文件格式"></a>2. 软件分支策略与多产品线文件格式</h2><p>工程实践中应以**主干（Trunk）**为核心承载日常研发与 QA 测试，遵循“仅在必要时尽量晚拉分支、以拉分支代替冻结代码线、尽早频繁跨分支合并”。对于多团队并行开发，必须守住三条防线以确保外部发布的 API 始终呈线性超集演进：</p>
+<ol>
+<li><strong>禁止直接在发布分支修改 API</strong>：所有接口改动先入主干再合并至发布分支，防止后续版本遗漏。</li>
+<li><strong>高频同步回主干</strong>：尽早暴露并行开发分支间的接口冲突。</li>
+<li><strong>设立 API 评审委员会</strong>：拥有在必要时推迟发版以拦截不兼容变更的权限。</li>
+</ol>
+<p><strong>多变体产品的文件格式教训</strong>：某项目拆分为 Basic 与 Advanced 两个变体后，试图仅靠主版本号区分两者的 XML 格式（Basic 用 5.x&#x2F;7.x、Advanced 用 4.x&#x2F;6.x&#x2F;8.x），最终导致跨版本读取逻辑彻底失控。根因在于混淆了“产品变体身份”与“格式版本号”。正确解法是在文件中<strong>分别存储变体名称与各自独立的线性版本号</strong>（如 <code>variant=&quot;Basic&quot; version=&quot;3.2&quot;</code>）。</p>
+<h2 id="3-API-生命周期的四个阶段"><a href="#3-API-生命周期的四个阶段" class="headerlink" title="3. API 生命周期的四个阶段"></a>3. API 生命周期的四个阶段</h2><p>API 是对调用方立下的契约，其生命周期以 <strong>1.0 首次公开发布</strong>为分水岭：</p>
+<ol>
+<li><strong>预发布期（<code>0.x</code>）</strong>：可大胆推翻重构并收集反馈，明确提示接口尚未定型。</li>
+<li><strong>维护期（1.0+）</strong>：<strong>只能演进（Evolve），不能破坏性修改（Change）</strong>。仅限增量新增与内部缺陷修复，须配合 API 评审。</li>
+<li><strong>完成期</strong>：接口已成熟稳定，冻结公有头文件，仅做纯实现层修错。</li>
+<li><strong>废弃期</strong>：引导新项目停用并协助存量用户迁移至替代方案，直至退场。</li>
+</ol>
+<h2 id="4-五个兼容性级别详解"><a href="#4-五个兼容性级别详解" class="headerlink" title="4. 五个兼容性级别详解"></a>4. 五个兼容性级别详解</h2><p>除代码层面外，网络库与持久化库还须分别维护<strong>客户端&#x2F;服务端协议双向兼容</strong>与<strong>文件&#x2F;数据库格式向下兼容</strong>（数据格式版本号独立于 API 版本号）。</p>
+<h3 id="4-1-向后兼容与功能兼容"><a href="#4-1-向后兼容与功能兼容" class="headerlink" title="4.1 向后兼容与功能兼容"></a>4.1 向后兼容与功能兼容</h3><ul>
+<li><strong>向后兼容（Backward）</strong>：新版是旧版的超集，调用方无需改动即可升级，铁律是<strong>绝不删除公有接口元素</strong>。</li>
+<li><strong>功能兼容（Functional）</strong>：指运行时行为完全一致。绝大多数更新都会有意打破它（例如修复传入 <code>nullptr</code> 崩溃就改变了原行为）；唯有纯性能优化版本才严格追求 100% 功能兼容。</li>
+</ul>
+<h3 id="4-2-源码兼容（Source-API-Compatibility）"><a href="#4-2-源码兼容（Source-API-Compatibility）" class="headerlink" title="4.2 源码兼容（Source &#x2F; API Compatibility）"></a>4.2 源码兼容（Source &#x2F; API Compatibility）</h3><p>指客户端使用新头文件<strong>无需改源码即可重新编译通过</strong>。例如在函数末尾追加带默认值的参数是源码兼容的，而增加必填参数则破坏源码兼容：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// version 1.0</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">SetImage</span><span class="params">(Image *img)</span></span>;</span><br><span class="line"><span class="comment">// version 1.1 —— 源码兼容（旧调用可直接编过），但破坏了 ABI 兼容</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">SetImage</span><span class="params">(Image *img, <span class="type">bool</span> keep_aspect = <span class="literal">true</span>)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-3-二进制-ABI-兼容（Binary-Compatibility）"><a href="#4-3-二进制-ABI-兼容（Binary-Compatibility）" class="headerlink" title="4.3 二进制 &#x2F; ABI 兼容（Binary Compatibility）"></a>4.3 二进制 &#x2F; ABI 兼容（Binary Compatibility）</h3><p>指客户端<strong>无需重编</strong>，仅重链接静态库或替换动态库文件即可运行。这要求类内存布局、虚表结构与函数修饰符号（Name Mangling）完全不变。上例中增加默认参数虽源码兼容，但 GCC 修饰符号已从 <code>_Z8SetImageP5Image</code> 变为 <code>_Z8SetImageP5Imageb</code>，直接导致旧二进制运行失败。此外，ABI 具有<strong>传递性</strong>——依赖库选择的标准库运行时不同（如 Clang 下的 <code>libc++</code> 使用内联命名空间 <code>std::__1</code>，与 <code>libstdc++</code> 不兼容）同样会破坏最终二进制兼容。</p>
+<ul>
+<li><strong>破坏 ABI 的典型改动</strong>：删除公有符号；修改函数签名；增删重排成员变量或改类型；增删基类或模板参数；非内联改为 <code>inline</code>；非虚&#x2F;虚函数互转、调整虚函数顺序或为无虚函数类添加首个虚函数。</li>
+<li><strong>保持 ABI 的安全改动</strong>：新增类、非虚函数、自由函数或静态成员变量；删除未被内联调用的私有非虚函数或私有静态变量；修改已有内联实现或内联改非内联；修改默认参数值（旧二进制需重编才生效）；增删 <code>friend</code>；新增枚举或末尾追加枚举项；使用未占用的位域剩余位。</li>
+</ul>
+<p>维持 ABI 的四大工程手段：<strong>用函数重载代替追加参数</strong>（注意首次重载会影响直接取函数指针 <code>&amp;SetImage</code> 的源码兼容）、采用 <strong>Pimpl 手法</strong>隔离私有成员布局、对外提供<strong>扁平 C 风格封装</strong>，以及在必须破坏 ABI 时<strong>重命名含主版本号的库文件</strong>（如 <code>ZLIB.DLL</code> → <code>ZLIB1.DLL</code>）。</p>
+<h3 id="4-4-向前兼容（Forward-Compatibility）"><a href="#4-4-向前兼容（Forward-Compatibility）" class="headerlink" title="4.4 向前兼容（Forward Compatibility）"></a>4.4 向前兼容（Forward Compatibility）</h3><p>指基于新版 $N$ 编写的代码<strong>降级至旧版 $N-1$ 时仍可编译通过</strong>。可在 1.0 发布前通过三项技巧预留向前兼容空间：(1) 提前声明 <code>bool unused = false</code> 占位参数；(2) 用 <code>typedef float Real;</code> 或不透明指针抽象基础类型，便于日后无缝切换精度；(3) 采用数据驱动风格（如 <code>ArgList</code> 变体字典容器），新增配置项无需改动函数签名。</p>
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li>坚持标准 <code>MAJOR.MINOR.PATCH</code> 版本号，同时提供编译期宏与运行期 <code>Version</code> 查询类（含 <code>HasFeature()</code> 特性探测）。</li>
+<li>严禁直接在发布分支改动 API，所有变更应先入主干；多变体产品共享文件格式时，须将变体名与版本号分开存储。</li>
+<li>1.0 发布后 API 进入只增不删的演进期；纯性能优化追求功能兼容，日常迭代至少需严守源码兼容。</li>
+<li>C++ ABI 极为脆弱且具传递性：追加默认参数即破坏修饰符号，应结合函数重载、Pimpl、扁平 C 封装与库文件主版本号来守住二进制边界。</li>
+<li>1.0 发布前可通过占位参数、<code>typedef</code> 抽象与数据驱动接口，为 API 提前注入向前兼容的演进弹性。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-10-2/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(十-2)：保持向后兼容与 API 评审</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/tool/cmake-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">CMake教程(一)---快速上手与核心基础语法</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

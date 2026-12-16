@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十二-1)：API 测试类型与编写好测试 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="API 测试类型与编写好测试自动化测试是确保 API 更新不会破坏用户程序的最重要防线。与测试面向最终用户的桌面或 Web 应用不同，API 测试需要站在开发者调用的视角，将单元测试、集成测试与性能等非功能测试有机结合，在早期拦截缺陷并守住向后兼容性底线。 1. 为什么要编写自动化测试工程师并非讨厌写测试，而是常常受制于项目排期。在日期驱动（Date-driven）、**质量驱动（Quality-">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十二-1)：API 测试类型与编写好测试">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-12-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="API 测试类型与编写好测试自动化测试是确保 API 更新不会破坏用户程序的最重要防线。与测试面向最终用户的桌面或 Web 应用不同，API 测试需要站在开发者调用的视角，将单元测试、集成测试与性能等非功能测试有机结合，在早期拦截缺陷并守住向后兼容性底线。 1. 为什么要编写自动化测试工程师并非讨厌写测试，而是常常受制于项目排期。在日期驱动（Date-driven）、**质量驱动（Quality-">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-16T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:47:57.494Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-16T12:00:00+08:00">
+      December 16, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十二-1)：API 测试类型与编写好测试</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="API-测试类型与编写好测试"><a href="#API-测试类型与编写好测试" class="headerlink" title="API 测试类型与编写好测试"></a>API 测试类型与编写好测试</h1><p>自动化测试是确保 API 更新不会破坏用户程序的最重要防线。与测试面向最终用户的桌面或 Web 应用不同，API 测试需要站在开发者调用的视角，将单元测试、集成测试与性能等非功能测试有机结合，在早期拦截缺陷并守住向后兼容性底线。</p>
+<h2 id="1-为什么要编写自动化测试"><a href="#1-为什么要编写自动化测试" class="headerlink" title="1. 为什么要编写自动化测试"></a>1. 为什么要编写自动化测试</h2><p>工程师并非讨厌写测试，而是常常受制于项目排期。在<strong>日期驱动（Date-driven）</strong>、**质量驱动（Quality-driven）<strong>和</strong>特性驱动（Feature-driven）**三者之间，最多只能同时选两项。在瀑布模型中，前期需求膨胀往往会挤占末期测试时间；相反，作者在 Pixar 推行“非 GUI 代码单元测试覆盖率达到 100%”政策时，通过在每个迭代末尾预留专门测试时间，团队在两年后依然普遍认同收益远大于成本。</p>
+<p>对 API 项目而言，持续维护自动化测试套件带来五大核心价值：</p>
+<ul>
+<li><strong>增强重构信心</strong>：在遗留或复杂模块中修改实现时，测试网能消除“牵一发而动全身”的恐惧。</li>
+<li><strong>保障向后兼容</strong>：用自动化测试固化旧版本的调用流程与历史数据格式，防止新版本无意中破坏兼容。</li>
+<li><strong>显著降低修复成本</strong>：缺陷越晚暴露修复代价越高（发布后修复成本可达开发期的 10～25 倍），自动化测试能把问题拦截在提交阶段。</li>
+<li><strong>固化核心用例</strong>：用测试预先表达期望的业务工作流，测试全部通过即意味着达成功能目标，且可长期防回归。</li>
+<li><strong>满足合规认证</strong>：航空、医疗或行业标准（如 OGC 认证）通常要求可重复验证的合规测试集。</li>
+</ul>
+<p>用测试术语概括：测试同时验证“<strong>是否做对了事</strong>（Validation，满足用户需求）”和“<strong>是否把事做对了</strong>（Verification，正确实现设计）”。</p>
+<blockquote>
+<p><strong>工程权衡</strong>：测试套件过大也会带来维护负担——一次只需 2 分钟的良性重构可能弄挂几百个紧耦合于内部细节的测试。不过，若挂掉的是针对公共 API 行为的测试，这种“阻力”反而是好事，它能强迫开发者审慎评估变更对用户向后兼容性的影响。</p>
+</blockquote>
+<hr>
+<h2 id="2-API-测试的核心类型"><a href="#2-API-测试的核心类型" class="headerlink" title="2. API 测试的核心类型"></a>2. API 测试的核心类型</h2><p>从测试者是否了解内部实现出发，测试分为<strong>开盒测试（Open box &#x2F; 白盒）<strong>与</strong>闭盒测试（Closed box &#x2F; 黑盒）</strong>：前者基于源码结构编写，天然易于代码自动化；后者依据接口规格与用户场景编写，同样可以通过脚本或测试程序实现自动化。</p>
+<p>由于 API 是供其他程序组装的构建块而非完整终端应用，<strong>系统测试（System testing）<strong>与常规</strong>自动化 GUI 测试</strong>一般不适用于 API 测试（除非你开发的就是 Qt&#x2F;UI 这类 GUI 组件库，此时应提供如 Squish 等专用控件树驱动工具）。API 测试的核心聚焦于以下三类：</p>
+<h3 id="2-1-单元测试（Unit-Testing）"><a href="#2-1-单元测试（Unit-Testing）" class="headerlink" title="2.1 单元测试（Unit Testing）"></a>2.1 单元测试（Unit Testing）</h3><p>单元测试是一种<strong>开盒测试</strong>，用于隔离验证最小可测代码单元（单个函数或类）的行为。它执行极快，通常与源码同处相近目录（如 <code>tests/</code> 子目录），随编译一并运行。典型写法是针对边界与常规输入执行一连串断言：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">bool</span> <span class="title">StringToDouble</span><span class="params">(<span class="type">const</span> std::string &amp;str, <span class="type">double</span> &amp;result)</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">TestStringToDouble</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">double</span> value;</span><br><span class="line">    <span class="built_in">Assert</span>(<span class="built_in">StringToDouble</span>(<span class="string">&quot;1&quot;</span>, value), <span class="string">&quot;+ve test&quot;</span>);</span><br><span class="line">    <span class="built_in">AssertEqual</span>(value, <span class="number">1.0</span>, <span class="string">&quot;&#x27;1&#x27; == 1.0&quot;</span>);</span><br><span class="line">    <span class="built_in">Assert</span>(<span class="built_in">StringToDouble</span>(<span class="string">&quot;0.0&quot;</span>, value), <span class="string">&quot;zero&quot;</span>);</span><br><span class="line">    <span class="built_in">AssertEqual</span>(value, <span class="number">0.0</span>, <span class="string">&quot;&#x27;0.0&#x27; == 0.0&quot;</span>);</span><br><span class="line">    <span class="built_in">Assert</span>(<span class="built_in">StringToDouble</span>(<span class="string">&quot;2e10&quot;</span>, value), <span class="string">&quot;large scientific&quot;</span>);</span><br><span class="line">    <span class="built_in">AssertEqual</span>(value, <span class="number">2e10</span>, <span class="string">&quot;&quot;</span>);</span><br><span class="line">    <span class="comment">// 异常格式与空串检查</span></span><br><span class="line">    <span class="built_in">AssertFalse</span>(<span class="built_in">StringToDouble</span>(<span class="string">&quot;&quot;</span>, value), <span class="string">&quot;empty&quot;</span>);</span><br><span class="line">    <span class="built_in">AssertFalse</span>(<span class="built_in">StringToDouble</span>(<span class="string">&quot;1.1.0&quot;</span>, value), <span class="string">&quot;multiple points&quot;</span>);</span><br><span class="line">    <span class="built_in">AssertFalse</span>(<span class="built_in">StringToDouble</span>(<span class="string">&quot;text&quot;</span>, value), <span class="string">&quot;not a number&quot;</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>当待测单元依赖外部不稳定资源（磁盘文件、数据库、网络、全局单例）时，通常采取两种策略隔离测试环境：</p>
+<ol>
+<li><strong>Fixture 夹具初始化</strong>：在每个测试前通过 <code>setUp()</code> 准备一致的初始状态（拷贝测试文件、初始化单例），并在测试后用 <code>tearDown()</code> 清理。</li>
+<li><strong>Stub &#x2F; Mock 替身对象</strong>：构造实现相同接口的桩对象或模拟对象替代真实外部依赖，返回预设数据，彻底消除环境波动带来的偶发失败。</li>
+</ol>
+<h3 id="2-2-集成测试（Integration-Testing）"><a href="#2-2-集成测试（Integration-Testing）" class="headerlink" title="2.2 集成测试（Integration Testing）"></a>2.2 集成测试（Integration Testing）</h3><p>即便单元测试覆盖率很高，单个模块能跑通也不代表多个模块协同工作时接口兼容、信息暴露充分或能完成端到端用例。<strong>集成测试（亦称组件测试）<strong>是一种</strong>闭盒测试</strong>，严格基于公共 API 文档而非内部实现来验证多组件协作。由于关注视角不同且常由独立团队维护，集成测试通常放在与源码平行的独立目录中，在库构建完成后运行。</p>
+<p>集成测试的常见工程实践包括：</p>
+<ul>
+<li><strong>基线（Golden &#x2F; Baseline）文件比对</strong>：将运行输出（配置文件、AST、渲染图像）与版本库中的基准文件比对。对于特定格式需定制宽松 Diff 工具——例如忽略配置文件键值对顺序或空白符变化；图像输出（如 PDI&#x2F;Dreamworks 的渲染系统）需使用**感知图像差异（Perceptual image diff）**工具，允许人眼不可察觉的微小像素误差。同时要有顺畅的基线更新工作流以应对预期变更。</li>
+<li><strong>数据驱动测试（Data-driven testing）</strong>：用单一测试驱动器批量喂入大量真实或典型数据集。经典案例是 <code>libpng</code> 使用 <code>pngtest.c</code> 遍历 <code>PngSuite</code> 图像集，覆盖压缩、交错、Alpha 透明、Gamma 等各种组合。</li>
+<li><strong>命令行工具（CLI）测试</strong>：如果 SDK 随附命令行工具（如 <code>libjpeg</code> 的 <code>cjpeg</code>&#x2F;<code>djpeg</code>），也必须编写自动化脚本测试其参数与磁盘产出结果。尽量验证输出文件本身，避免脆弱地解析 <code>stdout</code>&#x2F;<code>stderr</code> 错误文本（文案微调就会误报失败）。</li>
+</ul>
+<h3 id="2-3-性能测试与非功能性测试"><a href="#2-3-性能测试与非功能性测试" class="headerlink" title="2.3 性能测试与非功能性测试"></a>2.3 性能测试与非功能性测试</h3><p>除功能正确性外，API 常见的非功能性测试包括：<strong>性能测试（Performance）</strong>、<strong>负载&#x2F;压力测试（Load&#x2F;Stress）</strong>、<strong>可扩展性&#x2F;容量测试（Scalability）</strong>、<strong>浸泡&#x2F;长稳测试（Soak，如排查长时运行内存泄漏）</strong>、<strong>安全测试（Security）<strong>以及</strong>并发测试（Concurrency，验证多线程无死锁）</strong>。</p>
+<p>其中<strong>性能测试</strong>对核心路径尤为重要。例如 Safari 团队设立了渲染耗时红线，任何导致性能测试超标的提交都会被拦截；又如作者曾遇到一位资深工程师将文件读取缓冲从 <code>char</code> 缓冲重构为 <code>std::string::append()</code> 后，因逐字节增长频繁触发内存重分配，导致大文件加载耗时暴涨 10 倍以上（最终改为 <code>std::vector&lt;char&gt;</code> 解决）。若有针对关键大文件加载的性能测试，这类退化在合入前即可被捕获。</p>
+<p>维护性能测试的难点与应对策略：</p>
+<ul>
+<li><strong>结果非布尔而是连续浮点数</strong>：单次运行受环境抖动影响大，应设定容差范围（如 10 ms 阈值允许 15% 波动），或要求<strong>连续多次采样超标</strong>才判定失败。</li>
+<li><strong>强依赖硬件环境</strong>：应在专用测试机上运行并关闭无关后台服务，且不同档位硬件需维护各自基准线。</li>
+<li><strong>数据过载与误报</strong>：海量用例 × 多套硬件会产生庞大指标库，应将其视为数据挖掘问题——全量入库后，定期自动筛选出<strong>退化最严重的 Top 5～10</strong> 交由人工排查。阅读性能趋势图时，还要警惕纵轴未从 0 起点导致的视觉放大假象。</li>
+</ul>
+<hr>
+<h2 id="3-编写高质量测试的原则与方法"><a href="#3-编写高质量测试的原则与方法" class="headerlink" title="3. 编写高质量测试的原则与方法"></a>3. 编写高质量测试的原则与方法</h2><p>测试代码应当与 API 生产代码遵循同等严苛的工程标准——同样需要良好注释、代码评审（不少团队甚至习惯在评审时先看单测改动）以及公共测试逻辑的抽象复用。</p>
+<h3 id="3-1-好测试的五项特质"><a href="#3-1-好测试的五项特质" class="headerlink" title="3.1 好测试的五项特质"></a>3.1 好测试的五项特质</h3><ol>
+<li><strong>Fast（快速）</strong>：单元测试必须在毫秒级完成，以提供即时反馈；耗时的集成测试或大数据集测试应拆分为“每次提交必跑的快测试（Checkin&#x2F;Continuous）”和“定期或发版前运行的慢测试（Complete&#x2F;Acceptance）”。</li>
+<li><strong>Stable（稳定）</strong>：结果必须可重复且彼此独立。一旦测试出现随机闪断，工程师就会失去信任甚至将其屏蔽。涉及日期、时间、网络的代码必须借助 Mock 消除外部不确定性。</li>
+<li><strong>Portable（可移植）</strong>：跨平台 API 的测试也应跨平台通过。最常见的陷阱是<strong>浮点数直接判等</strong>：受舍入误差、CPU 架构与编译器差异影响，应使用相对量级缩放的容差 <code>epsilon</code> 比较（如单精度 <code>float</code> 仅约 6～7 位有效数字，对比 <code>1.234567</code> 可用 <code>1e-6</code>，对比 <code>123456.7</code> 则需放宽到 <code>0.1</code>）。</li>
+<li><strong>High coding standards（高代码标准）</strong>：拒绝“测试代码随便写”的心态，随测试集膨胀至成百上千个用例，可维护性同样致命。</li>
+<li><strong>Reproducible failure（失败可复现）</strong>：失败时需输出详尽上下文并精确定位失败点，便于直接挂调试器复现；对于随机测试（Ad hoc testing），必须记录随机种子或触发条件，否则重新运行就可能“神秘通过”。</li>
+</ol>
+<h3 id="3-2-测什么：12-项实战检查清单"><a href="#3-2-测什么：12-项实战检查清单" class="headerlink" title="3.2 测什么：12 项实战检查清单"></a>3.2 测什么：12 项实战检查清单</h3><p>设计单元测试（白盒）和集成测试（黑盒）时，可对照以下维度系统梳理用例：</p>
+<ul>
+<li><strong>条件分支测试（Condition testing）</strong>：利用对内部实现的了解，覆盖 <code>if/else</code>、<code>for</code>、<code>while</code>、<code>switch</code> 的所有分支路径。</li>
+<li><strong>等价类划分（Equivalence classes）</strong>：把输入划分为预期行为相同的集合，每类至少选代表值。如接收 <code>0..65535</code> 的函数，应分别测试负数（如 <code>-10</code>）、有效区间（<code>100</code>）和超上限值（<code>100000</code>）。</li>
+<li><strong>边界条件（Boundary conditions）</strong>：绝大多数 off-by-one 错误藏在边界上。向长度为 <code>n</code> 的链表插入元素，重点测位置 <code>0</code>、<code>1</code>、<code>n - 1</code> 和 <code>n</code>。</li>
+<li><strong>参数组合测试（Parameter testing）</strong>：遍历枚举或标志位组合，如 <code>fopen()</code> 的模式参数组合（<code>r</code>&#x2F;<code>w</code>&#x2F;<code>a</code> 搭配可选 <code>+</code> 和 <code>b</code>，共 12 种）。</li>
+<li><strong>返回值与输出参数断言</strong>：校验返回值及指针&#x2F;引用出参在典型输入表下的结果。</li>
+<li><strong>Getter &#x2F; Setter 成对验证</strong>：先校验未设置前的默认值，再验证 <code>SetValue(42)</code> 后 <code>GetValue()</code> 是否一致返回。</li>
+<li><strong>操作顺序扰动（Operation order）</strong>：在允许的情况下改变调用顺序，排查隐含的时序假设或未文档化的副作用（非正交性）。</li>
+<li><strong>回归测试（Regression testing）</strong>：保存历代版本的<strong>遗留数据文件（Legacy data files）<strong>且</strong>绝不随新版本升级格式</strong>，专用于验证新版 API 仍能正确读取旧格式；同时用活跃数据文件测试当前版本。</li>
+<li><strong>负向测试（Negative testing）</strong>：主动制造非法输入（如错误卡号）或异常环境（删除文件、移除读权限），验证 API 能否优雅报错而非崩溃。</li>
+<li><strong>缓冲区溢出检查（Buffer overruns）</strong>：针对接收缓冲区或长度参数的接口（如 <code>strncpy</code>），传入恰好等于及超过长度 <code>n</code> 的源数据，验证目标缓冲区不会越界写入。</li>
+<li><strong>内存所有权验证（Memory ownership）</strong>：如果文档声明“由调用方释放返回的动态对象”，测试可连续请求两次验证指针不同，释放后再次多次请求以确认无内存破坏。</li>
+<li><strong>空指针输入（Null input）</strong>：所有接收指针参数的接口都应测试传入 <code>nullptr</code> 时是否安全处理，杜绝直接解引用崩溃。</li>
+</ul>
+<h3 id="3-3-聚焦测试投入的-7-个优先级"><a href="#3-3-聚焦测试投入的-7-个优先级" class="headerlink" title="3.3 聚焦测试投入的 7 个优先级"></a>3.3 聚焦测试投入的 7 个优先级</h3><p>在现实工期下，测试所有路径往往不现实。应按如下优先级争取最高投入产出比：</p>
+<ol>
+<li>覆盖 API 的核心工作流与主干用例；</li>
+<li>一次能覆盖多个特性或带来最大代码覆盖率增量的测试；</li>
+<li>逻辑最复杂、风险最高的模块；</li>
+<li>设计尚不清晰、需求边界模糊的部分；</li>
+<li>对性能或安全性要求最严苛的特性；</li>
+<li>一旦出错对客户影响最恶劣的场景；</li>
+<li>开发早期即可率先完工交付的基础模块。</li>
+</ol>
+<hr>
+<h2 id="4-与-QA-团队高效协作"><a href="#4-与-QA-团队高效协作" class="headerlink" title="4. 与 QA 团队高效协作"></a>4. 与 QA 团队高效协作</h2><p>在大型团队中，常见分工是<strong>开发人员编写并维护单元测试（白盒）</strong>，<strong>QA 团队负责编写并维护集成测试（闭盒）</strong>。相比将测试压在发布末期的瀑布模式，敏捷开发（如 Scrum）把 QA 嵌入每个短迭代中，让 QA 尽早成为 API 的“第一批真实用户”，提前检验接口是否契合功能与业务诉求。</p>
+<p>微软传统上将 QA 工程师分为两类：</p>
+<ul>
+<li><strong>STE（Software Test Engineer）</strong>：编程经验有限，主要从事手工闭盒测试。</li>
+<li><strong>SDET（Software Design Engineer in Test）</strong>：具备编码能力，能够编写测试工具、执行开盒测试和开发自动化测试脚本。</li>
+</ul>
+<p>API 测试天然需要编程能力，因此 API 团队更需要 <strong>SDET</strong> 的参与。但现实中许多 SDET 并不精通 C++，而更擅长 Python 等脚本语言。API 团队可以通过三种方式赋能 QA：</p>
+<ol>
+<li><strong>提供脚本语言绑定</strong>（如 Python&#x2F;Ruby 绑定），让 SDET 用脚本直接编写集成测试；</li>
+<li><strong>开发数据驱动测试载体</strong>（如类似 <code>pngtest.c</code> 的通用 CLI 验证程序），由 QA 负责扩充海量输入用例与基线文件；</li>
+<li><strong>测试 SDK 附带的命令行工具</strong>，直接通过 Shell 或 Python 驱动验证。</li>
+</ol>
+<hr>
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li><strong>测试与项目机制绑定</strong>：自动化测试是保护用户不因 API 升级受损的最高优先级工程实践，但必须在迭代计划中为测试留出明确工时。</li>
+<li><strong>白盒单测 + 黑盒集成双轮驱动</strong>：单元测试隔离验证函数与类的内部逻辑（善用夹具与 Stub&#x2F;Mock），集成测试站在客户视角验证多组件协作（善用基线比对、数据驱动与感知 Diff）。</li>
+<li><strong>关键路径必须有性能防线</strong>：性能测试需考虑浮点波动容差、专用硬件基线与数据挖掘筛选，避免像 <code>std::string::append</code> 频繁重分配那样的隐蔽性能退化流入线上。</li>
+<li><strong>把测试代码当生产代码写</strong>：追求快速、稳定、跨平台可移植（浮点用相对 <code>epsilon</code>）、高规范与可复现；优先覆盖核心工作流、边界条件、负向异常、内存所有权与 <code>nullptr</code> 防护。</li>
+<li><strong>借力 SDET 放大测试覆盖</strong>：通过脚本绑定或数据驱动测试工具降低 C++ 门槛，让 QA 团队高效参与自动化集成测试。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-12-2/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(十二-2)：可测试代码、契约编程与自动化工具</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-11/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(十一)：API 文档与 Doxygen 实践</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

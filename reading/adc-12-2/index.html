@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十二-2)：可测试代码、契约编程与自动化工具 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="可测试代码、契约编程与自动化工具可测试性是在设计与实现阶段就需要注入的架构属性，而非事后补丁。结合 TDD、依赖注入与替身对象、断言与契约编程、录制回放以及完备的自动化测试基础设施（测试框架、覆盖率工具、缺陷跟踪与 CI），才能让大规模 C++ API 在高频迭代中保持高质量交付。 1. 测试驱动开发（TDD）与可测试架构1.1 测试驱动开发（Test-Driven Development）TDD">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十二-2)：可测试代码、契约编程与自动化工具">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-12-2/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="可测试代码、契约编程与自动化工具可测试性是在设计与实现阶段就需要注入的架构属性，而非事后补丁。结合 TDD、依赖注入与替身对象、断言与契约编程、录制回放以及完备的自动化测试基础设施（测试框架、覆盖率工具、缺陷跟踪与 CI），才能让大规模 C++ API 在高频迭代中保持高质量交付。 1. 测试驱动开发（TDD）与可测试架构1.1 测试驱动开发（Test-Driven Development）TDD">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-16T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:48:37.662Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-16T18:00:00+08:00">
+      December 16, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十二-2)：可测试代码、契约编程与自动化工具</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="可测试代码、契约编程与自动化工具"><a href="#可测试代码、契约编程与自动化工具" class="headerlink" title="可测试代码、契约编程与自动化工具"></a>可测试代码、契约编程与自动化工具</h1><p>可测试性是在设计与实现阶段就需要注入的架构属性，而非事后补丁。结合 TDD、依赖注入与替身对象、断言与契约编程、录制回放以及完备的自动化测试基础设施（测试框架、覆盖率工具、缺陷跟踪与 CI），才能让大规模 C++ API 在高频迭代中保持高质量交付。</p>
+<h2 id="1-测试驱动开发（TDD）与可测试架构"><a href="#1-测试驱动开发（TDD）与可测试架构" class="headerlink" title="1. 测试驱动开发（TDD）与可测试架构"></a>1. 测试驱动开发（TDD）与可测试架构</h2><h3 id="1-1-测试驱动开发（Test-Driven-Development）"><a href="#1-1-测试驱动开发（Test-Driven-Development）" class="headerlink" title="1.1 测试驱动开发（Test-Driven Development）"></a>1.1 测试驱动开发（Test-Driven Development）</h3><p>TDD（测试先行编程）遵循“<strong>写失败测试 → 写最简代码使测试通过 → 重构清理</strong>”的微步闭环。每完成一小步就重新编译并跑全量测试，一旦失败，问题几乎必然出在刚刚写下的几行代码中。</p>
+<p>以 <code>MovieRating</code> 类为例，TDD 的典型演进节奏如下：</p>
+<ol>
+<li>先写 <code>TestNoRatings()</code> 断言新建对象的评分数为 0 → 实现仅返回 <code>0</code> 的最小类；</li>
+<li>再写 <code>TestAverageRating()</code> 录入 4.0 与 5.0 断言均值为 4.5 → 暂且写死返回 <code>4.5f</code>；</li>
+<li>追加 <code>TestAverageRatingAndCount()</code>（录入 3.0、4.0、5.0 断言数量 3、均值 4.0），迫使实现泛化出真实状态累加：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MovieRating</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">MovieRating</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span></span><br><span class="line"><span class="function">        : mNumRatings(<span class="number">0</span>), mRatingsSum(<span class="number">0.0f</span>) &#123;</span>&#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">GetRatingCount</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="keyword">return</span> mNumRatings; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">AddRating</span><span class="params">(<span class="type">float</span> r)</span> </span>&#123;</span><br><span class="line">        mRatingsSum += r;</span><br><span class="line">        mNumRatings++;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">float</span> <span class="title">GetAverageRating</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> (mRatingsSum / mNumRatings);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="type">int</span> mNumRatings;</span><br><span class="line">    <span class="type">float</span> mRatingsSum;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>TDD 的核心价值在于<strong>倒逼你先站在调用者视角设计 API</strong>，并且只实现测试真正需要的能力，避免过度设计与过早优化。进入维护期后，修复 Bug 同样适用 TDD：先为正确行为写一个必败测试，修复后再运行变绿，这个测试从此永久成为防回归守卫。</p>
+<h3 id="1-2-Fake、Stub-与-Mock-替身对象"><a href="#1-2-Fake、Stub-与-Mock-替身对象" class="headerlink" title="1.2 Fake、Stub 与 Mock 替身对象"></a>1.2 Fake、Stub 与 Mock 替身对象</h3><p>当待测对象依赖文件系统、数据库、网络、系统时钟或随机数生成器等不可控外部资源时，需使用实现相同接口的轻量级替身对象替换真实依赖。三类常见替身的区别如下：</p>
+<ul>
+<li><strong>Fake Object</strong>：具备真实可用的功能逻辑，但采用简化实现（如纯内存文件系统）。</li>
+<li><strong>Stub Object</strong>：只返回预设好的“罐装”静态响应（如 <code>ReadFileAsString</code> 直接返回硬编码字符串）。</li>
+<li><strong>Mock Object</strong>：经过插桩的程序化替身，除返回预设值外，还执行<strong>调用行为验证（Behavior Verification）</strong>——校验方法被调用的次数、传入参数以及调用顺序。</li>
+</ul>
+<p>以纸牌游戏 <code>WarGame</code> 为例：真实 <code>Deck</code> 会随机洗牌，难以稳定测试。通过**依赖注入（Dependency Injection）**将 <code>Deck</code> 基类（含虚析构与虚方法）传入 <code>WarGame</code> 构造函数，即可在测试中传入 <code>StubDeck</code> 或基于 Google Mock 的 <code>MockDeck</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 依赖抽象基类以便注入替身</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Deck</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Deck</span>();</span><br><span class="line">    <span class="keyword">virtual</span> ~<span class="built_in">Deck</span>();</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">Shuffle</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">int</span> <span class="title">RemainingCards</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> Card <span class="title">DealCard</span><span class="params">()</span></span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用 Google Mock 定义并验证调用行为</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MockDeck</span> : <span class="keyword">public</span> Deck &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">MOCK_METHOD0</span>(Shuffle, <span class="built_in">void</span>());</span><br><span class="line">    <span class="built_in">MOCK_METHOD0</span>(RemainingCards, <span class="built_in">int</span>());</span><br><span class="line">    <span class="built_in">MOCK_METHOD0</span>(DealCard, <span class="built_in">Card</span>());</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="built_in">TEST</span>(WarGame, Test1) &#123;</span><br><span class="line">    MockDeck deck;</span><br><span class="line">    <span class="built_in">EXPECT_CALL</span>(deck, <span class="built_in">Shuffle</span>()).<span class="built_in">Times</span>(<span class="built_in">AtLeast</span>(<span class="number">1</span>));</span><br><span class="line">    <span class="built_in">EXPECT_CALL</span>(deck, <span class="built_in">DealCard</span>())</span><br><span class="line">        .<span class="built_in">Times</span>(<span class="number">52</span>)</span><br><span class="line">        .<span class="built_in">WillOnce</span>(<span class="built_in">Return</span>(<span class="built_in">Card</span>(<span class="string">&quot;JS&quot;</span>)))</span><br><span class="line">        .<span class="built_in">WillOnce</span>(<span class="built_in">Return</span>(<span class="built_in">Card</span>(<span class="string">&quot;2H&quot;</span>)))</span><br><span class="line">        .<span class="built_in">WillOnce</span>(<span class="built_in">Return</span>(<span class="built_in">Card</span>(<span class="string">&quot;9C&quot;</span>)));</span><br><span class="line">    <span class="comment">// ... 其余发牌序列</span></span><br><span class="line">    <span class="function">WarGame <span class="title">game</span><span class="params">(deck)</span></span>;</span><br><span class="line">    game.<span class="built_in">Play</span>();</span><br><span class="line">    <span class="built_in">ASSERT_EQ</span>(game.<span class="built_in">GetWinner</span>(), WarGame::PLAYER_ONE);</span><br><span class="line">&#125; <span class="comment">// MockDeck 析构时自动校验所有 EXPECT_CALL 期望是否满足</span></span><br></pre></td></tr></table></figure>
+
+<p>若某些遗留模块无法通过构造函数注入抽象接口，还可采用<strong>链接期替换（Link-time injection）</strong>：为外部接口建立独立封装层，测试可执行文件链接包含桩实现的 <code>.o</code> 目标文件而非真实实现（注意：直接调用标准库如 <code>fopen()</code> 时通常无法单独链接替换，仍需先抽象一层包装）。</p>
+<hr>
+<h2 id="2-私有代码测试、断言与契约编程"><a href="#2-私有代码测试、断言与契约编程" class="headerlink" title="2. 私有代码测试、断言与契约编程"></a>2. 私有代码测试、断言与契约编程</h2><h3 id="2-1-测试私有代码（SelfTest）"><a href="#2-1-测试私有代码（SelfTest）" class="headerlink" title="2.1 测试私有代码（SelfTest）"></a>2.1 测试私有代码（<code>SelfTest</code>）</h3><p>良好的信息隐藏会把内部实现设为 <code>private</code>，有时却阻碍单元测试达成全覆盖。常见三种解锁私有成员测试的方式：</p>
+<ol>
+<li><strong>公有 <code>SelfTest()</code> 成员函数</strong>：实现简单，但会污染公共接口并可能引入库体积膨胀。可通过 Doxygen 的 <code>\cond TestFunctions ... \endcond</code> 将其从文档隐藏，或用 <code>#ifdef TEST</code> 仅在测试&#x2F;调试构建中编入实现（注意不要只声明在头文件中而在单测 <code>.cpp</code> 定义，否则用户可在自己代码中定义同名方法篡改内部状态）。</li>
+<li><strong>友元函数</strong>：声明全局友元函数（如 Google Test 提供的 <code>FRIEND_TEST()</code> 宏），并将其定义放在与被测类相同的实现库中，防止外部重新定义。</li>
+<li><strong>友元类与 <code>Testable</code> 抽象接口</strong>：将 <code>SelfTest()</code> 保持为 <code>private</code>，通过统一基类授予 <code>TestRunner</code> 友元权限，兼顾封装性与可复用性：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Testable</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">virtual</span> ~<span class="built_in">Testable</span>() = <span class="keyword">default</span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">SelfTest</span><span class="params">()</span> <span class="type">const</span> </span>= <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">TestRunner</span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TestRunner</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">void</span> <span class="title">RunTests</span><span class="params">(<span class="type">const</span> Testable &amp;test)</span> </span>&#123;</span><br><span class="line">        test.<span class="built_in">SelfTest</span>();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">BBox</span> : <span class="keyword">public</span> Testable &#123;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SelfTest</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">override</span> </span>&#123; <span class="comment">/* 验证私有 CalcMin/CalcMax 等 */</span> &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>若是 C 语言 API，则更简单：在 <code>.c</code> 中定义非静态的 <code>SelfTest()</code>（Windows 下加 <code>__declspec(dllexport)</code>），不在公共 <code>.h</code> 中暴露原型，仅在测试代码里自行声明调用。</p>
+<h3 id="2-2-运行期断言与编译期断言"><a href="#2-2-运行期断言与编译期断言" class="headerlink" title="2.2 运行期断言与编译期断言"></a>2.2 运行期断言与编译期断言</h3><p>断言（<code>assert()</code>，来自 <code>&lt;cassert&gt;</code>）用于验证<strong>程序员认为绝对不应该发生</strong>的内部假设。一旦表达式为假，程序立即终止并报告位置。工程上需严格区分两类错误：</p>
+<ul>
+<li><strong>编程逻辑错误</strong>（如私有成员 <code>mStrPtr</code> 在构造后绝不应为空）：使用 <code>assert()</code> 尽早暴露。</li>
+<li><strong>外部&#x2F;用户运行时错误</strong>（如调用方传入空指针或文件不存在）：<strong>绝不能用 <code>assert()</code></strong>，必须走常规错误处理并优雅返回。</li>
+</ul>
+<p>发布版中通常定义 <code>NDEBUG</code> 关闭 <code>assert()</code>，因此<strong>绝对不要把具有副作用或必须执行的业务代码放进 <code>assert()</code> 参数中</strong>。对于常量级条件校验，应使用 C++11 的编译期断言 <code>static_assert()</code>，在编译阶段直接拦截平台或类型假设错误（例如检查指针字长 <code>static_assert(sizeof(void *) == 4, &quot;...&quot;)</code>）。</p>
+<h3 id="2-3-代码级契约编程"><a href="#2-3-代码级契约编程" class="headerlink" title="2.3 代码级契约编程"></a>2.3 代码级契约编程</h3><p>第 11 章讨论了如何在文档中记录前置条件、后置条件和类不变式；在 C++ 代码中，可通过自定义断言宏（Release 下置空）将其落地为可执行的契约守卫：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">ifdef</span> DEBUG</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> require(cond) assert(cond)</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> ensure(cond)  assert(cond)</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> check_invariants(obj) assert((obj) &amp;&amp; (obj)-&gt;IsValid())</span></span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> require(cond)</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> ensure(cond)</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> check_invariants(obj)</span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">String::append</span><span class="params">(<span class="type">const</span> std::string &amp;str)</span> </span>&#123;</span><br><span class="line">    <span class="built_in">check_invariants</span>(<span class="keyword">this</span>);</span><br><span class="line">    <span class="type">size_t</span> pre_size = <span class="built_in">size</span>();</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 执行实际追加逻辑...</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">ensure</span>(<span class="built_in">size</span>() == pre_size + str.<span class="built_in">size</span>());</span><br><span class="line">    <span class="built_in">check_invariants</span>(<span class="keyword">this</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>两条关键工程纪律：</p>
+<ul>
+<li><strong>针对接口而非实现做契约检查</strong>：前后置条件只能依赖公有接口语义（如 <code>size()</code>），否则每次重构内部数据结构都要修改契约。</li>
+<li><strong>使用非虚接口（NVI &#x2F; Thread-Safe Interface）模式统一强制契约</strong>：公有非虚函数负责加锁及检查基类前置&#x2F;后置条件与不变式，再委托给 <code>protected virtual DoFoo()</code> 由子类重写。切忌尝试用 RAII 对象的析构函数做后置条件检查——析构函数无法返回值且不应抛出异常。</li>
+</ul>
+<hr>
+<h2 id="3-录制回放与国际化支持"><a href="#3-录制回放与国际化支持" class="headerlink" title="3. 录制回放与国际化支持"></a>3. 录制回放与国际化支持</h2><h3 id="3-1-录制与回放（Record-and-Playback）"><a href="#3-1-录制与回放（Record-and-Playback）" class="headerlink" title="3.1 录制与回放（Record and Playback）"></a>3.1 录制与回放（Record and Playback）</h3><p>API 层的录制回放是指：在每次 API 调用入口记录函数名、参数和返回值到日志（Journal）文件中；回放模块读入日志按序重放调用，并比对最新返回值与历史记录是否一致。</p>
+<ul>
+<li><strong>无侵入实现方式</strong>：引入薄代理包装层（Proxy API，或复用脚本绑定&#x2F;便捷封装层），在转发至 <code>detail::PlaySound()</code> 前后打点记录，默认关闭以免影响线上性能，需要排查生产故障时可开启采集真实用户现场日志作为 bug 复现与回归用例。</li>
+<li><strong>结合敏捷数据驱动测试</strong>：若将日志设计为人类可读的 XML 等结构化格式，甚至可以在开发早期搭建好回放引擎，由初级 QA 直接手写数据文件来驱动集成测试；终端应用也可借此向用户暴露“宏录制”能力。</li>
+</ul>
+<h3 id="3-2-国际化（i18n）与本地化（l10n）"><a href="#3-2-国际化（i18n）与本地化（l10n）" class="headerlink" title="3.2 国际化（i18n）与本地化（l10n）"></a>3.2 国际化（i18n）与本地化（l10n）</h3><p>虽然终端界面文案翻译属于上层应用测试范畴，但底层 API 的接口设计直接决定了客户能否顺利实现本地化：</p>
+<ul>
+<li><strong>返回错误码而非写死单语错误文本</strong>：若必须返回提示信息，应在公共头文件中集中暴露所有错误消息常量，或接入国际化库按用户指定区域（Locale）翻译。</li>
+<li><strong>避免返回格式化后的日期或数字字符串</strong>：不同地区格式差异极大（例如美英写作 <code>100,000.00</code>，法国可能写作 <code>100 000,00</code> 或 <code>100.000,00</code>），API 应返回结构化数值或标准时间戳，由表现层格式化。</li>
+<li><strong>常用本地化机制</strong>：GNU <code>gettext</code>（常简写为 <code>_(&quot;...&quot;)</code>）或 Qt 中 <code>QObject</code> 子类的 <code>tr(&quot;...&quot;)</code>。</li>
+</ul>
+<hr>
+<h2 id="4-自动化测试基础设施与工具链"><a href="#4-自动化测试基础设施与工具链" class="headerlink" title="4. 自动化测试基础设施与工具链"></a>4. 自动化测试基础设施与工具链</h2><h3 id="4-1-主流-C-测试框架（Test-Harnesses）"><a href="#4-1-主流-C-测试框架（Test-Harnesses）" class="headerlink" title="4.1 主流 C++ 测试框架（Test Harnesses）"></a>4.1 主流 C++ 测试框架（Test Harnesses）</h3><p>好的测试框架应支持断言、夹具（<code>setUp</code>&#x2F;<code>tearDown</code>）、自动测试发现、分组运行与报告汇总（文本&#x2F;XML）：</p>
+<table>
+<thead>
+<tr>
+<th align="left">框架</th>
+<th align="left">特点与典型用法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>CppUnit</strong></td>
+<td align="left">经典 JUnit 移植版，基于 <code>TestFixture</code> 继承与 <code>CPPUNIT_ASSERT</code>；另有极轻量版 CppUnitLite</td>
+</tr>
+<tr>
+<td align="left"><strong>Boost.Test</strong></td>
+<td align="left">极高可移植性，区分继续执行的 <code>BOOST_CHECK</code> 与失败即中止的 <code>BOOST_REQUIRE</code>，含执行监视器</td>
+</tr>
+<tr>
+<td align="left"><strong>Google Test &#x2F; Mock</strong></td>
+<td align="left">跨平台支持自动发现（<code>TEST(Suite, Case)</code>），区分致命 <code>ASSERT_*</code> 与非致命 <code>EXPECT_*</code> 及死亡测试，与 Google Mock 无缝集成</td>
+</tr>
+<tr>
+<td align="left"><strong>TUT (Template Unit Test)</strong></td>
+<td align="left">纯头文件零链接依赖，基于模板特化 <code>object::test&lt;N&gt;()</code> 组织测试</td>
+</tr>
+</tbody></table>
+<p>Google Test 典型结构示例：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;gtest/gtest.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="built_in">TEST</span>(IsPrimeTest, TrivialCases) &#123;</span><br><span class="line">    <span class="built_in">EXPECT_FALSE</span>(<span class="built_in">IsPrime</span>(<span class="number">0</span>));</span><br><span class="line">    <span class="built_in">EXPECT_TRUE</span>(<span class="built_in">IsPrime</span>(<span class="number">2</span>));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">(<span class="type">int</span> argc, <span class="type">char</span> **argv)</span> </span>&#123;</span><br><span class="line">    ::testing::<span class="built_in">InitGoogleTest</span>(&amp;argc, argv);</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">RUN_ALL_TESTS</span>();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-代码覆盖率（Code-Coverage）"><a href="#4-2-代码覆盖率（Code-Coverage）" class="headerlink" title="4.2 代码覆盖率（Code Coverage）"></a>4.2 代码覆盖率（Code Coverage）</h3><p>覆盖率工具通过编译器插桩统计测试究竟跑到了哪些代码。以下面这段函数为例对比六级覆盖指标（由粗到细）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">TestFunction</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (a == <span class="number">1</span>) &#123; a++; &#125;      <span class="comment">// Line 1</span></span><br><span class="line">    <span class="type">int</span> c = a * b;            <span class="comment">// Line 2</span></span><br><span class="line">    <span class="keyword">if</span> (a &gt; <span class="number">10</span> &amp;&amp; b != <span class="number">0</span>) &#123;   <span class="comment">// Line 3</span></span><br><span class="line">        c *= <span class="number">2</span>;               <span class="comment">// Line 4</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> a * c;             <span class="comment">// Line 5</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ol>
+<li><strong>函数覆盖（Function）</strong>：<code>TestFunction</code> 是否被调用过。</li>
+<li><strong>行覆盖（Line）</strong>：可执行代码行是否被走到（隐患：Line 1 写成单行时，即使 <code>a++</code> 没执行也会被判 100% 行覆盖）。</li>
+<li><strong>语句覆盖（Statement）</strong>：每条可执行语句是否执行过（无法发现 Line 3 判定为 <code>false</code> 时的隐含分支缺失）。</li>
+<li><strong>基本块覆盖（Basic block）</strong>：不含分支进出的连续语句块执行情况，局限同语句覆盖。</li>
+<li><strong>判定&#x2F;分支覆盖（Decision &#x2F; Branch）</strong>：控制表达式整体结果是否分别测到 <code>true</code> 和 <code>false</code>。</li>
+<li><strong>条件覆盖（Condition）</strong>：每个布尔子表达式（如 <code>a &gt; 10</code> 和 <code>b != 0</code>）是否各自取过 <code>true</code> 和 <code>false</code>（注意：纯条件覆盖未必蕴含分支覆盖）。</li>
+</ol>
+<p>常见工具：GCC 的 <strong>Gcov</strong>（编译加 <code>-fprofile-arcs -ftest-coverage</code>，配合 <strong>lcov</strong> 生成 HTML 报告）、<strong>Intel Code Coverage Tool</strong>、<strong>Bullseye Coverage</strong>（支持函数及条件&#x2F;判定覆盖与注释排除不可达代码）、<strong>Rational PureCoverage</strong>。</p>
+<p><strong>工程实践提示</strong>：</p>
+<ul>
+<li>跑覆盖率时应<strong>关闭编译器优化</strong>，防止编译器重排或内联消除代码行导致统计失真；</li>
+<li>合理目标参考：<strong>100% 函数覆盖、90% 行覆盖、75% 条件覆盖</strong>；</li>
+<li><strong>遗留代码（Legacy code，即无测试代码）棘轮策略</strong>：不强求一步到位补齐 90%，而是先测出当前基线，规定“任何新提交&#x2F;新版本不得降低现有覆盖率”，逐步向上爬坡。</li>
+</ul>
+<h3 id="4-3-缺陷跟踪系统（Bug-Tracking）"><a href="#4-3-缺陷跟踪系统（Bug-Tracking）" class="headerlink" title="4.3 缺陷跟踪系统（Bug Tracking）"></a>4.3 缺陷跟踪系统（Bug Tracking）</h3><p>缺陷库（如开源 <strong>Bugzilla</strong>、商业 <strong>Atlassian JIRA</strong>、托管平台 <strong>GitHub Issues</strong>）的核心职责是缺陷分诊（Triage，定优先级与严重程度并指派责任人）、多维过滤（如按崩溃级 Bug 筛选）以及与版本控制系统关联（提交修复自动关闭单号）。</p>
+<p>注意区分边界：缺陷跟踪系统既不是面向客服咨询的<strong>工单&#x2F;问题支持系统（Trouble ticket system）</strong>（有效软件缺陷应由支持团队甄别后再转入缺陷库），也不同于排期拆任务的<strong>项目管理工具</strong>。</p>
+<h3 id="4-4-持续构建系统（Continuous-Integration-CI）"><a href="#4-4-持续构建系统（Continuous-Integration-CI）" class="headerlink" title="4.4 持续构建系统（Continuous Integration &#x2F; CI）"></a>4.4 持续构建系统（Continuous Integration &#x2F; CI）</h3><p>CI 系统（如 <strong>Jenkins</strong>、<strong>TeamCity</strong>、<strong>CircleCI</strong>、<strong>Travis CI</strong>）在每次代码提交后自动拉起构建与测试，及时汇报四种状态：<strong>进行中、通过、构建失败、测试失败</strong>，对跨平台 C++ 项目防止“改好 Windows 挂掉 Linux”尤为关键。</p>
+<p>当全量测试膨胀到耗时数小时时，切忌放弃 CI，而应采取<strong>分层流水线</strong>：每次提交触发“编译 + 快速单元测试”获得分钟级反馈；另设独立夜间或准入任务执行完整慢测试套件。</p>
+<hr>
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li><strong>先测后写与依赖注入</strong>：TDD 强迫开发者从客户视角打磨接口；将外部不稳定依赖抽象为接口并注入，即可用 Stub 隔离环境、用 Mock 校验交互行为。</li>
+<li><strong>契约与断言分层防卫</strong>：用 <code>assert()</code> 与 <code>require</code>&#x2F;<code>ensure</code>&#x2F;<code>check_invariants</code> 在 Debug 期拦截违反接口契约的编程错误（绝不用于正常用户输入校验，也不应依赖实现细节）；对外来错误则优雅返回错误码。</li>
+<li><strong>巧用代理与工具解锁覆盖盲区</strong>：私有方法可通过 <code>Testable</code>&#x2F;<code>TestRunner</code> 友元接口测试，调试复现可借助代理层录制回放；国际化设计需避开单语硬编码与本地化格式化字符串。</li>
+<li><strong>用覆盖率与 CI 守住质量基线</strong>：关闭编译优化统计行&#x2F;分支覆盖率，对遗留代码实行“覆盖率只升不降”的棘轮约束，并通过快慢分层的持续集成保持高频有效反馈。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/adc-12-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(十二-1)：API 测试类型与编写好测试</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
