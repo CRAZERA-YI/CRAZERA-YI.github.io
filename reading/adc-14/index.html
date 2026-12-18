@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="脚本绑定与跨语言扩展为 C++ API 提供 Python、Ruby 等脚本绑定，既能保留核心计算层的原生性能，又能将编排逻辑、自动化测试与二次开发能力下放给脚本生态。高质量脚本绑定的关键在于弥合静态编译语言与动态脚本语言在习惯用法与跨语言边界上的鸿沟。 1. 为 C++ API 添加脚本绑定1.1 扩展（Extending）与嵌入（Embedding）集成 C++ 与脚本语言有两种基本模式：">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-14/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="脚本绑定与跨语言扩展为 C++ API 提供 Python、Ruby 等脚本绑定，既能保留核心计算层的原生性能，又能将编排逻辑、自动化测试与二次开发能力下放给脚本生态。高质量脚本绑定的关键在于弥合静态编译语言与动态脚本语言在习惯用法与跨语言边界上的鸿沟。 1. 为 C++ API 添加脚本绑定1.1 扩展（Extending）与嵌入（Embedding）集成 C++ 与脚本语言有两种基本模式：">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-17T09:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:24.205Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-17T18:00:00+09:00">
+      December 17, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="脚本绑定与跨语言扩展"><a href="#脚本绑定与跨语言扩展" class="headerlink" title="脚本绑定与跨语言扩展"></a>脚本绑定与跨语言扩展</h1><p>为 C++ API 提供 Python、Ruby 等脚本绑定，既能保留核心计算层的原生性能，又能将编排逻辑、自动化测试与二次开发能力下放给脚本生态。高质量脚本绑定的关键在于弥合静态编译语言与动态脚本语言在习惯用法与跨语言边界上的鸿沟。</p>
+<h2 id="1-为-C-API-添加脚本绑定"><a href="#1-为-C-API-添加脚本绑定" class="headerlink" title="1. 为 C++ API 添加脚本绑定"></a>1. 为 C++ API 添加脚本绑定</h2><h3 id="1-1-扩展（Extending）与嵌入（Embedding）"><a href="#1-1-扩展（Extending）与嵌入（Embedding）" class="headerlink" title="1.1 扩展（Extending）与嵌入（Embedding）"></a>1.1 扩展（Extending）与嵌入（Embedding）</h3><p>集成 C++ 与脚本语言有两种基本模式：</p>
+<ol>
+<li><strong>扩展语言（Extending）</strong>：将 C++ API 包装为脚本标准模块（如 Python 的 <code>expat</code>、<code>md5</code>），供脚本通过 <code>import</code> 或 <code>require</code> 调用。</li>
+<li><strong>嵌入应用（Embedding）</strong>：以 C++ 主导应用程序并内嵌脚本解释器（如 Maya 嵌入 Python&#x2F;MEL），让用户通过脚本定制应用行为。</li>
+</ol>
+<p>两者在<strong>定义与构建脚本绑定的步骤上完全相同</strong>，区别仅在于 <code>main()</code> 函数归属谁。</p>
+<h3 id="1-2-脚本化的工程收益"><a href="#1-2-脚本化的工程收益" class="headerlink" title="1.2 脚本化的工程收益"></a>1.2 脚本化的工程收益</h3><ul>
+<li><strong>跨平台与快速迭代</strong>：脚本无需按平台重编译；修改上层逻辑省去漫长的 C++ 编译链接耗时。</li>
+<li><strong>MVC 架构分层</strong>：将高性能 Model&#x2F;View 留在 C++，低频交互的 Controller 交给脚本（如 Pixar 内部动画工具链即采用 Python 主程序驱动底层 C++ 引擎）。</li>
+<li><strong>高表达力与代码精简</strong>：免去手动内存管理与静态类型样板，借助丰富标准库常可一行顶十行。</li>
+<li><strong>专家定制与 QA 测试</strong>：高级用户可编写宏&#x2F;插件扩展功能；不写 C++ 的 QA 工程师也能直接用脚本编写自动化测试。</li>
+</ul>
+<h3 id="1-3-语言习惯与语言边界"><a href="#1-3-语言习惯与语言边界" class="headerlink" title="1.3 语言习惯与语言边界"></a>1.3 语言习惯与语言边界</h3><p>直接把 C++ 接口一对一硬翻往往不地道，封装时需主动适配目标语言习惯：</p>
+<ul>
+<li><strong>命名与属性</strong>：C++ 的 <code>GetName()</code>&#x2F;<code>SetName()</code> 在 Python（PEP 8）与 Ruby 中应转为蛇形命名（<code>get_name()</code>），并优先暴露为属性访问（<code>obj.name = &quot;Hello&quot;</code>）。</li>
+<li><strong>迭代器与容器</strong>：C++ 的五类迭代器需适配为 Python 的单向前向协议 <code>__iter__()</code>；C++ 通过多个出参返回多值（如 <code>GetDimensions(&amp;w, &amp;h)</code>）在 Python 中应改造为返回元组（<code>w, h = get_dimensions()</code>）；C++ <code>operator&lt;&lt;</code> 在 Ruby 中通常映射为 <code>to_s()</code>。</li>
+<li><strong>跨越语言边界（Language Barrier）</strong>：脚本调 C++ 是默认的，但 <strong>C++ 反向调脚本必须显式桥接</strong>：包括静态虚表无法感知脚本重写（需跨语言多态包装）、内部信号&#x2F;事件转发（如 Qt&#x2F;Boost 信号槽），以及在边界捕获 C++ 异常并翻译为脚本原生异常。</li>
+</ul>
+<hr>
+<h2 id="2-主流脚本绑定技术选型"><a href="#2-主流脚本绑定技术选型" class="headerlink" title="2. 主流脚本绑定技术选型"></a>2. 主流脚本绑定技术选型</h2><p>脚本绑定本质上是 <strong>Adapter（适配器）模式</strong>的应用，其最大维护成本在于<strong>随 C++ API 演进同步更新包装代码或接口定义文件</strong>。</p>
+<table>
+<thead>
+<tr>
+<th align="left">技术方案</th>
+<th align="left">工作方式</th>
+<th align="left">核心特性与定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Boost.Python</strong></td>
+<td align="left">C++ 编程式手写 <code>_wrap.cpp</code></td>
+<td align="left">专精 Python；支持指针返回策略、异常翻译、默认&#x2F;关键字参数、STL 迭代器导出与 docstring</td>
+</tr>
+<tr>
+<td align="left"><strong>SWIG</strong></td>
+<td align="left">解析 <code>.i</code> 接口文件生成胶水代码</td>
+<td align="left">面向 C&#x2F;C++，支持 Python、Ruby、Perl、Lua、Java、C# 等十余种语言</td>
+</tr>
+<tr>
+<td align="left"><strong>Python-SIP</strong></td>
+<td align="left">类 SWIG 的 <code>%</code> 指令接口生成器</td>
+<td align="left">专为 Python 设计，起源于 PyQt，原生支持 Qt 信号&#x2F;槽机制</td>
+</tr>
+<tr>
+<td align="left"><strong>COM Automation</strong></td>
+<td align="left">Windows 二进制标准（IDL + <code>MIDL.EXE</code>）</td>
+<td align="left">基于 <code>IUnknown</code> 与 <code>IDispatch::Invoke()</code>；跨平台同类方案有 Mozilla XPCOM</td>
+</tr>
+<tr>
+<td align="left"><strong>CORBA</strong></td>
+<td align="left">OMG 跨平台分布式对象标准（IDL）</td>
+<td align="left">支持多接口继承，所有对象通过 DII 动态调用接口天然支持脚本访问</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="3-使用-Boost-Python-构建-Python-绑定"><a href="#3-使用-Boost-Python-构建-Python-绑定" class="headerlink" title="3. 使用 Boost.Python 构建 Python 绑定"></a>3. 使用 Boost.Python 构建 Python 绑定</h2><p>不同于纯头文件 Boost 库，<strong>Boost.Python 需编译并链接 <code>boost_python</code> 库</strong>（推荐用 <code>bjam</code>，多 Python 环境可在 <code>~/user-config.bjam</code> 配置 <code>using python</code> 路径）。</p>
+<h3 id="3-1-基础包装、构造函数与属性"><a href="#3-1-基础包装、构造函数与属性" class="headerlink" title="3.1 基础包装、构造函数与属性"></a>3.1 基础包装、构造函数与属性</h3><p>针对包含 <code>Person</code> 与 <code>PhoneBook</code> 的 <code>phonebook.h</code>，在 <code>phonebook_wrap.cpp</code> 中使用 <code>BOOST_PYTHON_MODULE</code> 定义模块、暴露多构造函数与 Python <code>property</code>，并为返回裸指针的函数指定 <code>return_value_policy</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// phonebook_wrap.cpp</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;phonebook.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/python.hpp&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> boost::python;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 复用 C++ 流输出运算符映射为 Python __str__()</span></span><br><span class="line">std::ostream &amp;<span class="keyword">operator</span>&lt;&lt;(std::ostream &amp;os, <span class="type">const</span> Person &amp;p) &#123;</span><br><span class="line">    <span class="keyword">return</span> os &lt;&lt; p.<span class="built_in">GetName</span>() &lt;&lt; <span class="string">&quot;: &quot;</span> &lt;&lt; p.<span class="built_in">GetHomeNumber</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="built_in">BOOST_PYTHON_MODULE</span>(phonebook)</span><br><span class="line">&#123;</span><br><span class="line">    class_&lt;Person&gt;(<span class="string">&quot;Person&quot;</span>, init&lt;&gt;())</span><br><span class="line">        .<span class="built_in">def</span>(<span class="built_in">init</span>&lt;std::string&gt;()) <span class="comment">// 暴露第二个带参构造函数</span></span><br><span class="line">        .<span class="built_in">add_property</span>(<span class="string">&quot;name&quot;</span>, &amp;Person::GetName, &amp;Person::SetName)</span><br><span class="line">        .<span class="built_in">add_property</span>(<span class="string">&quot;home_number&quot;</span>, &amp;Person::GetHomeNumber, &amp;Person::SetHomeNumber)</span><br><span class="line">        .<span class="built_in">def</span>(self_ns::<span class="built_in">str</span>(self)); <span class="comment">// 扩展 Python __str__() 方法</span></span><br><span class="line"></span><br><span class="line">    class_&lt;PhoneBook&gt;(<span class="string">&quot;PhoneBook&quot;</span>)</span><br><span class="line">        .<span class="built_in">def</span>(<span class="string">&quot;size&quot;</span>, &amp;PhoneBook::GetSize)</span><br><span class="line">        .<span class="built_in">def</span>(<span class="string">&quot;add_person&quot;</span>, &amp;PhoneBook::AddPerson)</span><br><span class="line">        <span class="comment">// 指针指向由 C++ 管理的现有对象，避免 Python 接管并重复释放</span></span><br><span class="line">        .<span class="built_in">def</span>(<span class="string">&quot;find_person&quot;</span>, &amp;PhoneBook::FindPerson,</span><br><span class="line">             return_value_policy&lt;reference_existing_object&gt;())</span><br><span class="line">        <span class="comment">// 将 C++ begin/end 迭代器区间适配为 Python __iter__()</span></span><br><span class="line">        .<span class="built_in">def</span>(<span class="string">&quot;__iter__&quot;</span>, <span class="built_in">range</span>(&amp;PhoneBook::begin, &amp;PhoneBook::end));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>Linux 下编译为动态库（注意：即使在 macOS 上，Python 扩展模块后缀也必须是 <code>.so</code> 而非 <code>.dylib</code>）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">g++ -c phonebook.cpp</span><br><span class="line">g++ -c phonebook_wrap.cpp -I&lt;boost_includes&gt; -I&lt;python_include&gt;</span><br><span class="line">g++ -shared -o phonebook.so phonebook.o phonebook_wrap.o -lboost_python -lpython</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>提示</strong>：务必使用与编译 <code>boost_python</code> 时完全一致的 Python 版本来编译脚本绑定。此外，Python 自身也支持在运行期通过 <code>phonebook.Person.__str__ = func</code> 动态挂载新方法。</p>
+</blockquote>
+<h3 id="3-2-继承与跨语言多态"><a href="#3-2-继承与跨语言多态" class="headerlink" title="3.2 继承与跨语言多态"></a>3.2 继承与跨语言多态</h3><p>C++ 继承链只需在 <code>class_</code> 中声明 <code>bases&lt;Person&gt;</code> 即可暴露给 Python：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">class_&lt;PersonWithCell, bases&lt;Person&gt;&gt;(<span class="string">&quot;PersonWithCell&quot;</span>)</span><br><span class="line">    .<span class="built_in">def</span>(<span class="built_in">init</span>&lt;std::string&gt;())</span><br><span class="line">    .<span class="built_in">add_property</span>(<span class="string">&quot;cell_number&quot;</span>, &amp;PersonWithCell::GetCellNumber, &amp;PersonWithCell::SetCellNumber);</span><br></pre></td></tr></table></figure>
+
+<p>若允许 Python 子类重写 C++ 虚函数并从 C++ 侧多态调用，则必须定义同时继承原类与 <code>wrapper&lt;T&gt;</code> 的包装类：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Base</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">virtual</span> ~<span class="built_in">Base</span>();</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">int</span> <span class="title">f</span><span class="params">()</span></span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">BaseWrap</span> : <span class="keyword">public</span> Base, <span class="keyword">public</span> wrapper&lt;Base&gt; &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">f</span><span class="params">()</span> <span class="keyword">override</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="keyword">override</span> py_f = <span class="keyword">this</span>-&gt;<span class="built_in">get_override</span>(<span class="string">&quot;f&quot;</span>)) <span class="keyword">return</span> <span class="built_in">py_f</span>(); <span class="comment">// 优先调用 Python 重写</span></span><br><span class="line">        <span class="keyword">return</span> Base::<span class="built_in">f</span>();</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">default_f</span><span class="params">()</span> </span>&#123; <span class="keyword">return</span> <span class="keyword">this</span>-&gt;Base::<span class="built_in">f</span>(); &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">class_&lt;BaseWrap, boost::noncopyable&gt;(<span class="string">&quot;Base&quot;</span>)</span><br><span class="line">    .<span class="built_in">def</span>(<span class="string">&quot;f&quot;</span>, &amp;Base::f, &amp;BaseWrap::default_f);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="4-使用-SWIG-构建-Ruby-绑定"><a href="#4-使用-SWIG-构建-Ruby-绑定" class="headerlink" title="4. 使用 SWIG 构建 Ruby 绑定"></a>4. 使用 SWIG 构建 Ruby 绑定</h2><p>SWIG 通过解析 <code>.i</code> 接口文件生成 <code>phonebook_wrap.cxx</code>，再编译为供 Ruby <code>require</code> 的动态库。</p>
+<h3 id="4-1-i-接口文件与-Ruby-习惯调优"><a href="#4-1-i-接口文件与-Ruby-习惯调优" class="headerlink" title="4.1 .i 接口文件与 Ruby 习惯调优"></a>4.1 <code>.i</code> 接口文件与 Ruby 习惯调优</h3><p>在 <code>.i</code> 文件中显式列出需导出的声明（而非盲目 <code>%include</code> 原头文件）可精细控制暴露边界。配合 <code>%rename</code>、<code>%extend</code> 与 Directors 即可产出符合 Ruby 习惯且支持跨语言多态的绑定：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// phonebook.i</span></span><br><span class="line">%<span class="keyword">module</span>(directors=<span class="string">&quot;1&quot;</span>) phonebook</span><br><span class="line">%&#123;</span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;phonebook.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sstream&gt;</span></span></span><br><span class="line">%&#125;</span><br><span class="line"></span><br><span class="line">%<span class="built_in">feature</span>(<span class="string">&quot;director&quot;</span>);      <span class="comment">// 为导出的类开启跨语言多态 Director 支持</span></span><br><span class="line">%include <span class="string">&quot;std_string.i&quot;</span></span><br><span class="line"></span><br><span class="line">%<span class="built_in">rename</span>(<span class="string">&quot;name&quot;</span>) Person::GetName;</span><br><span class="line">%<span class="built_in">rename</span>(<span class="string">&quot;name=&quot;</span>) Person::SetName;</span><br><span class="line">%<span class="built_in">rename</span>(<span class="string">&quot;empty?&quot;</span>) PhoneBook::IsEmpty; <span class="comment">// Ruby 布尔查询方法以 &#x27;?&#x27; 结尾</span></span><br><span class="line">%<span class="built_in">rename</span>(<span class="string">&quot;add_person&quot;</span>) PhoneBook::AddPerson;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Person</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Person</span>();</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">Person</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>;</span><br><span class="line">    <span class="keyword">virtual</span> ~<span class="built_in">Person</span>();</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetName</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>;</span><br><span class="line">    <span class="function">std::string <span class="title">GetName</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    %extend &#123;</span><br><span class="line">        <span class="function">std::string <span class="title">to_s</span><span class="params">()</span> </span>&#123; <span class="comment">// 为 Ruby 注入 C++ 原类不存在的方法</span></span><br><span class="line">            std::ostringstream ss;</span><br><span class="line">            ss &lt;&lt; self-&gt;<span class="built_in">GetName</span>();</span><br><span class="line">            <span class="keyword">return</span> ss.<span class="built_in">str</span>();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">PersonWithCell</span> : <span class="keyword">public</span> Person &#123; <span class="comment">/* ... */</span> &#125;;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">PhoneBook</span> &#123; <span class="comment">/* ... */</span> &#125;;</span><br></pre></td></tr></table></figure>
+
+<p>生成与编译命令：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">swig -c++ -ruby phonebook.i</span><br><span class="line">g++ -c phonebook_wrap.cxx -I&lt;ruby-include-path&gt;</span><br><span class="line">g++ -c phonebook.cpp</span><br><span class="line">g++ -shared -o phonebook.so phonebook_wrap.o phonebook.o -L&lt;ruby-lib-path&gt; -lruby</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-重载、多继承与-Directors-机制"><a href="#4-2-重载、多继承与-Directors-机制" class="headerlink" title="4.2 重载、多继承与 Directors 机制"></a>4.2 重载、多继承与 Directors 机制</h3><ul>
+<li><strong>重载消歧</strong>：若两个 C++ 重载在 Ruby 中映射为同一类型（如 <code>short</code> 与 <code>int</code>、指针与引用），需用 <code>%ignore</code> 忽略其一或用 <code>%rename</code> 区分；新版 SWIG 提供 <code>-autorename</code> 自动转蛇形命名。</li>
+<li><strong>单&#x2F;多继承</strong>：Ruby 原生仅支持单继承，SWIG 默认只继承第一个 C++ 基类；开启 <code>-minherit</code> 参数可尝试用 Ruby Mixin 模拟多继承。</li>
+<li><strong>Directors</strong>：开启 <code>%feature(&quot;director&quot;)</code> 后，SWIG 自动生成继承自原 C++ 类与 <code>Director</code> 的代理类，持有 Ruby 对象指针并自动将虚函数调用路由至 Ruby 子类的重写版本。</li>
+</ul>
+<hr>
+<h2 id="5-核心要点"><a href="#5-核心要点" class="headerlink" title="5. 核心要点"></a>5. 核心要点</h2><ul>
+<li><strong>明确分层</strong>：将计算密集的 Model&#x2F;View 留在 C++，把交互编排、宏扩展与 QA 自动化测试交给脚本层。</li>
+<li><strong>人工调优胜过全自动</strong>：务必针对目标脚本习惯适配命名（snake_case）、属性（property&#x2F;<code>name=</code>）、迭代器与多返回值，避免机械直译。</li>
+<li><strong>严控接口同步成本</strong>：无论是 Boost.Python 的 <code>_wrap.cpp</code> 还是 SWIG 的 <code>.i</code> 文件，本质都是适配器，需保证随 C++ 头文件同步演进。</li>
+<li><strong>显式打通语言边界</strong>：虚函数重写（<code>wrapper&lt;T&gt;</code> &#x2F; SWIG Directors）、信号转发与 C++ 异常翻译必须在边界层显式处理，且绑定库须与目标解释器版本严格匹配。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-15-1/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-13/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(十三)：Objective-C 与 Swift 互操作</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="插件系统与可扩展架构开闭原则要求 API“对扩展开放，对修改关闭”。当核心系统需要允许客户或第三方在不修改核心源码的前提下持续增添新功能（如自定义渲染器或插值算法）时，构建一套跨平台、ABI 稳健的插件架构是最具工程价值的方案。 1. 插件模型与架构价值在通用桌面与服务端软件中，插件（Plugin）是一个在运行期被发现并按需加载的动态库——区别于构建期即链接进程序的普通库。在嵌入式等受限场景下也存">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-15-1/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="插件系统与可扩展架构开闭原则要求 API“对扩展开放，对修改关闭”。当核心系统需要允许客户或第三方在不修改核心源码的前提下持续增添新功能（如自定义渲染器或插值算法）时，构建一套跨平台、ABI 稳健的插件架构是最具工程价值的方案。 1. 插件模型与架构价值在通用桌面与服务端软件中，插件（Plugin）是一个在运行期被发现并按需加载的动态库——区别于构建期即链接进程序的普通库。在嵌入式等受限场景下也存">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-18T03:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:24.222Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-18T12:00:00+09:00">
+      December 18, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="插件系统与可扩展架构"><a href="#插件系统与可扩展架构" class="headerlink" title="插件系统与可扩展架构"></a>插件系统与可扩展架构</h1><p>开闭原则要求 API“对扩展开放，对修改关闭”。当核心系统需要允许客户或第三方在不修改核心源码的前提下持续增添新功能（如自定义渲染器或插值算法）时，构建一套跨平台、ABI 稳健的插件架构是最具工程价值的方案。</p>
+<h2 id="1-插件模型与架构价值"><a href="#1-插件模型与架构价值" class="headerlink" title="1. 插件模型与架构价值"></a>1. 插件模型与架构价值</h2><p>在通用桌面与服务端软件中，<strong>插件（Plugin）是一个在运行期被发现并按需加载的动态库</strong>——区别于构建期即链接进程序的普通库。在嵌入式等受限场景下也存在“静态库插件”（编译期静态链接），它能保证与主程序处于同一构建环境，但各插件初始化函数必须全局唯一（如 <code>&lt;PluginName&gt;_PluginInit()</code>），而动态库插件可统一导出 <code>PluginInit()</code>。</p>
+<p>引入插件系统的核心收益包括：</p>
+<ul>
+<li><strong>高通用性与社区生态</strong>：核心 API 无需包办一切长尾需求，用户可自行编写插件并形成社区共享生态。</li>
+<li><strong>轻量热更新与长期演进</strong>：升级功能只需替换单个插件二进制，无需重发整个应用；核心 API 冻结后系统仍可通过插件长期演进。</li>
+<li><strong>风险隔离与自举验证（Dogfooding）</strong>：插件与核心低耦合，内部新功能也能以插件形式隔离开发；将部分内置功能也实现为插件（如 GIMP 的内置滤镜），是检验插件 API 完备性的最佳方式。</li>
+</ul>
+<hr>
+<h2 id="2-插件系统关键设计权衡"><a href="#2-插件系统关键设计权衡" class="headerlink" title="2. 插件系统关键设计权衡"></a>2. 插件系统关键设计权衡</h2><p>所有插件架构都包含两大核心：<strong>Plugin API</strong>（供插件编译链接的契约头文件）与 <strong>Plugin Manager</strong>（核心中的单例管理器，负责发现、加载、注册与卸载）。设计前需权衡以下五个核心问题：</p>
+<ol>
+<li><strong>C 还是 C++ 接口</strong>：C++ 标准未规定统一 ABI，不同编译器甚至同编译器不同版本间都可能二进制不兼容；纯 C ABI 则天然跨编译器稳定。</li>
+<li><strong>版本兼容校验</strong>：系统需识别插件编译所针对的 API 版本，避免加载不兼容插件（参考 Firefox 扩展或 Android 的 <code>minSdkVersion</code>&#x2F;<code>maxSdkVersion</code>&#x2F;<code>targetSdkVersion</code>）。</li>
+<li><strong>内部元数据 vs 外部元数据</strong>：若名称、版本等元数据写在二进制内，必须先加载所有插件才能向用户展示列表；采用外部 XML&#x2F;JSON 元数据文件可实现<strong>零加载列举与按需加载</strong>，代价是分发插件时必须附带描述文件。</li>
+<li><strong>通用型 vs 专用型 Plugin Manager</strong>：纯通用管理器仅负责加载库并查找符号，往往只能返回 <code>void*</code>；专用管理器通过前置声明或引入动态类型系统可提供更好的类型安全性。</li>
+<li><strong>安全性与信任边界</strong>：进程内原生插件与主程序共享地址空间，缺陷或恶意插件可直接崩溃或越权访问。若不信任第三方代码，应改用独立进程 + IPC 通信（如浏览器插件隔离），或提供带沙箱的脚本插件接口（如 JavaScript）。</li>
+</ol>
+<hr>
+<h2 id="3-稳健的-C-插件实现准则"><a href="#3-稳健的-C-插件实现准则" class="headerlink" title="3. 稳健的 C++ 插件实现准则"></a>3. 稳健的 C++ 插件实现准则</h2><p>若因性能要求必须使用原生 C++ 插件，又无法要求所有插件作者使用完全相同的编译器版本，应严格遵守以下四条 ABI 安全准则：</p>
+<ol>
+<li><strong>仅通过纯虚抽象基类交互</strong>：虚函数调用在绝大多数编译器上均通过稳定的 vtable 索引完成；<strong>避免在接口中声明重载虚函数</strong>（不同编译器排列重载虚函数的顺序可能不一致）；内联函数因直接嵌入调用方代码亦可安全使用。</li>
+<li><strong>自由函数与回调使用 <code>extern &quot;C&quot;</code></strong>：所有导出入口及插件向核心注册的回调均采用 C 链接，彻底规避 C++ Name Mangling 差异。</li>
+<li><strong>跨边界接口禁用 STL 容器与异常</strong>：不同标准库实现的 <code>std::string</code>&#x2F;<code>std::vector</code> 内存布局互不兼容，异常跨越二进制边界亦极不稳定。跨边界参数应退化为原始指针（如 <code>const char *</code>）和基础类型。</li>
+<li><strong>严禁跨模块混用内存分配器</strong>：例如 Windows 下 Debug 与 Release 运行库堆分配器不同。<strong>谁分配的内存必须由谁释放</strong>——要么由插件成对提供创建与销毁函数，要么全权交由核心分配释放。</li>
+</ol>
+<hr>
+<h2 id="4-实战：跨平台插件系统设计"><a href="#4-实战：跨平台插件系统设计" class="headerlink" title="4. 实战：跨平台插件系统设计"></a>4. 实战：跨平台插件系统设计</h2><p>以可扩展渲染器 <code>IRenderer</code> 为例，构建一套跨平台插件体系。</p>
+<h3 id="4-1-导出宏与-Plugin-API"><a href="#4-1-导出宏与-Plugin-API" class="headerlink" title="4.1 导出宏与 Plugin API"></a>4.1 导出宏与 Plugin API</h3><p>首先在 <code>defines.h</code> 中封装 Windows 的 <code>dllexport</code>&#x2F;<code>dllimport</code> 双向宏（编译核心库时传入 <code>/DBUILDING_CORE</code>）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// defines.h</span></span><br><span class="line"><span class="meta">#<span class="keyword">ifdef</span> _WIN32</span></span><br><span class="line">  <span class="meta">#<span class="keyword">ifdef</span> BUILDING_CORE</span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> CORE_API   __declspec(dllexport)</span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> PLUGIN_API __declspec(dllimport)</span></span><br><span class="line">  <span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> CORE_API   __declspec(dllimport)</span></span><br><span class="line">    <span class="meta">#<span class="keyword">define</span> PLUGIN_API __declspec(dllexport)</span></span><br><span class="line">  <span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">  <span class="meta">#<span class="keyword">define</span> CORE_API</span></span><br><span class="line">  <span class="meta">#<span class="keyword">define</span> PLUGIN_API</span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+
+<p>在 <code>renderer.h</code> 与 <code>pluginapi.h</code> 中将参数由 <code>std::string</code> 替换为 <code>const char *</code>，并通过宏统一导出入口与成对的工厂回调：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// renderer.h</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">IRenderer</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">virtual</span> ~<span class="built_in">IRenderer</span>() &#123;&#125;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">bool</span> <span class="title">LoadScene</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *filename)</span> </span>= <span class="number">0</span>; <span class="comment">// 避免 STL 类型跨边界</span></span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">SetViewportSize</span><span class="params">(<span class="type">int</span> w, <span class="type">int</span> h)</span> </span>= <span class="number">0</span>;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">Render</span><span class="params">()</span> </span>= <span class="number">0</span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// pluginapi.h</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;defines.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;renderer.h&quot;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> CORE_FUNC   extern <span class="string">&quot;C&quot;</span> CORE_API</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> PLUGIN_FUNC extern <span class="string">&quot;C&quot;</span> PLUGIN_API</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> PLUGIN_INIT() PLUGIN_FUNC int PluginInit()</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> PLUGIN_FREE() PLUGIN_FUNC int PluginFree()</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> RendererInitFunc = IRenderer *(*)();</span><br><span class="line"><span class="keyword">using</span> RendererFreeFunc = <span class="built_in">void</span> (*)(IRenderer *);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 由核心库导出，隔离内部 RendererFactory 实现细节</span></span><br><span class="line"><span class="function">CORE_FUNC <span class="type">void</span> <span class="title">RegisterRenderer</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *type,</span></span></span><br><span class="line"><span class="params"><span class="function">                                RendererInitFunc init_cb,</span></span></span><br><span class="line"><span class="params"><span class="function">                                RendererFreeFunc free_cb)</span></span>;</span><br><span class="line"><span class="function">CORE_FUNC <span class="type">void</span> <span class="title">UnregisterRenderer</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *type)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-示例插件与-Plugin-Manager"><a href="#4-2-示例插件与-Plugin-Manager" class="headerlink" title="4.2 示例插件与 Plugin Manager"></a>4.2 示例插件与 Plugin Manager</h3><p>插件侧实现 <code>IRenderer</code> 子类，提供在同一模块内完成 <code>new</code>&#x2F;<code>delete</code> 的成对回调，并在 <code>PLUGIN_INIT()</code>&#x2F;<code>PLUGIN_FREE()</code> 中完成注册与注销：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// plugin1.cpp</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;pluginapi.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OpenGLRenderer</span> : <span class="keyword">public</span> IRenderer &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    ~<span class="built_in">OpenGLRenderer</span>() <span class="keyword">override</span> &#123;&#125;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">LoadScene</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *filename)</span> <span class="keyword">override</span> </span>&#123; <span class="keyword">return</span> <span class="literal">true</span>; &#125;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetViewportSize</span><span class="params">(<span class="type">int</span> w, <span class="type">int</span> h)</span> <span class="keyword">override</span> </span>&#123;&#125;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Render</span><span class="params">()</span> <span class="keyword">override</span> </span>&#123; std::cout &lt;&lt; <span class="string">&quot;OpenGL Render&quot;</span> &lt;&lt; std::endl; &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function">PLUGIN_FUNC IRenderer *<span class="title">CreateRenderer</span><span class="params">()</span> </span>&#123; <span class="keyword">return</span> <span class="keyword">new</span> OpenGLRenderer; &#125;</span><br><span class="line"><span class="function">PLUGIN_FUNC <span class="type">void</span> <span class="title">DestroyRenderer</span><span class="params">(IRenderer *r)</span> </span>&#123; <span class="keyword">delete</span> r; &#125;</span><br><span class="line"></span><br><span class="line"><span class="built_in">PLUGIN_INIT</span>() &#123;</span><br><span class="line">    <span class="built_in">RegisterRenderer</span>(<span class="string">&quot;opengl&quot;</span>, CreateRenderer, DestroyRenderer);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br><span class="line"><span class="built_in">PLUGIN_FREE</span>() &#123;</span><br><span class="line">    <span class="built_in">UnregisterRenderer</span>(<span class="string">&quot;opengl&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>核心侧的 <code>PluginManager</code> 单例管理一组 <code>PluginInstance</code>（内部用 Pimpl 封装 <code>dlopen</code>&#x2F;<code>dlsym</code>&#x2F;<code>dlclose</code> 或 <code>LoadLibrary</code>&#x2F;<code>GetProcAddress</code>&#x2F;<code>FreeLibrary</code>）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">CORE_API</span> PluginInstance &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">PluginInstance</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>;</span><br><span class="line">    ~<span class="built_in">PluginInstance</span>();</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">Load</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">Unload</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">IsLoaded</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function">std::string <span class="title">GetFileName</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function">std::string <span class="title">GetDisplayName</span><span class="params">()</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">Impl</span>;</span><br><span class="line">    Impl *mImpl;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">CORE_API</span> PluginManager &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">static</span> PluginManager &amp;<span class="title">GetInstance</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">LoadAll</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">Load</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">UnloadAll</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">Unload</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>;</span><br><span class="line">    <span class="function">std::vector&lt;PluginInstance *&gt; <span class="title">GetAllPlugins</span><span class="params">()</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="built_in">PluginManager</span>(); ~<span class="built_in">PluginManager</span>();</span><br><span class="line">    <span class="built_in">PluginManager</span>(<span class="type">const</span> PluginManager &amp;);</span><br><span class="line">    <span class="type">const</span> PluginManager &amp;<span class="keyword">operator</span>=(<span class="type">const</span> PluginManager &amp;);</span><br><span class="line">    std::vector&lt;PluginInstance *&gt; mPlugins;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>配合外部 XML 元数据（如 <code>&lt;plugin filename=&quot;oglplugin&quot;&gt;&lt;name&gt;OpenGL Renderer&lt;/name&gt;&lt;/plugin&gt;</code>），<code>GetAllPlugins()</code> 无需加载动态库即可展示名称列表；<code>Load()</code> 可在多目录中按平台后缀（或自定义后缀如 <code>.aip</code>&#x2F;<code>.xll</code>）自动发现并加载插件。</p>
+<hr>
+<h2 id="5-插件版本控制策略"><a href="#5-插件版本控制策略" class="headerlink" title="5. 插件版本控制策略"></a>5. 插件版本控制策略</h2><p>插件系统自首个版本起就应建立<strong>独立于 Core API 的 Plugin API 版本号</strong>（如采用类似 Android API Level 的单调递增整数），因为核心与插件契约的演进频率通常不同。</p>
+<p>最佳工程实践是通过 <code>PLUGIN_INIT()</code> 宏在每次成功编译插件时<strong>自动将当前版本号写入插件二进制</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">define</span> PLUGIN_API_VERSION 1</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> PLUGIN_INIT() \</span></span><br><span class="line"><span class="meta">    const int PluginVersion = PLUGIN_API_VERSION; \</span></span><br><span class="line"><span class="meta">    PLUGIN_FUNC int PluginInit()</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 可选：显式声明兼容的最低与最高版本范围</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> PLUGIN_MIN_VERSION(version) PLUGIN_API int PluginMinVersion = version</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> PLUGIN_MAX_VERSION(version) PLUGIN_API int PluginMaxVersion = version</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>最小版本（<code>minversion</code>）</strong>：当插件依赖新版引入的特性时非常必要（也可写入外部 XML 以便加载前直接过滤）。</li>
+<li><strong>最大版本（<code>maxversion</code>）</strong>：默认应当留空，假设未来 API 保持向后兼容；仅当某新版本被证实破坏该插件时再行补充上限。</li>
+</ul>
+<hr>
+<h2 id="6-核心要点"><a href="#6-核心要点" class="headerlink" title="6. 核心要点"></a>6. 核心要点</h2><ul>
+<li><strong>第一版即内置独立的 Plugin API 版本号</strong>：通过 <code>PLUGIN_INIT()</code> 宏自动将单调递增版本号嵌入插件，防止核心误载不兼容的二进制文件。</li>
+<li><strong>严守跨边界 C++ ABI 底线</strong>：核心与插件交互仅使用纯虚抽象基类（避开重载虚函数）与 <code>extern &quot;C&quot;</code> 函数，禁用 STL 容器与 C++ 异常。</li>
+<li><strong>坚持“谁分配、谁释放”</strong>：绝对避免跨模块 <code>delete</code> 对象，应由插件成对注册创建与销毁回调，杜绝内存分配器不一致风险。</li>
+<li><strong>利用外部元数据实现按需加载</strong>：将显示名与最低版本约束放入 XML&#x2F;JSON 文件，使主程序无需预加载全部动态库即可列出可用插件。</li>
+<li><strong>按信任级别决定隔离形态</strong>：若无法完全信任第三方插件代码的安全性，应优先考虑独立进程 IPC 或带沙箱的脚本扩展方案。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-15-2/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-14/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

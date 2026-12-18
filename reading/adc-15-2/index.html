@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="通过继承、访问者模式与模板扩展除运行期动态插件外，C++ 原生的面向对象与泛型机制也能赋予 API 强大的可扩展性：继承用于扩展与定制类行为，访问者模式为稳定类族外挂新操作，而基于策略的模板与 CRTP 则能实现零虚表开销的编译期定制。 1. 通过继承扩展 API1.1 扩展功能与虚析构函数契约用户可以通过子类为基类增添新方法（例如从 CString 派生 CPathString 增加路径处理方法">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-15-2/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="通过继承、访问者模式与模板扩展除运行期动态插件外，C++ 原生的面向对象与泛型机制也能赋予 API 强大的可扩展性：继承用于扩展与定制类行为，访问者模式为稳定类族外挂新操作，而基于策略的模板与 CRTP 则能实现零虚表开销的编译期定制。 1. 通过继承扩展 API1.1 扩展功能与虚析构函数契约用户可以通过子类为基类增添新方法（例如从 CString 派生 CPathString 增加路径处理方法">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-18T09:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:49:24.247Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-18T18:00:00+09:00">
+      December 18, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="通过继承、访问者模式与模板扩展"><a href="#通过继承、访问者模式与模板扩展" class="headerlink" title="通过继承、访问者模式与模板扩展"></a>通过继承、访问者模式与模板扩展</h1><p>除运行期动态插件外，C++ 原生的面向对象与泛型机制也能赋予 API 强大的可扩展性：继承用于扩展与定制类行为，访问者模式为稳定类族外挂新操作，而基于策略的模板与 CRTP 则能实现零虚表开销的编译期定制。</p>
+<h2 id="1-通过继承扩展-API"><a href="#1-通过继承扩展-API" class="headerlink" title="1. 通过继承扩展 API"></a>1. 通过继承扩展 API</h2><h3 id="1-1-扩展功能与虚析构函数契约"><a href="#1-1-扩展功能与虚析构函数契约" class="headerlink" title="1.1 扩展功能与虚析构函数契约"></a>1.1 扩展功能与虚析构函数契约</h3><p>用户可以通过子类为基类增添新方法（例如从 <code>CString</code> 派生 <code>CPathString</code> 增加路径处理方法）。但若基类没有声明 <code>virtual</code> 析构函数，一旦子类持有资源且通过基类指针销毁，子类析构函数将不会被调用：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">CString *str = <span class="keyword">new</span> CPathString;</span><br><span class="line"><span class="keyword">delete</span> str; <span class="comment">// 若 ~CString() 非 virtual，会跳过 ~CPathString() 导致泄漏！</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>提示</strong>：在 API 中为类声明 <code>virtual</code> 析构函数，本身就是向客户传递“该类被设计为允许继承”的明确信号。</p>
+</blockquote>
+<h3 id="1-2-通过虚钩子定制行为"><a href="#1-2-通过虚钩子定制行为" class="headerlink" title="1.2 通过虚钩子定制行为"></a>1.2 通过虚钩子定制行为</h3><p>有意识地将关键扩展点标记为 <code>virtual</code>，能让用户在不破坏框架约束的前提下定制行为。例如 Qt 控件提供的 <code>virtual QSize sizeHint() const;</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MySquareButton</span> : <span class="keyword">public</span> QPushButton &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function">QSize <span class="title">sizeHint</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">override</span> </span>&#123; <span class="keyword">return</span> <span class="built_in">QSize</span>(<span class="number">100</span>, <span class="number">100</span>); &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>与在构造函数中强行调用 <code>resize()</code> 不同，重写 <code>sizeHint()</code> 只是向布局引擎报告期望尺寸，引擎在空间受限时仍可协调缩放；同时相比于在基类增设非虚 <code>setSizeHint()</code>&#x2F;<code>getSizeHint()</code> 并存储成员变量，虚钩子支持按需动态计算，<strong>不会膨胀每个基类实例的内存体积</strong>。</p>
+<h3 id="1-3-继承与-STL-容器陷阱"><a href="#1-3-继承与-STL-容器陷阱" class="headerlink" title="1.3 继承与 STL 容器陷阱"></a>1.3 继承与 STL 容器陷阱</h3><p>初学者常误以为可以通过继承 <code>std::string</code> 或 <code>std::vector</code> 来扩充工具方法，但<strong>STL 容器既无虚函数也无虚析构函数</strong>，绝不适合作为基类。正确做法是使用<strong>组合（Composition）</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyString</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">MyString</span>() : <span class="built_in">mStr</span>(<span class="string">&quot;&quot;</span>) &#123;&#125;</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">MyString</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *str)</span> : mStr(str) &#123;</span>&#125;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">empty</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="keyword">return</span> mStr.<span class="built_in">empty</span>(); &#125;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">clear</span><span class="params">()</span> </span>&#123; mStr.<span class="built_in">clear</span>(); &#125;</span><br><span class="line">    <span class="comment">// 添加自定义方法...</span></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::string mStr;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>STL 中真正为继承设计的基类主要有两类：<strong><code>std::exception</code></strong>（重写 <code>what()</code> 定义自定义异常）和 <strong><code>iostream</code> &#x2F; <code>streambuf</code></strong> 体系（派生自定义字节流如 HTTP 流，配合 Boost.Iostreams 还能轻松挂载 zlib&#x2F;gzip&#x2F;regex 过滤器）。</p>
+<h3 id="1-4-可扩展枚举技巧（-END-哨兵）"><a href="#1-4-可扩展枚举技巧（-END-哨兵）" class="headerlink" title="1.4 可扩展枚举技巧（_END 哨兵）"></a>1.4 可扩展枚举技巧（<code>_END</code> 哨兵）</h3><p>若希望子类能够安全地续写基类枚举值，切勿让用户硬编码魔数（如 <code>OVAL = 100</code>），而应在基类枚举末尾预留 <code>&lt;enum-name&gt;_END</code> 哨兵：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Base</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">enum</span> <span class="title class_">SHAPE</span> &#123; CIRCLE, SQUARE, TRIANGLE, SHAPE_END = TRIANGLE &#125;;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Derived</span> : <span class="keyword">public</span> Base &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">enum</span> <span class="title class_">SHAPE</span> &#123; OVAL = SHAPE_END + <span class="number">1</span>, RECTANGLE, HEXAGON &#125;;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>提示</strong>：在可继承基类的枚举末尾添加 <code>&lt;enum-name&gt;_END</code>。若使用 C++11 <code>enum class</code>，由于不存在隐式整型转换，接续时需显式转换：<code>OVAL = static_cast&lt;int&gt;(Base::SHAPE::SHAPE_END) + 1</code>。</p>
+</blockquote>
+<hr>
+<h2 id="2-访问者模式（Visitor-Pattern）"><a href="#2-访问者模式（Visitor-Pattern）" class="headerlink" title="2. 访问者模式（Visitor Pattern）"></a>2. 访问者模式（Visitor Pattern）</h2><h3 id="2-1-为稳定类族外挂新操作"><a href="#2-1-为稳定类族外挂新操作" class="headerlink" title="2.1 为稳定类族外挂新操作"></a>2.1 为稳定类族外挂新操作</h3><p>在 3D 场景图等包含多种节点（<code>ShapeNode</code>、<code>TransformNode</code>、<code>LightNode</code>）的稳定类层次中，若不断往节点基类塞入各种统计、序列化逻辑会导致类接口极度臃肿。<strong>Visitor 模式</strong>利用双分派（<code>Accept()</code> + <code>Visit()</code>），让客户端在不修改任何节点类的前提下，像新增虚函数一样为整个类族外挂新操作：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// nodevisitor.h &amp; scenegraph.h</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ShapeNode</span>; <span class="keyword">class</span> <span class="title class_">TransformNode</span>; <span class="keyword">class</span> <span class="title class_">LightNode</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">INodeVisitor</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">Visit</span><span class="params">(ShapeNode &amp;node)</span> </span>= <span class="number">0</span>;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">Visit</span><span class="params">(TransformNode &amp;node)</span> </span>= <span class="number">0</span>;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">Visit</span><span class="params">(LightNode &amp;node)</span> </span>= <span class="number">0</span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">BaseNode</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">BaseNode</span>(<span class="type">const</span> std::string &amp;name);</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">Accept</span><span class="params">(INodeVisitor &amp;visitor)</span> </span>= <span class="number">0</span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::string mName;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ShapeNode</span> : <span class="keyword">public</span> BaseNode &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Accept</span><span class="params">(INodeVisitor &amp;visitor)</span> <span class="keyword">override</span> </span>&#123; visitor.<span class="built_in">Visit</span>(*<span class="keyword">this</span>); &#125;</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">GetPolygonCount</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>客户端实现自定义 <code>MyVisitor</code> 并调用 <code>scenegraph.Traverse(visitor)</code> 即可汇总多边形与各类节点数量。所有操作逻辑与临时计数状态均内聚于 <code>MyVisitor</code> 内部，<strong>完全不会污染或增大场景图与节点对象</strong>。</p>
+<h3 id="2-2-新增节点类型的兼容性演化"><a href="#2-2-新增节点类型的兼容性演化" class="headerlink" title="2.2 新增节点类型的兼容性演化"></a>2.2 新增节点类型的兼容性演化</h3><p>Visitor 模式的短板在于<strong>难以新增被访问节点类型</strong>（如后续新增 <code>CameraNode</code>）。若直接往 <code>INodeVisitor</code> 添加纯虚 <code>Visit(CameraNode &amp;) = 0</code>，将立即破坏所有既有客户代码的编译。可行的演进策略有两种：</p>
+<ol>
+<li><strong>V1 预留兜底方法</strong>：定义 <code>virtual void Visit(BaseNode &amp;node) = 0;</code>，但客户代码需依赖繁琐的 <code>dynamic_cast</code> 判断真实类型。</li>
+<li><strong>添加带空实现的非纯虚方法（推荐）</strong>：向 <code>INodeVisitor</code> 新增非纯虚函数 <code>virtual void Visit(CameraNode &amp;node);</code> 并提供空默认实现，既保证老代码无缝编译，又允许需要处理新节点的客户端类型安全地重写。</li>
+</ol>
+<hr>
+<h2 id="3-通过模板扩展-API"><a href="#3-通过模板扩展-API" class="headerlink" title="3. 通过模板扩展 API"></a>3. 通过模板扩展 API</h2><p>泛型编程让客户端无需修改库源码，即可用自定义类型直接特化库模板（如 <code>std::vector&lt;MyClass *&gt;</code>、<code>std::shared_ptr&lt;MyClass&gt;</code>）。</p>
+<h3 id="3-1-基于策略的模板设计（Policy-Based-Templates）"><a href="#3-1-基于策略的模板设计（Policy-Based-Templates）" class="headerlink" title="3.1 基于策略的模板设计（Policy-Based Templates）"></a>3.1 基于策略的模板设计（Policy-Based Templates）</h3><p>Andrei Alexandrescu 推广的<strong>基于策略的设计</strong>，将复杂组件正交拆解为若干职责单一的“策略类（Policy Class）”，再通过宿主类模板在编译期自由拼装：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;</span><br><span class="line">    <span class="keyword">typename</span> T,</span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span>&gt; <span class="keyword">class</span> <span class="title class_">OwnershipPolicy</span> = RefCounted,</span><br><span class="line">    <span class="keyword">class</span> ConversionPolicy = DisallowConversion,</span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span>&gt; <span class="keyword">class</span> CheckingPolicy = AssertCheck,</span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span>&gt; <span class="keyword">class</span> StoragePolicy = DefaultSPStorage</span><br><span class="line">&gt;</span><br><span class="line"><span class="keyword">class</span> SmartPtr;</span><br></pre></td></tr></table></figure>
+
+<p>通过正交组合不同策略，客户端能在编译期得到数千种行为精确匹配的智能指针。工程实践需注意两点：</p>
+<ul>
+<li><strong>控制策略维度</strong>：受限于人类工作记忆上限（<code>7 ± 2</code>），宿主类的策略模板参数最好<strong>不超过 4～6 个</strong>；若策略间存在耦合，说明拆解尚不充分。</li>
+<li><strong>提供类型别名</strong>：对常用的非默认策略组合定义 <code>using</code> 别名，既减少客户端样板代码，又方便日后统一调整策略：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> ShapePtr = SmartPtr&lt;Shape, RefCounted, AllowConversion, NoCheck&gt;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-奇异递归模板模式（CRTP）"><a href="#3-2-奇异递归模板模式（CRTP）" class="headerlink" title="3.2 奇异递归模板模式（CRTP）"></a>3.2 奇异递归模板模式（CRTP）</h3><p><strong>CRTP（Curiously Recurring Template Pattern）</strong> 指派生类继承基类模板时将<strong>自身类型作为模板参数回传给基类</strong>，使基类能在编译期访问派生类的细节，从而实现**零虚表开销的编译期多态（静态多态）**与 Mixin 复用。</p>
+<p>如下面按具体类型独立统计实例总内存占用的 <code>MemoryTracker</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> TrackedType&gt;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MemoryTracker</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="type">size_t</span> <span class="title">BytesUsed</span><span class="params">()</span> </span>&#123; <span class="keyword">return</span> mBytes; &#125;</span><br><span class="line"><span class="keyword">protected</span>:</span><br><span class="line">    <span class="built_in">MemoryTracker</span>() &#123; mBytes += <span class="built_in">ObjectSize</span>(); &#125;</span><br><span class="line">    <span class="built_in">MemoryTracker</span>(<span class="type">const</span> MemoryTracker &amp;) &#123; mBytes += <span class="built_in">ObjectSize</span>(); &#125;</span><br><span class="line">    ~<span class="built_in">MemoryTracker</span>() &#123; mBytes -= <span class="built_in">ObjectSize</span>(); &#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="function"><span class="type">size_t</span> <span class="title">ObjectSize</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="comment">// 编译期向下转型，直接获取派生类的真实 sizeof</span></span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">sizeof</span>(*<span class="keyword">static_cast</span>&lt;TrackedType *&gt;(<span class="keyword">this</span>));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="type">static</span> <span class="type">size_t</span> mBytes;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> TrackedType&gt;</span><br><span class="line"><span class="type">size_t</span> MemoryTracker&lt;TrackedType&gt;::mBytes = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyClass1</span> : <span class="keyword">public</span> MemoryTracker&lt;MyClass1&lt;T&gt;&gt; &#123; <span class="keyword">public</span>: <span class="type">int</span> mValue; &#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyClass2</span> : <span class="keyword">public</span> MemoryTracker&lt;MyClass2&gt; &#123; <span class="keyword">public</span>: <span class="type">int</span> mValue; &#125;;</span><br><span class="line"><span class="comment">// 假设 32 位平台 sizeof(int)==4：2 个 MyClass1&lt;char&gt; 计 8 字节，3 个 MyClass2 计 12 字节</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="4-核心要点"><a href="#4-核心要点" class="headerlink" title="4. 核心要点"></a>4. 核心要点</h2><ul>
+<li><strong>用虚析构函数明确继承契约</strong>：允许子类化的基类必须声明 <code>virtual</code> 析构函数；严禁继承无虚析构函数的 STL 容器，应改用组合封装。</li>
+<li><strong>为可继承枚举预留 <code>_END</code> 哨兵</strong>：在基类枚举末尾定义 <code>&lt;ENUM&gt;_END</code>，使派生类枚举能够安全地从 <code>_END + 1</code> 接续编号。</li>
+<li><strong>Visitor 模式适合类族稳定、操作多变的场景</strong>：若确需新增节点类型，应向访问者基类追加带默认空实现的非纯虚函数以保持向后兼容。</li>
+<li><strong>善用 Policy 模板与 CRTP 实现编译期零开销扩展</strong>：策略参数控制在 4～6 个以内并用 <code>using</code> 别名简化；需基类静态复用且忌惮虚函数开销时优先采用 CRTP。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    <a class="next"></a>
+    
+    <a href="/reading/adc-15-1/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

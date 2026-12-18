@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head prefix="og: https://ogp.me/ns#">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  
+  <title>读书笔记---API Design for C++(十三)：Objective-C 与 Swift 互操作 - 陈某人的个人空间</title>
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  <link rel='manifest' href='/manifest.json'>
+  
+
+  <meta name="description" content="Objective-C 与 Swift 互操作在 Apple 生态（macOS&#x2F;iOS）中，Objective-C++ 允许在同一个实现文件内混编 C++ 与 Objective-C，而 Swift 又与 Objective-C 原生互通。掌握双向接口封装与桥接注解技巧，既能让 C++ 库复用 Apple 原生能力而不泄露平台细节，也能将核心 C++ 引擎优雅地暴露给 Objective">
+<meta property="og:type" content="article">
+<meta property="og:title" content="读书笔记---API Design for C++(十三)：Objective-C 与 Swift 互操作">
+<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-13/index.html">
+<meta property="og:site_name" content="陈某人的个人空间">
+<meta property="og:description" content="Objective-C 与 Swift 互操作在 Apple 生态（macOS&#x2F;iOS）中，Objective-C++ 允许在同一个实现文件内混编 C++ 与 Objective-C，而 Swift 又与 Objective-C 原生互通。掌握双向接口封装与桥接注解技巧，既能让 C++ 库复用 Apple 原生能力而不泄露平台细节，也能将核心 C++ 引擎优雅地暴露给 Objective">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-17T03:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T05:48:37.714Z">
+<meta property="article:author" content="crazera">
+<meta property="article:tag" content="API设计">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="读书笔记">
+<meta name="twitter:card" content="summary">
+
+  <script>window.ThemeCupertino = {}</script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
+
+  
+  
+  
+<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+  
+
+  
+<link rel="stylesheet" href="/css/var.css">
+
+  
+<link rel="stylesheet" href="/css/main.css">
+
+  
+<link rel="stylesheet" href="/css/typography.css">
+
+  
+<link rel="stylesheet" href="/css/code-highlighting.css">
+
+
+  
+  
+<link rel="stylesheet" href="/css/components/card.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/button.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/badge.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/utilities.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/components/carousel.css">
+
+  
+  
+  <script>ThemeCupertino['_calloutStyles'] = `
+<link rel="stylesheet" href="/css/components/callout.css">
+`</script>
+  
+<script src="/js/components/callout.js"></script>
+
+  
+
+  
+<link rel="stylesheet" href="/css/nav.css">
+
+  
+<link rel="stylesheet" href="/css/paginator.css">
+
+  
+<link rel="stylesheet" href="/css/footer.css">
+
+  
+<link rel="stylesheet" href="/css/post-list.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/toc.css">
+
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/post.css">
+
+  
+  
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/css/scroll-reveal.css">
+
+  
+  
+  
+<link rel="stylesheet" href="/css/view-transition.css">
+
+  
+  
+
+  
+<script src="/js/head.js"></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body
+    data-color-scheme="auto"
+    data-uppercase-categories="true"
+    
+    data-config-root="/"
+    
+    data-toc="true"
+    data-toc-max-depth="2"
+    
+    
+    
+    data-scroll-reveal-disappear="false"
+    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
+    
+    data-nav-blur-gradient="false"
+    
+    data-background-image
+    
+    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
+  >
+    
+<script src="/js/body-top.js"></script>
+
+    <a href="#main-content" id="skip-to-content">Skip to content</a>
+    
+
+<nav id="theme-nav">
+  <div class="inner">
+    <a class="title" href="/">博客</a>
+    <div class="nav-arrow"></div>
+    <div class="nav-items">
+      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
+
+      
+      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+      
+      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+      
+    </div>
+  </div>
+</nav>
+
+    <main id="main-content" data-pagefind-body>
+      
+<article class="post">
+  
+  <div class="meta">
+    
+    <div class="categories text-uppercase">
+    
+      <a href="/categories/reading/">阅读</a>
+    
+    </div>
+    
+
+    
+    <time class="date" datetime="2026-12-17T12:00:00+09:00">
+      December 17, 2026
+    </time>
+    
+
+    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(十三)：Objective-C 与 Swift 互操作</h1>
+  </div>
+
+  <div class="content">
+    <h1 id="Objective-C-与-Swift-互操作"><a href="#Objective-C-与-Swift-互操作" class="headerlink" title="Objective-C 与 Swift 互操作"></a>Objective-C 与 Swift 互操作</h1><p>在 Apple 生态（macOS&#x2F;iOS）中，Objective-C++ 允许在同一个实现文件内混编 C++ 与 Objective-C，而 Swift 又与 Objective-C 原生互通。掌握双向接口封装与桥接注解技巧，既能让 C++ 库复用 Apple 原生能力而不泄露平台细节，也能将核心 C++ 引擎优雅地暴露给 Objective-C 与 Swift 开发者。</p>
+<h2 id="1-C-与-Objective-C-接口设计对比"><a href="#1-C-与-Objective-C-接口设计对比" class="headerlink" title="1. C++ 与 Objective-C 接口设计对比"></a>1. C++ 与 Objective-C 接口设计对比</h2><p>C++ 与 Objective-C 都构建于 C 语言之上，共用 <code>.h</code> 头文件与预处理机制；实现文件方面，纯 Objective-C 使用 <code>.m</code>，混编 C++ 的 Objective-C++ 使用 <code>.mm</code>。对比同一个通讯录 <code>Person</code> 接口在两种语言中的惯用写法：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// C++ 版本：使用命名空间与 Pimpl 隐藏实现</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"><span class="keyword">namespace</span> address &#123;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Person</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">SetGivenName</span><span class="params">(<span class="type">const</span> std::string &amp;name)</span></span>;</span><br><span class="line">    <span class="function">std::string <span class="title">GetGivenName</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function">std::string <span class="title">GetFullName</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">Impl</span>;</span><br><span class="line">    Impl *mImpl;</span><br><span class="line">&#125;;</span><br><span class="line">&#125; <span class="comment">// namespace address</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// Objective-C 版本：类前缀 + 属性 + 方法</span></span><br><span class="line"><span class="meta">#import <span class="string">&lt;Foundation/Foundation.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">@interface</span> <span class="title">ADRPerson</span> : <span class="title">NSObject</span></span></span><br><span class="line"><span class="keyword">@property</span>(<span class="keyword">strong</span>, <span class="keyword">nonatomic</span>) <span class="built_in">NSString</span> *givenName;</span><br><span class="line"><span class="keyword">@property</span>(<span class="keyword">strong</span>, <span class="keyword">nonatomic</span>) <span class="built_in">NSString</span> *familyName;</span><br><span class="line"><span class="keyword">@property</span>(<span class="keyword">strong</span>, <span class="keyword">nonatomic</span>) <span class="built_in">NSString</span> *nickname;</span><br><span class="line">- (<span class="built_in">NSString</span> *)getFullName;</span><br><span class="line"><span class="keyword">@end</span></span><br></pre></td></tr></table></figure>
+
+<p>两者在接口设计上存在五项核心差异：</p>
+<ol>
+<li><strong>类声明与根基类</strong>：Objective-C 用 <code>@interface ... @end</code> 声明类，通常继承自 <code>NSObject</code> 或其子类。</li>
+<li><strong>属性（<code>@property</code>）</strong>：编译器可自动生成属性的 getter&#x2F;setter（虽然也能手写 <code>getGivenName</code>&#x2F;<code>setGivenName</code>，但使用 <code>@property</code> 才符合 Objective-C 惯例）。</li>
+<li><strong>无命名空间机制</strong>：所有公共符号必须自带 2～3 个大写字母前缀以防冲突（如 <code>NS</code>、<code>UI</code>、<code>CA</code>，本例为 <code>ADR</code>）。</li>
+<li><strong>全指针堆分配与无引用</strong>：Objective-C 对象<strong>永远在堆上分配</strong>、以指针传递（如 <code>NSString *</code>），不支持栈对象也不存在引用（<code>&amp;</code>）语法。</li>
+<li><strong><code>#import</code> 预处理指令</strong>：自动避免同一头文件被重复包含，因此无需像 C++ 那样手写 <code>#ifndef ... #define</code> include guard。</li>
+</ol>
+<hr>
+<h2 id="2-Objective-C-中的数据隐藏"><a href="#2-Objective-C-中的数据隐藏" class="headerlink" title="2. Objective-C 中的数据隐藏"></a>2. Objective-C 中的数据隐藏</h2><p>在前面的 C++ 示例中需要借助 Pimpl 惯用法把私有成员从 <code>.h</code> 移走，而 Objective-C 原生提供了更简洁的隐藏手段，应优先避免在 <code>.h</code> 中使用 <code>@private</code> 暴露成员变量。</p>
+<h3 id="2-1-在-implementation-中定义实例变量"><a href="#2-1-在-implementation-中定义实例变量" class="headerlink" title="2.1 在 @implementation 中定义实例变量"></a>2.1 在 <code>@implementation</code> 中定义实例变量</h3><p>只需在 <code>.h</code> 中声明 <code>@property</code>，把实际数据成员直接定义在 <code>.m</code> 的 <code>@implementation</code> 代码块中，即可天然实现头文件零成员变量暴露：</p>
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#import <span class="string">&quot;adrperson.h&quot;</span></span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">@implementation</span> <span class="title">ADRPerson</span> </span>&#123;</span><br><span class="line">    <span class="built_in">NSString</span> *givenName;</span><br><span class="line">    <span class="built_in">NSString</span> *familyName;</span><br><span class="line">    <span class="built_in">NSString</span> *nickname;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">- (<span class="built_in">NSString</span> *)getFullName &#123;</span><br><span class="line">    <span class="comment">// 函数实现...</span></span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">@end</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-Categories（分类）与-Class-Extensions（类扩展）"><a href="#2-2-Categories（分类）与-Class-Extensions（类扩展）" class="headerlink" title="2.2 Categories（分类）与 Class Extensions（类扩展）"></a>2.2 Categories（分类）与 Class Extensions（类扩展）</h3><ul>
+<li><strong>Category（命名分类）</strong>：<code>@interface Person (CategoryName)</code>，可在<strong>没有源码</strong>的情况下为系统或第三方类扩展方法，但<strong>不能添加新属性&#x2F;实例变量</strong>（因为无法改变既有对象的内存布局）。</li>
+<li><strong>Class Extension（类扩展 &#x2F; 匿名分类）</strong>：<code>@interface ADRPerson ()</code>，只能用于<strong>拥有源码</strong>的类，允许在 <code>.m</code> 文件中同时追加<strong>私有属性、私有成员变量与私有方法</strong>，彻底对公共头文件隐身：</li>
+</ul>
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// adrperson.m</span></span><br><span class="line"><span class="meta">#import <span class="string">&quot;adrperson.h&quot;</span></span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">@interface</span> <span class="title">ADRPerson</span> () </span>&#123;</span><br><span class="line">    <span class="built_in">NSString</span> *cachedFullName; <span class="comment">// 私有成员变量</span></span><br><span class="line">&#125;</span><br><span class="line">- (<span class="type">void</span>)generateFullName;     <span class="comment">// 私有方法</span></span><br><span class="line"><span class="keyword">@end</span></span><br></pre></td></tr></table></figure>
+
+<p>如果这些私有成员需要被同一模块内的其他 <code>.m</code> 文件访问，可以将其抽入不对外分发的私有头文件（如 <code>adrperson_private.h</code>）中，仅由内部 <code>.m</code> 文件 <code>#import</code>。</p>
+<hr>
+<h2 id="3-在纯-C-API-背后隐藏-Objective-C"><a href="#3-在纯-C-API-背后隐藏-Objective-C" class="headerlink" title="3. 在纯 C++ API 背后隐藏 Objective-C"></a>3. 在纯 C++ API 背后隐藏 Objective-C</h2><p>如果希望向外提供<strong>纯 C++ 公共接口</strong>，但在 Apple 平台上利用 Objective-C 的系统能力（如 <code>Foundation</code>、<code>NSUUID</code>、<code>NSLog</code>、<code>os_log</code>、<code>os_signpost</code>），只需保持 <code>.h</code> 为纯 C++，而将实现写成 <code>.mm</code> 文件交由 Objective-C++ 编译器编译：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// guidholder.h（纯 C++ 头文件，不泄露任何 Objective-C 细节）</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">GUIDHolder</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">GUIDHolder</span>();</span><br><span class="line">    <span class="function">std::string <span class="title">Get</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Reset</span><span class="params">()</span></span>;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::string mGUID;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// guidholder.mm（Objective-C++ 实现）</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;guidholder.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">ifdef</span> __OBJC__</span></span><br><span class="line"><span class="meta">#import <span class="string">&lt;Foundation/Foundation.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">void</span> GUIDHolder::Reset() &#123;</span><br><span class="line"><span class="meta">#<span class="keyword">ifdef</span> __OBJC__</span></span><br><span class="line">    <span class="built_in">NSString</span> *uuid = [[<span class="built_in">NSUUID</span> UUID] UUIDString];</span><br><span class="line">    <span class="built_in">NSLog</span>(<span class="string">@&quot;Generated new GUID: %@&quot;</span>, uuid);</span><br><span class="line">    mGUID = (uuid) ? [uuid UTF8String] : <span class="string">&quot;&quot;</span>;</span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    mGUID = SomeOtherGUIDGenerationFunction(); <span class="comment">// 非 Objective-C++ 环境回退方案</span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>工程细节与编译规则：</p>
+<ul>
+<li>客户端链接时需链接 Objective-C 运行时与系统框架：<code>gcc main.mm -lobjc -framework Foundation -o myapp</code>。</li>
+<li>利用编译器内置宏 <code>#ifdef __OBJC__</code> 隔离 Objective-C 分支，可同时兼容普通 C++ 编译器构建。</li>
+</ul>
+<p>混编 Objective-C++ 时必须牢记<strong>六条跨语言边界规则</strong>：</p>
+<ol>
+<li><strong>内存管理各自独立</strong>：C++ 用 <code>new</code>&#x2F;<code>delete</code>（或智能指针），Objective-C 用 ARC（自动引用计数）或 <code>retain</code>&#x2F;<code>release</code>。</li>
+<li><strong>禁止跨语言继承</strong>：C++ 类不能继承 Objective-C 类，反之亦然；C++ 支持多继承，Objective-C 仅支持单继承。</li>
+<li><strong>参数可跨语言传递</strong>：可将 <code>std::string</code> 传给 Objective-C 方法，也可将 <code>NSString *</code> 传给 C++ 函数。</li>
+<li><strong>成员持有受限</strong>：C++ 类可以持有 Objective-C 对象（本质只是指针）；但 Objective-C 类中直接以值成员持有 C++ 对象时，该 C++ 类型<strong>必须具备默认构造函数且不能包含虚函数</strong>。</li>
+<li><strong>布尔与空值不可混用</strong>：C++ 用 <code>bool</code>（<code>true</code>&#x2F;<code>false</code>）与 <code>nullptr</code>；Objective-C 用 <code>BOOL</code>（<code>YES</code>&#x2F;<code>NO</code>）与 <code>nil</code>，应严格按语言边界配对转换。</li>
+<li><strong>命名空间隔离</strong>：Objective-C 声明不能出现在 C++ <code>namespace</code> 内部。</li>
+</ol>
+<hr>
+<h2 id="4-在-Objective-C-API-背后封装-C"><a href="#4-在-Objective-C-API-背后封装-C" class="headerlink" title="4. 在 Objective-C API 背后封装 C++"></a>4. 在 Objective-C API 背后封装 C++</h2><p>若目标是为 macOS&#x2F;iOS 开发者提供地道的原生体验，同时复用底层跨平台 C++ 引擎，可采用 <strong>Facade（外观）模式</strong>：公共 <code>.h</code> 完全只写纯 Objective-C 语法（绝不混入 C++ 语法），在 <code>.mm</code> 中借助<strong>类扩展</strong>持有 C++ 对象并转发调用：</p>
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// adrperson.mm</span></span><br><span class="line"><span class="meta">#import <span class="string">&quot;adrperson.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;person.h&quot;</span></span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">@interface</span> <span class="title">ADRPerson</span> () </span>&#123;</span><br><span class="line">    address::Person mPerson; <span class="comment">// 通过类扩展隐藏 C++ 对象</span></span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">@end</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">@implementation</span> <span class="title">ADRPerson</span></span></span><br><span class="line"></span><br><span class="line">- (<span class="built_in">NSString</span> *)givenName &#123;</span><br><span class="line">    auto cppStr = mPerson.GetGivenName();</span><br><span class="line">    <span class="keyword">return</span> [<span class="built_in">NSString</span> stringWithUTF8String:cppStr.c_str()];</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">- (<span class="type">void</span>)setGivenName:(<span class="built_in">NSString</span> *)name &#123;</span><br><span class="line">    <span class="comment">// 必须显式判 nil，防止 [nil UTF8String] 返回 NULL 构造 std::string 时崩溃</span></span><br><span class="line">    auto cppStr = (name) ? [name UTF8String] : <span class="string">&quot;&quot;</span>;</span><br><span class="line">    mPerson.SetGivenName(cppStr);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">- (<span class="built_in">NSString</span> *)getFullName &#123;</span><br><span class="line">    auto cppStr = mPerson.GetFullName();</span><br><span class="line">    <span class="keyword">return</span> [<span class="built_in">NSString</span> stringWithUTF8String:cppStr.c_str()];</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">@end</span></span><br></pre></td></tr></table></figure>
+
+<p>若底层 C++ 类不满足默认构造或包含虚函数（或需显式管理生命周期），可在类扩展中改为持有 C++ 指针 <code>address::Person *mPerson;</code>，并在 <code>init</code> 与 <code>dealloc</code> 中显式 <code>new</code> 与 <code>delete</code>：</p>
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">- (<span class="type">id</span>)init &#123;</span><br><span class="line">    <span class="keyword">if</span> (<span class="keyword">self</span> = [<span class="variable language_">super</span> init]) &#123;</span><br><span class="line">        mPerson = new address::Person();</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">self</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">- (<span class="type">void</span>)dealloc &#123;</span><br><span class="line">    delete mPerson;</span><br><span class="line">    [<span class="variable language_">super</span> dealloc]; <span class="comment">// 非 ARC 下需调用；ARC 下由编译器自动处理 super dealloc</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里有两个关键技巧：<strong>必须检查 <code>nil</code> 指针再转为 <code>std::string</code></strong>（Objective-C 向 <code>nil</code> 发送 <code>[nil UTF8String]</code> 不会崩溃而是返回 <code>NULL</code>，直接喂给 <code>std::string</code> 构造函数才会崩溃）；同时这层包装构成了天然的语言壁垒，Objective-C 客户端既无需了解 C++，也无法直接触及底层细节。</p>
+<hr>
+<h2 id="5-通过-Objective-C-向-Swift-暴露-C-API"><a href="#5-通过-Objective-C-向-Swift-暴露-C-API" class="headerlink" title="5. 通过 Objective-C 向 Swift 暴露 C++ API"></a>5. 通过 Objective-C 向 Swift 暴露 C++ API</h2><p>Swift 2014 年发布时就把“与 Objective-C 无缝互操作”作为核心原则，这意味着只要你为 C++ 库构建了 Objective-C 外观层，Swift 就能直接导入并使用它：</p>
+<figure class="highlight swift"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> adrperson</span><br><span class="line"></span><br><span class="line"><span class="keyword">let</span> person <span class="operator">=</span> <span class="type">ADRPerson</span>()</span><br><span class="line">person.givenName <span class="operator">=</span> <span class="string">&quot;John&quot;</span></span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;Person = <span class="subst">\(person.getFullName())</span>&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>为了让自动桥接生成的 Swift 接口真正符合 Swift 习惯（Idiomatic Swift），需要在 Objective-C 头文件中补充三类语义注解：</p>
+<h3 id="5-1-可空性注解（Nullability-→-Swift-Optional）"><a href="#5-1-可空性注解（Nullability-→-Swift-Optional）" class="headerlink" title="5.1 可空性注解（Nullability → Swift Optional）"></a>5.1 可空性注解（Nullability → Swift Optional）</h3><p>Swift 严格区分非空类型（如 <code>String</code>）与可选类型（<code>String?</code>，类比 C++17 <code>std::optional</code>），而 Objective-C 所有对象都是指针。通过 <code>_Nullable</code> 与 <code>_Nonnull</code> 可精确控制桥接结果：</p>
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">- (ADRPerson * _Nullable)findPerson:(<span class="built_in">NSString</span> * _Nonnull)name;</span><br><span class="line"><span class="comment">// 桥接为 Swift：func findPerson(_ name: String) -&gt; ADRPerson?</span></span><br></pre></td></tr></table></figure>
+
+<p>更推荐的做法是用 <code>NS_ASSUME_NONNULL_BEGIN</code> &#x2F; <code>NS_ASSUME_NONNULL_END</code> 将整份头文件默认设为非空，仅对少数允许为空的类型标注 <code>_Nullable</code>。</p>
+<h3 id="5-2-命名与参数标签映射（NS-SWIFT-NAME）"><a href="#5-2-命名与参数标签映射（NS-SWIFT-NAME）" class="headerlink" title="5.2 命名与参数标签映射（NS_SWIFT_NAME）"></a>5.2 命名与参数标签映射（<code>NS_SWIFT_NAME</code>）</h3><p>Objective-C 采用交错参数名风格（<code>findGiven:family:</code>），而 Swift 采用带标签的命名参数风格（<code>find(given:family:)</code>）。在 Objective-C 声明末尾添加 <code>NS_SWIFT_NAME(...)</code> 即可无痛重塑 Swift 侧签名：</p>
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">- (ADRPerson *)findGiven:(<span class="built_in">NSString</span> *)given family:(<span class="built_in">NSString</span> *)family</span><br><span class="line">    <span class="built_in">NS_SWIFT_NAME</span>(find(given:family:));</span><br><span class="line"></span><br><span class="line">- (<span class="built_in">NSString</span> *)getFullName</span><br><span class="line">    <span class="built_in">NS_SWIFT_NAME</span>(fullName());</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-3-泛型容器类型桥接（Lightweight-Generics）"><a href="#5-3-泛型容器类型桥接（Lightweight-Generics）" class="headerlink" title="5.3 泛型容器类型桥接（Lightweight Generics）"></a>5.3 泛型容器类型桥接（Lightweight Generics）</h3><p>Objective-C 的 <code>NSArray *</code>、<code>NSDictionary *</code> 等容器默认可装入任意 <code>NSObject</code> 子类，直接桥接到 Swift 会退化为 <code>[Any]</code> 或 <code>[AnyHashable: Any]</code>。在 Objective-C 头文件中用尖括号标注轻量级泛型参数，即可获得强类型 Swift 集合：</p>
+<table>
+<thead>
+<tr>
+<th align="left">Objective-C 类型声明</th>
+<th align="left">桥接后的 Swift 类型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>id</code></td>
+<td align="left"><code>Any</code></td>
+</tr>
+<tr>
+<td align="left"><code>NSArray *</code></td>
+<td align="left"><code>[Any]</code></td>
+</tr>
+<tr>
+<td align="left"><code>NSArray&lt;NSString *&gt; *</code></td>
+<td align="left"><code>[String]</code></td>
+</tr>
+<tr>
+<td align="left"><code>NSDictionary *</code></td>
+<td align="left"><code>[AnyHashable: Any]</code></td>
+</tr>
+<tr>
+<td align="left"><code>NSDictionary&lt;NSString *, id&gt; *</code></td>
+<td align="left"><code>[String: Any]</code></td>
+</tr>
+<tr>
+<td align="left"><code>NSSet&lt;NSString *&gt; *</code></td>
+<td align="left"><code>Set&lt;String&gt;</code></td>
+</tr>
+</tbody></table>
+<p>综合三项注解后，面向 Objective-C 与 Swift 双端友好的最终头文件形态如下：</p>
+<figure class="highlight objc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#import <span class="string">&lt;Foundation/Foundation.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="built_in">NS_ASSUME_NONNULL_BEGIN</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">@interface</span> <span class="title">ADRPerson</span> : <span class="title">NSObject</span></span></span><br><span class="line"><span class="keyword">@property</span>(<span class="keyword">strong</span>, <span class="keyword">nonatomic</span>) <span class="built_in">NSString</span> *givenName;</span><br><span class="line"><span class="keyword">@property</span>(<span class="keyword">strong</span>, <span class="keyword">nonatomic</span>) <span class="built_in">NSString</span> *familyName;</span><br><span class="line"><span class="keyword">@property</span>(<span class="keyword">strong</span>, <span class="keyword">nonatomic</span>) <span class="built_in">NSString</span> *nickname;</span><br><span class="line">- (<span class="built_in">NSString</span> *)getFullName <span class="built_in">NS_SWIFT_NAME</span>(fullName());</span><br><span class="line"><span class="keyword">@end</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">NS_ASSUME_NONNULL_END</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="6-核心要点"><a href="#6-核心要点" class="headerlink" title="6. 核心要点"></a>6. 核心要点</h2><ul>
+<li><strong>善用 Objective-C 原生封装替代 Pimpl</strong>：在公共 <code>.h</code> 中只暴露 <code>@property</code>（配合两到三字母大写前缀避免命名冲突），把成员变量与私有方法放进 <code>.m</code> 的 <code>@implementation</code> 或匿名 Class Extension 中，彻底从头文件抹去实现细节。</li>
+<li><strong>单向隔离语言边界</strong>：若提供纯 C++ API，则 <code>.h</code> 保持纯 C++，在 <code>.mm</code> 中借助 <code>#ifdef __OBJC__</code> 封装 Objective-C 调用；若提供 Objective-C API，则 <code>.h</code> 保持纯 Objective-C，用外观模式在 <code>.mm</code> 中包裹 C++ 对象。</li>
+<li><strong>严守 Objective-C++ 混编规则</strong>：不能跨语言继承，不能把 Objective-C 放进 <code>namespace</code>，按边界配对 <code>BOOL</code>&#x2F;<code>bool</code> 与 <code>nil</code>&#x2F;<code>nullptr</code>；将 <code>NSString *</code> 转为 <code>std::string</code> 前必须判 <code>nil</code>。</li>
+<li><strong>用三大注解打磨 Swift 桥接体验</strong>：在 Objective-C 头文件中使用 <code>NS_ASSUME_NONNULL_BEGIN/END</code> 与 <code>_Nullable</code> 明确 Optional 语义，用 <code>NS_SWIFT_NAME</code> 优化方法与参数标签，并用轻量级泛型（如 <code>NSArray&lt;NSString *&gt; *</code>）保留强类型集合映射。</li>
+</ul>
+
+  </div>
+
+  
+  <div class="about" data-pagefind-ignore>
+    <h2>About this Post</h2>
+    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
+    
+    <p class="tags">
+      <i class="bi bi-tags icon"></i>
+      
+      <a href="/tags/cpp/" class="tag">#C++</a>
+      
+      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
+      
+      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
+      
+    </p>
+    
+    
+  </div>
+  
+
+  <div class="container post-prev-next" data-pagefind-ignore>
+    
+    <a href="/reading/adc-14/" class="next">
+      <div class="text">
+        <p class="label">Next</p>
+        <h3 class="title">读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展</h3>
+      </div>
+    </a>
+    
+    
+    <a href="/reading/adc-12-2/" class="prev">
+      <div class="text">
+        <p class="label">Previous</p>
+        <h3 class="title">读书笔记---API Design for C++(十二-2)：可测试代码、契约编程与自动化工具</h3>
+      </div>
+    </a>
+    
+  </div>
+
+  
+    
+  
+</article>
+
+
+    </main>
+    <footer>
+  <div class="inner">
+    <div class="links">
+      
+      <div class="group">
+        <h2 class="title">Blog</h2>
+        
+        <a href="/" class="item">主页</a>
+        
+        <a href="/archives" class="item">文档</a>
+        
+        <a href="/tags" class="item">标签</a>
+        
+        <a href="/categories" class="item">分类</a>
+        
+      </div>
+      
+      <div class="group">
+        <h2 class="title">Source Code</h2>
+        
+        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
+        
+      </div>
+      
+    </div>
+    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
+    
+    
+      <br>
+      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
+        <label>
+          <input type="radio" value="light">
+          <span>Light</span>
+        </label>
+        <label>
+          <input type="radio" value="dark">
+          <span>Dark</span>
+        </label>
+        <label>
+          <input type="radio" value="auto">
+          <span>Auto</span>
+        </label>
+      </div>
+    
+  </div>
+</footer>
+
+
+    
+<script src="/js/main.js"></script>
+
+
+    
+
+    
+    
+<script src="/js/scroll-reveal.js"></script>
+
+    
+
+    
+  <!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
