@@ -1,207 +1,157 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head prefix="og: https://ogp.me/ns#">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+<head>
   
-  <title>读书笔记---Effective Modern C++(五)：条款26 避免在万能引用上重载 - 陈某人的个人空间</title>
-  
-    <link rel="shortcut icon" href="/favicon.png">
-  
-  
-  <link rel='manifest' href='/manifest.json'>
-  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>读书笔记---Effective Modern C++(五)：条款26 避免在万能引用上重载 - 陈某人的个人空间</title>
+<meta name="description" content="条款26：避免在万能引用上重载 万能引用参数在重载决议里非常“贪婪”，几乎对什么实参都能形成精确匹配，很容易把本来想调别的重载的调用劫持过去；完美转发构造函数更是重灾区。 1. 从一个看似合理的优化说起 假设有一个记录日志并把名字加进全局集合的函数： 看看三次调用的开销： 为了消…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
 
-  <meta name="description" content="条款26：避免在万能引用上重载万能引用参数在重载决议里非常“贪婪”，几乎对什么实参都能形成精确匹配，很容易把本来想调别的重载的调用劫持过去；完美转发构造函数更是重灾区。 1. 从一个看似合理的优化说起假设有一个记录日志并把名字加进全局集合的函数： 12345678std::multiset&lt;std::string&gt; names;void logAndAdd(const std::str">
-<meta property="og:type" content="article">
-<meta property="og:title" content="读书笔记---Effective Modern C++(五)：条款26 避免在万能引用上重载">
-<meta property="og:url" content="https://crazera-yi.github.io/reading/emc-5-26/index.html">
-<meta property="og:site_name" content="陈某人的个人空间">
-<meta property="og:description" content="条款26：避免在万能引用上重载万能引用参数在重载决议里非常“贪婪”，几乎对什么实参都能形成精确匹配，很容易把本来想调别的重载的调用劫持过去；完美转发构造函数更是重灾区。 1. 从一个看似合理的优化说起假设有一个记录日志并把名字加进全局集合的函数： 12345678std::multiset&lt;std::string&gt; names;void logAndAdd(const std::str">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-11-23T04:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-23T13:44:30.941Z">
-<meta property="article:author" content="crazera">
-<meta property="article:tag" content="C++">
-<meta property="article:tag" content="现代C++">
-<meta property="article:tag" content="读书笔记">
-<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <script>window.ThemeCupertino = {}</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
 
-  <link rel="preconnect" href="https://rsms.me/">
-  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
-
-  
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
-
-  
-
-  
-<link rel="stylesheet" href="/css/var.css">
-
-  
-<link rel="stylesheet" href="/css/main.css">
-
-  
-<link rel="stylesheet" href="/css/typography.css">
-
-  
-<link rel="stylesheet" href="/css/code-highlighting.css">
+<link rel="stylesheet" href="/css/style.css" />
 
 
-  
-  
-<link rel="stylesheet" href="/css/components/card.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/button.css">
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/badge.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/utilities.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/carousel.css">
-
-  
-  
-  <script>ThemeCupertino['_calloutStyles'] = `
-<link rel="stylesheet" href="/css/components/callout.css">
-`</script>
-  
-<script src="/js/components/callout.js"></script>
-
-  
-
-  
-<link rel="stylesheet" href="/css/nav.css">
-
-  
-<link rel="stylesheet" href="/css/paginator.css">
-
-  
-<link rel="stylesheet" href="/css/footer.css">
-
-  
-<link rel="stylesheet" href="/css/post-list.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/toc.css">
-
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/post.css">
-
-  
-  
-  
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/scroll-reveal.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/view-transition.css">
-
-  
-  
-
-  
-<script src="/js/head.js"></script>
-
-  
 <meta name="generator" content="Hexo 8.1.2"></head>
-
-  <body
-    data-color-scheme="auto"
-    data-uppercase-categories="true"
-    
-    data-config-root="/"
-    
-    data-toc="true"
-    data-toc-max-depth="2"
-    
-    
-    
-    data-scroll-reveal-disappear="false"
-    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
-    
-    data-nav-blur-gradient="false"
-    
-    data-background-image
-    
-    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
-  >
-    
-<script src="/js/body-top.js"></script>
-
-    <a href="#main-content" id="skip-to-content">Skip to content</a>
-    
-
-<nav id="theme-nav">
-  <div class="inner">
-    <a class="title" href="/">博客</a>
-    <div class="nav-arrow"></div>
-    <div class="nav-items">
-      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
-
-      
-      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
-      
-      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
-      
-    </div>
-  </div>
-</nav>
-
-    <main id="main-content" data-pagefind-body>
-      
-<article class="post">
+<body class="is-post" data-current-color-scheme="light">
   
-  <div class="meta">
-    
-    <div class="categories text-uppercase">
-    
-      <a href="/categories/reading/">阅读</a>
-    
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
     </div>
-    
-
-    
-    <time class="date" datetime="2026-11-23T12:00:00+08:00">
-      November 23, 2026
-    </time>
-    
-
-    <h1 class="title" data-pagefind-meta="title">读书笔记---Effective Modern C++(五)：条款26 避免在万能引用上重载</h1>
   </div>
 
-  <div class="content">
-    <h1 id="条款26：避免在万能引用上重载"><a href="#条款26：避免在万能引用上重载" class="headerlink" title="条款26：避免在万能引用上重载"></a>条款26：避免在万能引用上重载</h1><p>万能引用参数在重载决议里非常“贪婪”，几乎对什么实参都能形成精确匹配，很容易把本来想调别的重载的调用劫持过去；完美转发构造函数更是重灾区。</p>
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/reading/">阅读</a>
+          
+        </nav>
+
+        <h1 class="article-title">读书笔记---Effective Modern C++(五)：条款26 避免在万能引用上重载</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-11-23T04:00:00.000Z">2026-11-23</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>846 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 3 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/cpp/">#C++</a>
+            
+              <a class="ms-tag" href="/tags/moderncpp/">#现代C++</a>
+            
+              <a class="ms-tag" href="/tags/readingnote/">#读书笔记</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9D%A1%E6%AC%BE26%EF%BC%9A%E9%81%BF%E5%85%8D%E5%9C%A8%E4%B8%87%E8%83%BD%E5%BC%95%E7%94%A8%E4%B8%8A%E9%87%8D%E8%BD%BD"><span class="toc-text">条款26：避免在万能引用上重载</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%BB%8E%E4%B8%80%E4%B8%AA%E7%9C%8B%E4%BC%BC%E5%90%88%E7%90%86%E7%9A%84%E4%BC%98%E5%8C%96%E8%AF%B4%E8%B5%B7"><span class="toc-text">1. 从一个看似合理的优化说起</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B8%80%E6%97%A6%E5%8A%A0%E4%B8%8A%E9%87%8D%E8%BD%BD%EF%BC%8C%E9%97%AE%E9%A2%98%E5%B0%B1%E6%9D%A5%E4%BA%86"><span class="toc-text">2. 一旦加上重载，问题就来了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%8C%E7%BE%8E%E8%BD%AC%E5%8F%91%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0%E6%98%AF%E9%87%8D%E7%81%BE%E5%8C%BA"><span class="toc-text">3. 完美转发构造函数是重灾区</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%AF%B9%E7%BB%A7%E6%89%BF%E4%BD%93%E7%B3%BB%E7%9A%84%E7%A0%B4%E5%9D%8F"><span class="toc-text">4. 对继承体系的破坏</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%AE%B0%E4%BD%8F"><span class="toc-text">5. 记住</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="条款26：避免在万能引用上重载"><a href="#条款26：避免在万能引用上重载" class="headerlink" title="条款26：避免在万能引用上重载"></a>条款26：避免在万能引用上重载</h1><p>万能引用参数在重载决议里非常“贪婪”，几乎对什么实参都能形成精确匹配，很容易把本来想调别的重载的调用劫持过去；完美转发构造函数更是重灾区。</p>
 <h2 id="1-从一个看似合理的优化说起"><a href="#1-从一个看似合理的优化说起" class="headerlink" title="1. 从一个看似合理的优化说起"></a>1. 从一个看似合理的优化说起</h2><p>假设有一个记录日志并把名字加进全局集合的函数：</p>
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">std::multiset&lt;std::string&gt; names;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">logAndAdd</span><span class="params">(<span class="type">const</span> std::string&amp; name)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">  <span class="keyword">auto</span> now = std::chrono::system_clock::<span class="built_in">now</span>();</span><br><span class="line">  <span class="built_in">log</span>(now, <span class="string">&quot;logAndAdd&quot;</span>);</span><br><span class="line">  names.<span class="built_in">emplace</span>(name);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
@@ -259,116 +209,177 @@
 <li>完美转发构造函数问题尤其严重：对于非 <code>const</code> 左值，它通常比拷贝构造函数匹配得更好；而且它还会劫持派生类对基类拷贝和移动构造函数的调用。</li>
 </ul>
 
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/python/tutorial-8/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">python教程(八)---类</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/reading/emc-5-25/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">读书笔记---Effective Modern C++(五)：条款25 move 与 forward 的使用场景</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 阅读</h2>
+            <a class="ms-link-chevron" href="/categories/reading/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/reading/adc-15-2/">
+                <time class="ms-post-date" datetime="2026-12-18T10:00:00.000Z">2026-12-18</time>
+                <span class="ms-post-title">读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/reading/adc-15-1/">
+                <time class="ms-post-date" datetime="2026-12-18T04:00:00.000Z">2026-12-18</time>
+                <span class="ms-post-title">读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/reading/adc-14/">
+                <time class="ms-post-date" datetime="2026-12-17T10:00:00.000Z">2026-12-17</time>
+                <span class="ms-post-title">读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/reading/adc-13/">
+                <time class="ms-post-date" datetime="2026-12-17T04:00:00.000Z">2026-12-17</time>
+                <span class="ms-post-title">读书笔记---API Design for C++(十三)：Objective-C 与 Swift 互操作</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9D%A1%E6%AC%BE26%EF%BC%9A%E9%81%BF%E5%85%8D%E5%9C%A8%E4%B8%87%E8%83%BD%E5%BC%95%E7%94%A8%E4%B8%8A%E9%87%8D%E8%BD%BD"><span class="toc-text">条款26：避免在万能引用上重载</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%BB%8E%E4%B8%80%E4%B8%AA%E7%9C%8B%E4%BC%BC%E5%90%88%E7%90%86%E7%9A%84%E4%BC%98%E5%8C%96%E8%AF%B4%E8%B5%B7"><span class="toc-text">1. 从一个看似合理的优化说起</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B8%80%E6%97%A6%E5%8A%A0%E4%B8%8A%E9%87%8D%E8%BD%BD%EF%BC%8C%E9%97%AE%E9%A2%98%E5%B0%B1%E6%9D%A5%E4%BA%86"><span class="toc-text">2. 一旦加上重载，问题就来了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%8C%E7%BE%8E%E8%BD%AC%E5%8F%91%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0%E6%98%AF%E9%87%8D%E7%81%BE%E5%8C%BA"><span class="toc-text">3. 完美转发构造函数是重灾区</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%AF%B9%E7%BB%A7%E6%89%BF%E4%BD%93%E7%B3%BB%E7%9A%84%E7%A0%B4%E5%9D%8F"><span class="toc-text">4. 对继承体系的破坏</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%AE%B0%E4%BD%8F"><span class="toc-text">5. 记住</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
   </div>
+</div>
+
+  </main>
 
   
-  <div class="about" data-pagefind-ignore>
-    <h2>About this Post</h2>
-    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
-    
-    <p class="tags">
-      <i class="bi bi-tags icon"></i>
-      
-      <a href="/tags/cpp/" class="tag">#C++</a>
-      
-      <a href="/tags/moderncpp/" class="tag">#现代C++</a>
-      
-      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
-      
-    </p>
-    
-    
-  </div>
-  
-
-  <div class="container post-prev-next" data-pagefind-ignore>
-    
-    <a href="/python/tutorial-8/" class="next">
-      <div class="text">
-        <p class="label">Next</p>
-        <h3 class="title">python教程(八)---类</h3>
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
       </div>
-    </a>
-    
-    
-    <a href="/reading/emc-5-25/" class="prev">
-      <div class="text">
-        <p class="label">Previous</p>
-        <h3 class="title">读书笔记---Effective Modern C++(五)：条款25 move 与 forward 的使用场景</h3>
-      </div>
-    </a>
-    
-  </div>
 
-  
-    
-  
-</article>
-
-
-    </main>
-    <footer>
-  <div class="inner">
-    <div class="links">
-      
-      <div class="group">
-        <h2 class="title">Blog</h2>
-        
-        <a href="/" class="item">主页</a>
-        
-        <a href="/archives" class="item">文档</a>
-        
-        <a href="/tags" class="item">标签</a>
-        
-        <a href="/categories" class="item">分类</a>
-        
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (8)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (5)</a></li>
+          
+        </ul>
       </div>
-      
-      <div class="group">
-        <h2 class="title">Source Code</h2>
-        
-        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
-        
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
       </div>
-      
     </div>
-    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
-    
-    
-      <br>
-      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
-        <label>
-          <input type="radio" value="light">
-          <span>Light</span>
-        </label>
-        <label>
-          <input type="radio" value="dark">
-          <span>Dark</span>
-        </label>
-        <label>
-          <input type="radio" value="auto">
-          <span>Auto</span>
-        </label>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
       </div>
-    
+    </div>
   </div>
 </footer>
 
 
-    
-<script src="/js/main.js"></script>
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 122 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
 
+  
 
-    
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
 
-    
-    
-<script src="/js/scroll-reveal.js"></script>
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
 
-    
-
-    
-  <!-- hexo injector body_end start -->
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
 <style>
   .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
   .mermaid svg { max-width: 100%; height: auto; }

@@ -1,207 +1,157 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head prefix="og: https://ogp.me/ns#">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+<head>
   
-  <title>Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充） - 陈某人的个人空间</title>
-  
-    <link rel="shortcut icon" href="/favicon.png">
-  
-  
-  <link rel='manifest' href='/manifest.json'>
-  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充） - 陈某人的个人空间</title>
+<meta name="description" content="曲线图基础：数据、样式、符号与填充 引言 QwtPlotCurve 是 QwtPlot 里出场率最高的图元。别被名字里的 “Curve” 骗了——它不仅能画折线图，只要切换 setStyle() 和符号配置， 柱针图（Sticks）、阶梯图（Steps）、海量点云（Dots）、散…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
 
-  <meta name="description" content="曲线图基础：数据、样式、符号与填充引言QwtPlotCurve 是 QwtPlot 里出场率最高的图元。别被名字里的 “Curve” 骗了——它不仅能画折线图，只要切换 setStyle() 和符号配置，柱针图（Sticks）、阶梯图（Steps）、海量点云（Dots）、散点图（NoCurve + Symbol）、面积填充图全都由它一手包办。而且它绘制的是参数曲线，不要求 x 或 y 单调递增。">
-<meta property="og:type" content="article">
-<meta property="og:title" content="Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充）">
-<meta property="og:url" content="https://crazera-yi.github.io/qt/qwt-04/index.html">
-<meta property="og:site_name" content="陈某人的个人空间">
-<meta property="og:description" content="曲线图基础：数据、样式、符号与填充引言QwtPlotCurve 是 QwtPlot 里出场率最高的图元。别被名字里的 “Curve” 骗了——它不仅能画折线图，只要切换 setStyle() 和符号配置，柱针图（Sticks）、阶梯图（Steps）、海量点云（Dots）、散点图（NoCurve + Symbol）、面积填充图全都由它一手包办。而且它绘制的是参数曲线，不要求 x 或 y 单调递增。">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-12-02T04:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-03T05:22:52.321Z">
-<meta property="article:author" content="crazera">
-<meta property="article:tag" content="C++">
-<meta property="article:tag" content="Qt">
-<meta property="article:tag" content="Qwt">
-<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <script>window.ThemeCupertino = {}</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
 
-  <link rel="preconnect" href="https://rsms.me/">
-  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
-
-  
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
-
-  
-
-  
-<link rel="stylesheet" href="/css/var.css">
-
-  
-<link rel="stylesheet" href="/css/main.css">
-
-  
-<link rel="stylesheet" href="/css/typography.css">
-
-  
-<link rel="stylesheet" href="/css/code-highlighting.css">
+<link rel="stylesheet" href="/css/style.css" />
 
 
-  
-  
-<link rel="stylesheet" href="/css/components/card.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/button.css">
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/badge.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/utilities.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/carousel.css">
-
-  
-  
-  <script>ThemeCupertino['_calloutStyles'] = `
-<link rel="stylesheet" href="/css/components/callout.css">
-`</script>
-  
-<script src="/js/components/callout.js"></script>
-
-  
-
-  
-<link rel="stylesheet" href="/css/nav.css">
-
-  
-<link rel="stylesheet" href="/css/paginator.css">
-
-  
-<link rel="stylesheet" href="/css/footer.css">
-
-  
-<link rel="stylesheet" href="/css/post-list.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/toc.css">
-
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/post.css">
-
-  
-  
-  
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/scroll-reveal.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/view-transition.css">
-
-  
-  
-
-  
-<script src="/js/head.js"></script>
-
-  
 <meta name="generator" content="Hexo 8.1.2"></head>
-
-  <body
-    data-color-scheme="auto"
-    data-uppercase-categories="true"
-    
-    data-config-root="/"
-    
-    data-toc="true"
-    data-toc-max-depth="2"
-    
-    
-    
-    data-scroll-reveal-disappear="false"
-    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
-    
-    data-nav-blur-gradient="false"
-    
-    data-background-image
-    
-    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
-  >
-    
-<script src="/js/body-top.js"></script>
-
-    <a href="#main-content" id="skip-to-content">Skip to content</a>
-    
-
-<nav id="theme-nav">
-  <div class="inner">
-    <a class="title" href="/">博客</a>
-    <div class="nav-arrow"></div>
-    <div class="nav-items">
-      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
-
-      
-      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
-      
-      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
-      
-    </div>
-  </div>
-</nav>
-
-    <main id="main-content" data-pagefind-body>
-      
-<article class="post">
+<body class="is-post" data-current-color-scheme="light">
   
-  <div class="meta">
-    
-    <div class="categories text-uppercase">
-    
-      <a href="/categories/qt/">Qt</a>
-    
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
     </div>
-    
-
-    
-    <time class="date" datetime="2026-12-02T12:00:00+08:00">
-      December 2, 2026
-    </time>
-    
-
-    <h1 class="title" data-pagefind-meta="title">Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充）</h1>
   </div>
 
-  <div class="content">
-    <h1 id="曲线图基础：数据、样式、符号与填充"><a href="#曲线图基础：数据、样式、符号与填充" class="headerlink" title="曲线图基础：数据、样式、符号与填充"></a>曲线图基础：数据、样式、符号与填充</h1><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p><code>QwtPlotCurve</code> 是 <code>QwtPlot</code> 里出场率最高的图元。别被名字里的 “Curve” 骗了——它不仅能画折线图，只要切换 <code>setStyle()</code> 和符号配置，<strong>柱针图（Sticks）、阶梯图（Steps）、海量点云（Dots）、散点图（NoCurve + Symbol）、面积填充图</strong>全都由它一手包办。而且它绘制的是<strong>参数曲线</strong>，不要求 <code>x</code> 或 <code>y</code> 单调递增。</p>
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/qt/">Qt</a>
+          
+        </nav>
+
+        <h1 class="article-title">Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充）</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-02T04:00:00.000Z">2026-12-02</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.2k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 4 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/cpp/">#C++</a>
+            
+              <a class="ms-tag" href="/tags/Qwt/">#Qwt</a>
+            
+              <a class="ms-tag" href="/tags/Qt/">#Qt</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9B%B2%E7%BA%BF%E5%9B%BE%E5%9F%BA%E7%A1%80%EF%BC%9A%E6%95%B0%E6%8D%AE%E3%80%81%E6%A0%B7%E5%BC%8F%E3%80%81%E7%AC%A6%E5%8F%B7%E4%B8%8E%E5%A1%AB%E5%85%85"><span class="toc-text">曲线图基础：数据、样式、符号与填充</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E8%A8%80"><span class="toc-text">引言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%90%91%E6%9B%B2%E7%BA%BF%E4%BC%A0%E5%85%A5%E6%95%B0%E6%8D%AE%EF%BC%9AsetSamples-vs-setRawSamples"><span class="toc-text">1. 向曲线传入数据：setSamples() vs setRawSamples()</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-setSamples-%EF%BC%88%E9%BB%98%E8%AE%A4%E6%8E%A8%E8%8D%90%EF%BC%8C%E5%86%85%E9%83%A8%E6%B7%B1%E6%8B%B7%E8%B4%9D%EF%BC%89"><span class="toc-text">1.1 setSamples()（默认推荐，内部深拷贝）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-setRawSamples-%EF%BC%88%E9%9B%B6%E6%8B%B7%E8%B4%9D%E7%9B%B4%E6%8E%A5%E5%BC%95%E7%94%A8%E5%A4%96%E9%83%A8%E5%86%85%E5%AD%98%EF%BC%89"><span class="toc-text">1.2 setRawSamples()（零拷贝直接引用外部内存）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%BA%94%E7%A7%8D%E6%9B%B2%E7%BA%BF%E6%A0%B7%E5%BC%8F%EF%BC%88QwtPlotCurve-CurveStyle%EF%BC%89"><span class="toc-text">2. 五种曲线样式（QwtPlotCurve::CurveStyle）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E9%92%88%E7%8A%B6%E5%9B%BE%EF%BC%88Sticks%EF%BC%89%E2%80%94%E2%80%94-%E5%8E%9F%E4%B9%A6%E7%AC%94%E8%AF%AF%E5%8B%98%E8%AF%AF"><span class="toc-text">2.1 针状图（Sticks）—— 原书笔误勘误</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E9%98%B6%E6%A2%AF%E5%9B%BE%EF%BC%88Steps%EF%BC%89%E4%B8%8E-Inverted-%E5%B1%9E%E6%80%A7%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-text">2.2 阶梯图（Steps）与 Inverted 属性的区别</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E7%82%B9%E4%BA%91%E5%9B%BE%EF%BC%88Dots%EF%BC%89%E4%B8%8E%E5%8D%8A%E9%80%8F%E6%98%8E-Alpha-%E6%B7%B7%E5%90%88"><span class="toc-text">2.3 点云图（Dots）与半透明 Alpha 混合</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%95%B0%E6%8D%AE%E7%82%B9%E7%AC%A6%E5%8F%B7%EF%BC%88QwtSymbol%EF%BC%89"><span class="toc-text">3. 数据点符号（QwtSymbol）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%86%85%E7%BD%AE%E5%BD%A2%E7%8A%B6%E4%B8%8E%E5%B0%BA%E5%AF%B8%E8%AE%BE%E7%BD%AE"><span class="toc-text">3.1 内置形状与尺寸设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E8%87%AA%E5%AE%9A%E4%B9%89%E7%9F%A2%E9%87%8F%E8%B7%AF%E5%BE%84%EF%BC%88QwtSymbol-Path%EF%BC%89"><span class="toc-text">3.2 自定义矢量路径（QwtSymbol::Path）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-SVG%E7%AC%A6%E5%8F%B7%E4%B8%8E%E4%BD%8D%E5%9B%BE%E7%AC%A6%E5%8F%B7-%E9%94%9A%E7%82%B9%E5%AF%B9%E9%BD%90%EF%BC%88setPinPoint%EF%BC%89"><span class="toc-text">3.3 SVG符号与位图符号 + 锚点对齐（setPinPoint）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%9B%B2%E7%BA%BF%E4%B8%8B%E6%96%B9%E5%A1%AB%E5%85%85%EF%BC%88Filled-Curves%EF%BC%89"><span class="toc-text">4. 曲线下方填充（Filled Curves）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E6%9B%B2%E7%BA%BF%E7%9A%84%E5%9B%BE%E4%BE%8B%E9%A1%B9%E5%AE%9A%E5%88%B6%E4%B8%8E%E8%B0%83%E7%94%A8%E9%A1%BA%E5%BA%8F%E9%99%B7%E9%98%B1"><span class="toc-text">5. 曲线的图例项定制与调用顺序陷阱</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="曲线图基础：数据、样式、符号与填充"><a href="#曲线图基础：数据、样式、符号与填充" class="headerlink" title="曲线图基础：数据、样式、符号与填充"></a>曲线图基础：数据、样式、符号与填充</h1><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p><code>QwtPlotCurve</code> 是 <code>QwtPlot</code> 里出场率最高的图元。别被名字里的 “Curve” 骗了——它不仅能画折线图，只要切换 <code>setStyle()</code> 和符号配置，<strong>柱针图（Sticks）、阶梯图（Steps）、海量点云（Dots）、散点图（NoCurve + Symbol）、面积填充图</strong>全都由它一手包办。而且它绘制的是<strong>参数曲线</strong>，不要求 <code>x</code> 或 <code>y</code> 单调递增。</p>
 <hr>
 <h2 id="1-向曲线传入数据：setSamples-vs-setRawSamples"><a href="#1-向曲线传入数据：setSamples-vs-setRawSamples" class="headerlink" title="1. 向曲线传入数据：setSamples() vs setRawSamples()"></a>1. 向曲线传入数据：<code>setSamples()</code> vs <code>setRawSamples()</code></h2><p><code>QwtPlotCurve</code> 底层使用 <code>QwtSeriesStore&lt;QPointF&gt;</code> 存储数据，提供两种截然不同的传参策略：<strong>深拷贝（安全）<strong>与</strong>零拷贝（省内存但有生命周期风险）</strong>。</p>
 <h3 id="1-1-setSamples-（默认推荐，内部深拷贝）"><a href="#1-1-setSamples-（默认推荐，内部深拷贝）" class="headerlink" title="1.1 setSamples()（默认推荐，内部深拷贝）"></a>1.1 <code>setSamples()</code>（默认推荐，内部深拷贝）</h3><p>支持 <code>QVector&lt;double&gt;</code> &#x2F; <code>QVector&lt;float&gt;</code>、<code>QVector&lt;QPointF&gt;</code>，也支持直接传入 <code>std::vector</code> 或 C 数组的裸指针：</p>
@@ -298,116 +248,177 @@
 <h2 id="5-曲线的图例项定制与调用顺序陷阱"><a href="#5-曲线的图例项定制与调用顺序陷阱" class="headerlink" title="5. 曲线的图例项定制与调用顺序陷阱"></a>5. 曲线的图例项定制与调用顺序陷阱</h2><p>每条 <code>QwtPlotCurve</code> 都会自动向图例提供一个小图标和由 <code>setTitle()</code> 指定的文字。默认图例只画一个小色块，可以通过 <code>setLegendAttribute()</code> 让图例同时画出线条和符号：</p>
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">curve-&gt;<span class="built_in">setTitle</span>(<span class="string">&quot;Line 1&quot;</span>);</span><br><span class="line">curve-&gt;<span class="built_in">setLegendAttribute</span>(QwtPlotCurve::LegendShowLine, <span class="literal">true</span>);</span><br><span class="line">curve-&gt;<span class="built_in">setLegendAttribute</span>(QwtPlotCurve::LegendShowSymbol, <span class="literal">true</span>);</span><br><span class="line"></span><br><span class="line">QwtSymbol *symbol = <span class="keyword">new</span> <span class="built_in">QwtSymbol</span>(QwtSymbol::Rect);</span><br><span class="line">symbol-&gt;<span class="built_in">setSize</span>(<span class="number">6</span>);</span><br><span class="line">symbol-&gt;<span class="built_in">setPen</span>(<span class="built_in">QColor</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="number">160</span>), <span class="number">1</span>);</span><br><span class="line">symbol-&gt;<span class="built_in">setBrush</span>(<span class="built_in">QColor</span>(<span class="number">160</span>, <span class="number">200</span>, <span class="number">255</span>));</span><br><span class="line">curve-&gt;<span class="built_in">setSymbol</span>(symbol);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 统一图例图标尺寸，防止不同大小的 Symbol 导致多行图例文字参差不齐</span></span><br><span class="line">curve-&gt;<span class="built_in">setLegendIconSize</span>(<span class="built_in">QSize</span>(<span class="number">30</span>, <span class="number">16</span>));</span><br></pre></td></tr></table></figure>
 
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/reading/emc-7-37/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">读书笔记---Effective Modern C++(七)：条款37 使 std::thread 在所有路径上都不可 join</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/reading/emc-7-36/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">读书笔记---Effective Modern C++(七)：条款36 如果异步是必要的，请指定 std::launch::async</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · Qt</h2>
+            <a class="ms-link-chevron" href="/categories/qt/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/qt/qwt-03/">
+                <time class="ms-post-date" datetime="2026-12-01T04:00:00.000Z">2026-12-01</time>
+                <span class="ms-post-title">Qwt入门教程(三)---QwtPlot 核心架构与底层机制</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/reading/qwt-02/">
+                <time class="ms-post-date" datetime="2026-11-27T14:00:00.000Z">2026-11-27</time>
+                <span class="ms-post-title">Qwt教程(二) --- 第一个交互式图表</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/qt/qwt-01/">
+                <time class="ms-post-date" datetime="2026-11-27T04:00:00.000Z">2026-11-27</time>
+                <span class="ms-post-title">Qwt环境配置教程</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/qt/qt-proj-1/">
+                <time class="ms-post-date" datetime="2026-11-12T04:00:00.000Z">2026-11-12</time>
+                <span class="ms-post-title">图片贴合地图的实现</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9B%B2%E7%BA%BF%E5%9B%BE%E5%9F%BA%E7%A1%80%EF%BC%9A%E6%95%B0%E6%8D%AE%E3%80%81%E6%A0%B7%E5%BC%8F%E3%80%81%E7%AC%A6%E5%8F%B7%E4%B8%8E%E5%A1%AB%E5%85%85"><span class="toc-text">曲线图基础：数据、样式、符号与填充</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E8%A8%80"><span class="toc-text">引言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%90%91%E6%9B%B2%E7%BA%BF%E4%BC%A0%E5%85%A5%E6%95%B0%E6%8D%AE%EF%BC%9AsetSamples-vs-setRawSamples"><span class="toc-text">1. 向曲线传入数据：setSamples() vs setRawSamples()</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-setSamples-%EF%BC%88%E9%BB%98%E8%AE%A4%E6%8E%A8%E8%8D%90%EF%BC%8C%E5%86%85%E9%83%A8%E6%B7%B1%E6%8B%B7%E8%B4%9D%EF%BC%89"><span class="toc-text">1.1 setSamples()（默认推荐，内部深拷贝）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-setRawSamples-%EF%BC%88%E9%9B%B6%E6%8B%B7%E8%B4%9D%E7%9B%B4%E6%8E%A5%E5%BC%95%E7%94%A8%E5%A4%96%E9%83%A8%E5%86%85%E5%AD%98%EF%BC%89"><span class="toc-text">1.2 setRawSamples()（零拷贝直接引用外部内存）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%BA%94%E7%A7%8D%E6%9B%B2%E7%BA%BF%E6%A0%B7%E5%BC%8F%EF%BC%88QwtPlotCurve-CurveStyle%EF%BC%89"><span class="toc-text">2. 五种曲线样式（QwtPlotCurve::CurveStyle）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E9%92%88%E7%8A%B6%E5%9B%BE%EF%BC%88Sticks%EF%BC%89%E2%80%94%E2%80%94-%E5%8E%9F%E4%B9%A6%E7%AC%94%E8%AF%AF%E5%8B%98%E8%AF%AF"><span class="toc-text">2.1 针状图（Sticks）—— 原书笔误勘误</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E9%98%B6%E6%A2%AF%E5%9B%BE%EF%BC%88Steps%EF%BC%89%E4%B8%8E-Inverted-%E5%B1%9E%E6%80%A7%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-text">2.2 阶梯图（Steps）与 Inverted 属性的区别</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E7%82%B9%E4%BA%91%E5%9B%BE%EF%BC%88Dots%EF%BC%89%E4%B8%8E%E5%8D%8A%E9%80%8F%E6%98%8E-Alpha-%E6%B7%B7%E5%90%88"><span class="toc-text">2.3 点云图（Dots）与半透明 Alpha 混合</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%95%B0%E6%8D%AE%E7%82%B9%E7%AC%A6%E5%8F%B7%EF%BC%88QwtSymbol%EF%BC%89"><span class="toc-text">3. 数据点符号（QwtSymbol）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%86%85%E7%BD%AE%E5%BD%A2%E7%8A%B6%E4%B8%8E%E5%B0%BA%E5%AF%B8%E8%AE%BE%E7%BD%AE"><span class="toc-text">3.1 内置形状与尺寸设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E8%87%AA%E5%AE%9A%E4%B9%89%E7%9F%A2%E9%87%8F%E8%B7%AF%E5%BE%84%EF%BC%88QwtSymbol-Path%EF%BC%89"><span class="toc-text">3.2 自定义矢量路径（QwtSymbol::Path）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-SVG%E7%AC%A6%E5%8F%B7%E4%B8%8E%E4%BD%8D%E5%9B%BE%E7%AC%A6%E5%8F%B7-%E9%94%9A%E7%82%B9%E5%AF%B9%E9%BD%90%EF%BC%88setPinPoint%EF%BC%89"><span class="toc-text">3.3 SVG符号与位图符号 + 锚点对齐（setPinPoint）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%9B%B2%E7%BA%BF%E4%B8%8B%E6%96%B9%E5%A1%AB%E5%85%85%EF%BC%88Filled-Curves%EF%BC%89"><span class="toc-text">4. 曲线下方填充（Filled Curves）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E6%9B%B2%E7%BA%BF%E7%9A%84%E5%9B%BE%E4%BE%8B%E9%A1%B9%E5%AE%9A%E5%88%B6%E4%B8%8E%E8%B0%83%E7%94%A8%E9%A1%BA%E5%BA%8F%E9%99%B7%E9%98%B1"><span class="toc-text">5. 曲线的图例项定制与调用顺序陷阱</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
   </div>
+</div>
+
+  </main>
 
   
-  <div class="about" data-pagefind-ignore>
-    <h2>About this Post</h2>
-    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
-    
-    <p class="tags">
-      <i class="bi bi-tags icon"></i>
-      
-      <a href="/tags/cpp/" class="tag">#C++</a>
-      
-      <a href="/tags/Qwt/" class="tag">#Qwt</a>
-      
-      <a href="/tags/Qt/" class="tag">#Qt</a>
-      
-    </p>
-    
-    
-  </div>
-  
-
-  <div class="container post-prev-next" data-pagefind-ignore>
-    
-    <a href="/reading/emc-7-37/" class="next">
-      <div class="text">
-        <p class="label">Next</p>
-        <h3 class="title">读书笔记---Effective Modern C++(七)：条款37 使 std::thread 在所有路径上都不可 join</h3>
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
       </div>
-    </a>
-    
-    
-    <a href="/reading/emc-7-36/" class="prev">
-      <div class="text">
-        <p class="label">Previous</p>
-        <h3 class="title">读书笔记---Effective Modern C++(七)：条款36 如果异步是必要的，请指定 std::launch::async</h3>
-      </div>
-    </a>
-    
-  </div>
 
-  
-    
-  
-</article>
-
-
-    </main>
-    <footer>
-  <div class="inner">
-    <div class="links">
-      
-      <div class="group">
-        <h2 class="title">Blog</h2>
-        
-        <a href="/" class="item">主页</a>
-        
-        <a href="/archives" class="item">文档</a>
-        
-        <a href="/tags" class="item">标签</a>
-        
-        <a href="/categories" class="item">分类</a>
-        
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (8)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (5)</a></li>
+          
+        </ul>
       </div>
-      
-      <div class="group">
-        <h2 class="title">Source Code</h2>
-        
-        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
-        
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
       </div>
-      
     </div>
-    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
-    
-    
-      <br>
-      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
-        <label>
-          <input type="radio" value="light">
-          <span>Light</span>
-        </label>
-        <label>
-          <input type="radio" value="dark">
-          <span>Dark</span>
-        </label>
-        <label>
-          <input type="radio" value="auto">
-          <span>Auto</span>
-        </label>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
       </div>
-    
+    </div>
   </div>
 </footer>
 
 
-    
-<script src="/js/main.js"></script>
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 122 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
 
+  
 
-    
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
 
-    
-    
-<script src="/js/scroll-reveal.js"></script>
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
 
-    
-
-    
-  <!-- hexo injector body_end start -->
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
 <style>
   .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
   .mermaid svg { max-width: 100%; height: auto; }

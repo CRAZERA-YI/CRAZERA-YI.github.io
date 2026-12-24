@@ -1,513 +1,384 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head prefix="og: https://ogp.me/ns#">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+<head>
   
-  <title>#C++ - 陈某人的个人空间</title>
-  
-    <link rel="shortcut icon" href="/favicon.png">
-  
-  
-  <link rel='manifest' href='/manifest.json'>
-  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>#C++ - 陈某人的个人空间</title>
+<meta name="description" content="就读于成都理工大学，专注 C++、Qt、Asio、算法与工程实践，持续记录技术学习与思考。" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
 
-  <meta property="og:type" content="website">
-<meta property="og:title" content="陈某人的个人空间">
-<meta property="og:url" content="https://crazera-yi.github.io/tags/cpp/index.html">
-<meta property="og:site_name" content="陈某人的个人空间">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:author" content="crazera">
-<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <script>window.ThemeCupertino = {}</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
 
-  <link rel="preconnect" href="https://rsms.me/">
-  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
-
-  
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
-
-  
-
-  
-<link rel="stylesheet" href="/css/var.css">
-
-  
-<link rel="stylesheet" href="/css/main.css">
-
-  
-<link rel="stylesheet" href="/css/typography.css">
-
-  
-<link rel="stylesheet" href="/css/code-highlighting.css">
+<link rel="stylesheet" href="/css/style.css" />
 
 
-  
-  
-<link rel="stylesheet" href="/css/components/card.css">
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/button.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/badge.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/utilities.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/carousel.css">
-
-  
-  
-  <script>ThemeCupertino['_calloutStyles'] = `
-<link rel="stylesheet" href="/css/components/callout.css">
-`</script>
-  
-<script src="/js/components/callout.js"></script>
-
-  
-
-  
-<link rel="stylesheet" href="/css/nav.css">
-
-  
-<link rel="stylesheet" href="/css/paginator.css">
-
-  
-<link rel="stylesheet" href="/css/footer.css">
-
-  
-<link rel="stylesheet" href="/css/post-list.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/toc.css">
-
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/post.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/archive.css">
-
-  
-  
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/scroll-reveal.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/view-transition.css">
-
-  
-  
-
-  
-<script src="/js/head.js"></script>
-
-  
 <meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-page" data-current-color-scheme="light">
+  
 
-  <body
-    data-color-scheme="auto"
-    data-uppercase-categories="true"
-    
-    data-config-root="/"
-    
-    data-toc="true"
-    data-toc-max-depth="2"
-    
-    
-    
-    data-scroll-reveal-disappear="false"
-    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
-    
-    data-nav-blur-gradient="false"
-    
-    data-background-image
-    
-    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
-  >
-    
-<script src="/js/body-top.js"></script>
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
 
-    <a href="#main-content" id="skip-to-content">Skip to content</a>
-    
-
-<nav id="theme-nav">
-  <div class="inner">
-    <a class="title" href="/">博客</a>
-    <div class="nav-arrow"></div>
-    <div class="nav-items">
-      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
-
+    <nav class="ms-nav" aria-label="主导航">
       
-      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
+        <a class="ms-nav-link " href="/">首页</a>
       
-      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
       
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link is-active" href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
     </div>
   </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    <div class="ms-container ms-page-wrap">
+  <header class="ms-page-header">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a>
+      <span class="crumb-sep">/</span>
+      <a href="/tags/">标签索引</a>
+      <span class="crumb-sep">/</span>
+      <span>#C++</span>
+    </nav>
+    <h1 class="ms-page-title"># C++ <span class="ms-page-count">10 篇</span></h1>
+  </header>
+
+  <div class="ms-post-table">
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-15-2/">
+  <time class="ms-post-date" datetime="2026-12-18T10:00:00.000Z">2026-12-18</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展</span>
+    
+      <p class="ms-post-excerpt">通过继承、访问者模式与模板扩展 除运行期动态插件外，C++ 原生的面向对象与泛型机制也能赋予 API 强大的可扩展性：继承用于扩展与定制类行为，访问者模式为稳定类族外挂新操作，而基于策略的模板与 CRTP 则能…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">5 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-15-1/">
+  <time class="ms-post-date" datetime="2026-12-18T04:00:00.000Z">2026-12-18</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构</span>
+    
+      <p class="ms-post-excerpt">插件系统与可扩展架构 开闭原则要求 API“对扩展开放，对修改关闭”。当核心系统需要允许客户或第三方在不修改核心源码的前提下持续增添新功能（如自定义渲染器或插值算法）时，构建一套跨平台、ABI 稳健的插件架构是…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">6 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-14/">
+  <time class="ms-post-date" datetime="2026-12-17T10:00:00.000Z">2026-12-17</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展</span>
+    
+      <p class="ms-post-excerpt">脚本绑定与跨语言扩展 为 C++ API 提供 Python、Ruby 等脚本绑定，既能保留核心计算层的原生性能，又能将编排逻辑、自动化测试与二次开发能力下放给脚本生态。高质量脚本绑定的关键在于弥合静态编译语言…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">5 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-13/">
+  <time class="ms-post-date" datetime="2026-12-17T04:00:00.000Z">2026-12-17</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十三)：Objective-C 与 Swift 互操作</span>
+    
+      <p class="ms-post-excerpt">Objective-C 与 Swift 互操作 在 Apple 生态（macOS/iOS）中，Objective-C++ 允许在同一个实现文件内混编 C++ 与 Objective-C，而 Swift 又与 O…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">6 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-12-2/">
+  <time class="ms-post-date" datetime="2026-12-16T10:00:00.000Z">2026-12-16</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十二-2)：可测试代码、契约编程与自动化工具</span>
+    
+      <p class="ms-post-excerpt">可测试代码、契约编程与自动化工具 可测试性是在设计与实现阶段就需要注入的架构属性，而非事后补丁。结合 TDD、依赖注入与替身对象、断言与契约编程、录制回放以及完备的自动化测试基础设施（测试框架、覆盖率工具、缺陷…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">10 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-12-1/">
+  <time class="ms-post-date" datetime="2026-12-16T04:00:00.000Z">2026-12-16</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十二-1)：API 测试类型与编写好测试</span>
+    
+      <p class="ms-post-excerpt">API 测试类型与编写好测试 自动化测试是确保 API 更新不会破坏用户程序的最重要防线。与测试面向最终用户的桌面或 Web 应用不同，API 测试需要站在开发者调用的视角，将单元测试、集成测试与性能等非功能测…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">12 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-11/">
+  <time class="ms-post-date" datetime="2026-12-15T10:00:00.000Z">2026-12-15</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十一)：API 文档与 Doxygen 实践</span>
+    
+      <p class="ms-post-excerpt">API 文档与 Doxygen 实践 头文件只能规定函数与类的调用约定（签名、参数和返回值类型），无法表达运行时行为、边界约束与内存所有权语义。没有配套文档的 API 是不完整的规格说明，系统化的文档设计与 D…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">10 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-10-2/">
+  <time class="ms-post-date" datetime="2026-12-15T04:00:00.000Z">2026-12-15</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十-2)：保持向后兼容与 API 评审</span>
+    
+      <p class="ms-post-excerpt">保持向后兼容与 API 评审 掌握兼容性分级之后，关键在于将其落到日常开发的每一行提交中。通过安全的增量扩展与旧接口演进、规范的废弃与移除流程、利用 C++11 内联命名空间实现 ABI 符号版本隔离，以及建立…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">5 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/adc-10-1/">
+  <time class="ms-post-date" datetime="2026-12-14T10:00:00.000Z">2026-12-14</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(十-1)：版本号、分支策略与兼容性级别</span>
+    
+      <p class="ms-post-excerpt">版本号、分支策略与兼容性级别 1.0 版本的发布不是 API 设计的终点，而是向后兼容契约真正经受考验的起点。建立语义清晰的版本号与版本查询接口、围绕主干制定严格的分支演进纪律，并精确界定源码、二进制（ABI）…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">6 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/tool/cmake-1/">
+  <time class="ms-post-date" datetime="2026-12-14T04:00:00.000Z">2026-12-14</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">CMake教程(一)---快速上手与核心基础语法</span>
+    
+      <p class="ms-post-excerpt">CMake 教程（一）：快速上手与核心基础语法 CMake 不是编译器，也不是直接执行编译的工具，而是一个 跨平台构建系统生成器（Build System Generator） ——它读取 CMakeLists…</p>
+    
+  </div>
+  <span class="ms-post-cat">工具</span>
+  <span class="ms-post-read">4 min</span>
+</a>
+
+    
+  </div>
+
+  
+<nav class="pagination" aria-label="分页导航">
+  
+    <span class="page-btn is-disabled">← 上一页</span>
+  
+
+  <span class="page-indicator">第 1 / 10 页</span>
+
+  
+    <a class="page-btn" href="/tags/cpp/page/2/">下一页 →</a>
+  
 </nav>
 
-    <main id="main-content">
-      <div>
-  <div class="meta">
-    <div class="date">
-      
-      Tag
+
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (8)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (5)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
     </div>
 
-    <h1 class="title">
-      
-      #C++
-      
-    </h1>
-  </div>
-</div>
-
-<div class="container">
-  <div class="post-list archives">
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-15-2/">
-      
-      <div class="content">
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
         
-        <div class="categories text-uppercase">
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
         
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-18T17:00:00+08:00">
-          December 18, 2026
-        </time>
-        
+        <span>Powered by Hexo</span>
       </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-15-1/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-18T11:00:00+08:00">
-          December 18, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-14/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-17T17:00:00+08:00">
-          December 17, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-13/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十三)：Objective-C 与 Swift 互操作
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-17T11:00:00+08:00">
-          December 17, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-12-2/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十二-2)：可测试代码、契约编程与自动化工具
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-16T18:00:00+08:00">
-          December 16, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-12-1/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十二-1)：API 测试类型与编写好测试
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-16T12:00:00+08:00">
-          December 16, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-11/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十一)：API 文档与 Doxygen 实践
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-15T18:00:00+08:00">
-          December 15, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-10-2/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十-2)：保持向后兼容与 API 评审
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-15T12:00:00+08:00">
-          December 15, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/reading/adc-10-1/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>阅读</span>
-        
-        </div>
-        
-        <div class="title">
-          读书笔记---API Design for C++(十-1)：版本号、分支策略与兼容性级别
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-14T18:00:00+08:00">
-          December 14, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-  <article class="post-list-item">
-    <a href="/tool/cmake-1/">
-      
-      <div class="content">
-        
-        <div class="categories text-uppercase">
-        
-          <span>工具</span>
-        
-        </div>
-        
-        <div class="title">
-          CMake教程(一)---快速上手与核心基础语法
-        </div>
-        
-        
-        <time class="time" datetime="2026-12-14T12:00:00+08:00">
-          December 14, 2026
-        </time>
-        
-      </div>
-    </a>
-  </article>
-  
-</div>
-
-</div>
-
-
-<div class="paginator">
-  <span class="page-number current">1</span><a class="page-number" href="/tags/cpp/page/2/">2</a><a class="page-number" href="/tags/cpp/page/3/">3</a><span class="space">&hellip;</span><a class="page-number" href="/tags/cpp/page/10/">10</a><a class="extend next" rel="next" href="/tags/cpp/page/2/">Next</a>
-</div>
-
-
-
-    </main>
-    <footer>
-  <div class="inner">
-    <div class="links">
-      
-      <div class="group">
-        <h2 class="title">Blog</h2>
-        
-        <a href="/" class="item">主页</a>
-        
-        <a href="/archives" class="item">文档</a>
-        
-        <a href="/tags" class="item">标签</a>
-        
-        <a href="/categories" class="item">分类</a>
-        
-      </div>
-      
-      <div class="group">
-        <h2 class="title">Source Code</h2>
-        
-        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
-        
-      </div>
-      
     </div>
-    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
-    
-    
-      <br>
-      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
-        <label>
-          <input type="radio" value="light">
-          <span>Light</span>
-        </label>
-        <label>
-          <input type="radio" value="dark">
-          <span>Dark</span>
-        </label>
-        <label>
-          <input type="radio" value="auto">
-          <span>Auto</span>
-        </label>
-      </div>
-    
   </div>
 </footer>
 
 
-    
-<script src="/js/main.js"></script>
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 122 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
 
+  
 
-    
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
 
-    
-    
-<script src="/js/scroll-reveal.js"></script>
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
 
-    
-
-    
-  <!-- hexo injector body_end start -->
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
 <style>
   .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
   .mermaid svg { max-width: 100%; height: auto; }

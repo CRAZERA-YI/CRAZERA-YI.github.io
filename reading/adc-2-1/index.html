@@ -1,207 +1,157 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head prefix="og: https://ogp.me/ns#">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+<head>
   
-  <title>读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节 - 陈某人的个人空间</title>
-  
-    <link rel="shortcut icon" href="/favicon.png">
-  
-  
-  <link rel='manifest' href='/manifest.json'>
-  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节 - 陈某人的个人空间</title>
+<meta name="description" content="问题域建模与隐藏实现细节 判断一个 API 优劣的首要标尺，在于它是否准确建模了业务问题域，以及是否将易变的内部实现彻底封锁在公开边界之后。前者决定接口是否符合直觉，后者决定系统能否低成本持续演进。 1. 对问题域进行建模（Model the Problem Domain） 1.…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
 
-  <meta name="description" content="问题域建模与隐藏实现细节判断一个 API 优劣的首要标尺，在于它是否准确建模了业务问题域，以及是否将易变的内部实现彻底封锁在公开边界之后。前者决定接口是否符合直觉，后者决定系统能否低成本持续演进。 1. 对问题域进行建模（Model the Problem Domain）1.1 提供良好的抽象API 应使用问题域的高层概念组织接口，而非暴露底层实现细节。理想情况下，即便将接口文档交给非程序员，对方">
-<meta property="og:type" content="article">
-<meta property="og:title" content="读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节">
-<meta property="og:url" content="https://crazera-yi.github.io/reading/adc-2-1/index.html">
-<meta property="og:site_name" content="陈某人的个人空间">
-<meta property="og:description" content="问题域建模与隐藏实现细节判断一个 API 优劣的首要标尺，在于它是否准确建模了业务问题域，以及是否将易变的内部实现彻底封锁在公开边界之后。前者决定接口是否符合直觉，后者决定系统能否低成本持续演进。 1. 对问题域进行建模（Model the Problem Domain）1.1 提供良好的抽象API 应使用问题域的高层概念组织接口，而非暴露底层实现细节。理想情况下，即便将接口文档交给非程序员，对方">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-12-06T10:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-06T05:49:38.768Z">
-<meta property="article:author" content="crazera">
-<meta property="article:tag" content="API设计">
-<meta property="article:tag" content="C++">
-<meta property="article:tag" content="读书笔记">
-<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <script>window.ThemeCupertino = {}</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
 
-  <link rel="preconnect" href="https://rsms.me/">
-  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
-
-  
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
-
-  
-
-  
-<link rel="stylesheet" href="/css/var.css">
-
-  
-<link rel="stylesheet" href="/css/main.css">
-
-  
-<link rel="stylesheet" href="/css/typography.css">
-
-  
-<link rel="stylesheet" href="/css/code-highlighting.css">
+<link rel="stylesheet" href="/css/style.css" />
 
 
-  
-  
-<link rel="stylesheet" href="/css/components/card.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/button.css">
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/badge.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/utilities.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/carousel.css">
-
-  
-  
-  <script>ThemeCupertino['_calloutStyles'] = `
-<link rel="stylesheet" href="/css/components/callout.css">
-`</script>
-  
-<script src="/js/components/callout.js"></script>
-
-  
-
-  
-<link rel="stylesheet" href="/css/nav.css">
-
-  
-<link rel="stylesheet" href="/css/paginator.css">
-
-  
-<link rel="stylesheet" href="/css/footer.css">
-
-  
-<link rel="stylesheet" href="/css/post-list.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/toc.css">
-
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/post.css">
-
-  
-  
-  
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/scroll-reveal.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/view-transition.css">
-
-  
-  
-
-  
-<script src="/js/head.js"></script>
-
-  
 <meta name="generator" content="Hexo 8.1.2"></head>
-
-  <body
-    data-color-scheme="auto"
-    data-uppercase-categories="true"
-    
-    data-config-root="/"
-    
-    data-toc="true"
-    data-toc-max-depth="2"
-    
-    
-    
-    data-scroll-reveal-disappear="false"
-    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
-    
-    data-nav-blur-gradient="false"
-    
-    data-background-image
-    
-    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
-  >
-    
-<script src="/js/body-top.js"></script>
-
-    <a href="#main-content" id="skip-to-content">Skip to content</a>
-    
-
-<nav id="theme-nav">
-  <div class="inner">
-    <a class="title" href="/">博客</a>
-    <div class="nav-arrow"></div>
-    <div class="nav-items">
-      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
-
-      
-      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
-      
-      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
-      
-    </div>
-  </div>
-</nav>
-
-    <main id="main-content" data-pagefind-body>
-      
-<article class="post">
+<body class="is-post" data-current-color-scheme="light">
   
-  <div class="meta">
-    
-    <div class="categories text-uppercase">
-    
-      <a href="/categories/reading/">阅读</a>
-    
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
     </div>
-    
-
-    
-    <time class="date" datetime="2026-12-06T18:00:00+08:00">
-      December 6, 2026
-    </time>
-    
-
-    <h1 class="title" data-pagefind-meta="title">读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节</h1>
   </div>
 
-  <div class="content">
-    <h1 id="问题域建模与隐藏实现细节"><a href="#问题域建模与隐藏实现细节" class="headerlink" title="问题域建模与隐藏实现细节"></a>问题域建模与隐藏实现细节</h1><p>判断一个 API 优劣的首要标尺，在于它是否准确建模了业务问题域，以及是否将易变的内部实现彻底封锁在公开边界之后。前者决定接口是否符合直觉，后者决定系统能否低成本持续演进。</p>
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/reading/">阅读</a>
+          
+        </nav>
+
+        <h1 class="article-title">读书笔记---API Design for C++(二-1)：问题域建模与隐藏实现细节</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-06T10:00:00.000Z">2026-12-06</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.6k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 5 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/cpp/">#C++</a>
+            
+              <a class="ms-tag" href="/tags/readingnote/">#读书笔记</a>
+            
+              <a class="ms-tag" href="/tags/API%E8%AE%BE%E8%AE%A1/">#API设计</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E5%9F%9F%E5%BB%BA%E6%A8%A1%E4%B8%8E%E9%9A%90%E8%97%8F%E5%AE%9E%E7%8E%B0%E7%BB%86%E8%8A%82"><span class="toc-text">问题域建模与隐藏实现细节</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%AF%B9%E9%97%AE%E9%A2%98%E5%9F%9F%E8%BF%9B%E8%A1%8C%E5%BB%BA%E6%A8%A1%EF%BC%88Model-the-Problem-Domain%EF%BC%89"><span class="toc-text">1. 对问题域进行建模（Model the Problem Domain）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E6%8F%90%E4%BE%9B%E8%89%AF%E5%A5%BD%E7%9A%84%E6%8A%BD%E8%B1%A1"><span class="toc-text">1.1 提供良好的抽象</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%BB%BA%E6%A8%A1%E6%A0%B8%E5%BF%83%E5%AF%B9%E8%B1%A1%EF%BC%88Object-Modeling%EF%BC%89"><span class="toc-text">1.2 建模核心对象（Object Modeling）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E9%AA%8C%E8%AF%81%E8%83%BD%E5%90%A6%E8%A7%A3%E5%86%B3%E6%A0%B8%E5%BF%83%E7%94%A8%E4%BE%8B"><span class="toc-text">1.3 验证能否解决核心用例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%9A%90%E8%97%8F%E5%AE%9E%E7%8E%B0%E7%BB%86%E8%8A%82%EF%BC%88Hide-Implementation-Details%EF%BC%89"><span class="toc-text">2. 隐藏实现细节（Hide Implementation Details）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E7%89%A9%E7%90%86%E9%9A%90%E8%97%8F%EF%BC%9A%E5%88%86%E7%A6%BB%E5%A3%B0%E6%98%8E%E4%B8%8E%E5%AE%9A%E4%B9%89"><span class="toc-text">2.1 物理隐藏：分离声明与定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E9%80%BB%E8%BE%91%E9%9A%90%E8%97%8F%EF%BC%9A%E8%AE%BF%E9%97%AE%E6%8E%A7%E5%88%B6%E4%B8%8E%E5%B0%81%E8%A3%85%E8%BE%B9%E7%95%8C"><span class="toc-text">2.2 逻辑隐藏：访问控制与封装边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E5%BD%BB%E5%BA%95%E9%9A%90%E8%97%8F%E6%88%90%E5%91%98%E5%8F%98%E9%87%8F"><span class="toc-text">2.3 彻底隐藏成员变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-4-%E9%9A%90%E8%97%8F%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%B3%95"><span class="toc-text">2.4 隐藏实现方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-5-%E9%9A%90%E8%97%8F%E5%AE%9E%E7%8E%B0%E7%B1%BB"><span class="toc-text">2.5 隐藏实现类</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9"><span class="toc-text">3. 核心要点</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="问题域建模与隐藏实现细节"><a href="#问题域建模与隐藏实现细节" class="headerlink" title="问题域建模与隐藏实现细节"></a>问题域建模与隐藏实现细节</h1><p>判断一个 API 优劣的首要标尺，在于它是否准确建模了业务问题域，以及是否将易变的内部实现彻底封锁在公开边界之后。前者决定接口是否符合直觉，后者决定系统能否低成本持续演进。</p>
 <h2 id="1-对问题域进行建模（Model-the-Problem-Domain）"><a href="#1-对问题域进行建模（Model-the-Problem-Domain）" class="headerlink" title="1. 对问题域进行建模（Model the Problem Domain）"></a>1. 对问题域进行建模（Model the Problem Domain）</h2><h3 id="1-1-提供良好的抽象"><a href="#1-1-提供良好的抽象" class="headerlink" title="1.1 提供良好的抽象"></a>1.1 提供良好的抽象</h3><p>API 应使用问题域的高层概念组织接口，而非暴露底层实现细节。理想情况下，即便将接口文档交给非程序员，对方也能理解核心对象与操作为何这样划分。虽然同一问题没有唯一正确的抽象，但接口背后必须有逻辑自洽、职责单一的概念模型（建议尽早找他人评审抽象是否直观）。</p>
 <p>以通讯录为例：最初可抽象为 <code>AddressBook</code>（管理 <code>0..*</code> 个 <code>Person</code> 对象，提供 <code>AddPerson()</code>、<code>DeletePerson()</code>）与 <code>Person</code>（保存姓名与地址属性）。</p>
 <h3 id="1-2-建模核心对象（Object-Modeling）"><a href="#1-2-建模核心对象（Object-Modeling）" class="headerlink" title="1.2 建模核心对象（Object Modeling）"></a>1.2 建模核心对象（Object Modeling）</h3><p>对象模型必须随核心需求调整。当通讯录新增“每人可有多地址与多电话”、“电话需支持校验与格式化”、“允许联系人重名并支持修改”等需求时，在 <code>Person</code> 上硬塞 <code>HomeAddress1</code> 等字段会十分脆弱。合理的对象分解应提取出一等公民对象：</p>
@@ -240,116 +190,177 @@
 <li><strong>剥离头文件中的私有符号</strong>：不访问私有成员的辅助方法转为 <code>.cpp</code> 中的 <code>static</code> 函数；内部辅助类通过前向声明或私有嵌套类隐藏，彻底隔离则靠 Pimpl。</li>
 </ul>
 
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/reading/adc-2-2/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">读书笔记---API Design for C++(二-2)：最小完备与易于使用</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/html/tutorial-2/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">HTML入门教程(二)---文本排版、超链接与图片</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 阅读</h2>
+            <a class="ms-link-chevron" href="/categories/reading/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/reading/adc-15-2/">
+                <time class="ms-post-date" datetime="2026-12-18T10:00:00.000Z">2026-12-18</time>
+                <span class="ms-post-title">读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/reading/adc-15-1/">
+                <time class="ms-post-date" datetime="2026-12-18T04:00:00.000Z">2026-12-18</time>
+                <span class="ms-post-title">读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/reading/adc-14/">
+                <time class="ms-post-date" datetime="2026-12-17T10:00:00.000Z">2026-12-17</time>
+                <span class="ms-post-title">读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/reading/adc-13/">
+                <time class="ms-post-date" datetime="2026-12-17T04:00:00.000Z">2026-12-17</time>
+                <span class="ms-post-title">读书笔记---API Design for C++(十三)：Objective-C 与 Swift 互操作</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E5%9F%9F%E5%BB%BA%E6%A8%A1%E4%B8%8E%E9%9A%90%E8%97%8F%E5%AE%9E%E7%8E%B0%E7%BB%86%E8%8A%82"><span class="toc-text">问题域建模与隐藏实现细节</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%AF%B9%E9%97%AE%E9%A2%98%E5%9F%9F%E8%BF%9B%E8%A1%8C%E5%BB%BA%E6%A8%A1%EF%BC%88Model-the-Problem-Domain%EF%BC%89"><span class="toc-text">1. 对问题域进行建模（Model the Problem Domain）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E6%8F%90%E4%BE%9B%E8%89%AF%E5%A5%BD%E7%9A%84%E6%8A%BD%E8%B1%A1"><span class="toc-text">1.1 提供良好的抽象</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%BB%BA%E6%A8%A1%E6%A0%B8%E5%BF%83%E5%AF%B9%E8%B1%A1%EF%BC%88Object-Modeling%EF%BC%89"><span class="toc-text">1.2 建模核心对象（Object Modeling）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E9%AA%8C%E8%AF%81%E8%83%BD%E5%90%A6%E8%A7%A3%E5%86%B3%E6%A0%B8%E5%BF%83%E7%94%A8%E4%BE%8B"><span class="toc-text">1.3 验证能否解决核心用例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%9A%90%E8%97%8F%E5%AE%9E%E7%8E%B0%E7%BB%86%E8%8A%82%EF%BC%88Hide-Implementation-Details%EF%BC%89"><span class="toc-text">2. 隐藏实现细节（Hide Implementation Details）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E7%89%A9%E7%90%86%E9%9A%90%E8%97%8F%EF%BC%9A%E5%88%86%E7%A6%BB%E5%A3%B0%E6%98%8E%E4%B8%8E%E5%AE%9A%E4%B9%89"><span class="toc-text">2.1 物理隐藏：分离声明与定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E9%80%BB%E8%BE%91%E9%9A%90%E8%97%8F%EF%BC%9A%E8%AE%BF%E9%97%AE%E6%8E%A7%E5%88%B6%E4%B8%8E%E5%B0%81%E8%A3%85%E8%BE%B9%E7%95%8C"><span class="toc-text">2.2 逻辑隐藏：访问控制与封装边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E5%BD%BB%E5%BA%95%E9%9A%90%E8%97%8F%E6%88%90%E5%91%98%E5%8F%98%E9%87%8F"><span class="toc-text">2.3 彻底隐藏成员变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-4-%E9%9A%90%E8%97%8F%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%B3%95"><span class="toc-text">2.4 隐藏实现方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-5-%E9%9A%90%E8%97%8F%E5%AE%9E%E7%8E%B0%E7%B1%BB"><span class="toc-text">2.5 隐藏实现类</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9"><span class="toc-text">3. 核心要点</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
   </div>
+</div>
+
+  </main>
 
   
-  <div class="about" data-pagefind-ignore>
-    <h2>About this Post</h2>
-    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
-    
-    <p class="tags">
-      <i class="bi bi-tags icon"></i>
-      
-      <a href="/tags/cpp/" class="tag">#C++</a>
-      
-      <a href="/tags/readingnote/" class="tag">#读书笔记</a>
-      
-      <a href="/tags/API%E8%AE%BE%E8%AE%A1/" class="tag">#API设计</a>
-      
-    </p>
-    
-    
-  </div>
-  
-
-  <div class="container post-prev-next" data-pagefind-ignore>
-    
-    <a href="/reading/adc-2-2/" class="next">
-      <div class="text">
-        <p class="label">Next</p>
-        <h3 class="title">读书笔记---API Design for C++(二-2)：最小完备与易于使用</h3>
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
       </div>
-    </a>
-    
-    
-    <a href="/reading/adc-1/" class="prev">
-      <div class="text">
-        <p class="label">Previous</p>
-        <h3 class="title">读书笔记---API Design for C++(一)：引言与API基础</h3>
-      </div>
-    </a>
-    
-  </div>
 
-  
-    
-  
-</article>
-
-
-    </main>
-    <footer>
-  <div class="inner">
-    <div class="links">
-      
-      <div class="group">
-        <h2 class="title">Blog</h2>
-        
-        <a href="/" class="item">主页</a>
-        
-        <a href="/archives" class="item">文档</a>
-        
-        <a href="/tags" class="item">标签</a>
-        
-        <a href="/categories" class="item">分类</a>
-        
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (8)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (5)</a></li>
+          
+        </ul>
       </div>
-      
-      <div class="group">
-        <h2 class="title">Source Code</h2>
-        
-        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
-        
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
       </div>
-      
     </div>
-    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
-    
-    
-      <br>
-      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
-        <label>
-          <input type="radio" value="light">
-          <span>Light</span>
-        </label>
-        <label>
-          <input type="radio" value="dark">
-          <span>Dark</span>
-        </label>
-        <label>
-          <input type="radio" value="auto">
-          <span>Auto</span>
-        </label>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
       </div>
-    
+    </div>
   </div>
 </footer>
 
 
-    
-<script src="/js/main.js"></script>
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 122 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
 
+  
 
-    
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
 
-    
-    
-<script src="/js/scroll-reveal.js"></script>
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
 
-    
-
-    
-  <!-- hexo injector body_end start -->
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
 <style>
   .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
   .mermaid svg { max-width: 100%; height: auto; }

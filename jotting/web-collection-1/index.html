@@ -1,207 +1,157 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head prefix="og: https://ogp.me/ns#">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+<head>
   
-  <title>实用网站分享 - 陈某人的个人空间</title>
-  
-    <link rel="shortcut icon" href="/favicon.png">
-  
-  
-  <link rel='manifest' href='/manifest.json'>
-  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>实用网站分享 - 陈某人的个人空间</title>
+<meta name="description" content="一. 代码托管平台 目前主流的都是基于git做的平台,至于git是什么,简单科普一下 git git 是一个分布式版本控制软件，最初由林纳斯·托瓦兹创作，于2005年以GPL许可协议发布。最初目的是为了更好地管理Linux内核开发而设计。应注意的是，这与GNU Interacti…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
 
-  <meta name="description" content="一. 代码托管平台目前主流的都是基于git做的平台,至于git是什么,简单科普一下gitgit 是一个分布式版本控制软件，最初由林纳斯·托瓦兹创作，于2005年以GPL许可协议发布。最初目的是为了更好地管理Linux内核开发而设计。应注意的是，这与GNU Interactive Tools（一个类似Norton Commander界面的文件管理器）不同。 git最初的开发动力来自于BitKeepe">
-<meta property="og:type" content="article">
-<meta property="og:title" content="实用网站分享">
-<meta property="og:url" content="https://crazera-yi.github.io/jotting/web-collection-1/index.html">
-<meta property="og:site_name" content="陈某人的个人空间">
-<meta property="og:description" content="一. 代码托管平台目前主流的都是基于git做的平台,至于git是什么,简单科普一下gitgit 是一个分布式版本控制软件，最初由林纳斯·托瓦兹创作，于2005年以GPL许可协议发布。最初目的是为了更好地管理Linux内核开发而设计。应注意的是，这与GNU Interactive Tools（一个类似Norton Commander界面的文件管理器）不同。 git最初的开发动力来自于BitKeepe">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-11-01T10:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-01T07:40:27.660Z">
-<meta property="article:author" content="crazera">
-<meta property="article:tag" content="工具">
-<meta property="article:tag" content="汇总">
-<meta property="article:tag" content="资源分享">
-<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <script>window.ThemeCupertino = {}</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
 
-  <link rel="preconnect" href="https://rsms.me/">
-  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/simple-icons-font@16/font/simple-icons.min.css">
-
-  
-  
-  
-<link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1/font/bootstrap-icons.min.css">
-
-  
-
-  
-<link rel="stylesheet" href="/css/var.css">
-
-  
-<link rel="stylesheet" href="/css/main.css">
-
-  
-<link rel="stylesheet" href="/css/typography.css">
-
-  
-<link rel="stylesheet" href="/css/code-highlighting.css">
+<link rel="stylesheet" href="/css/style.css" />
 
 
-  
-  
-<link rel="stylesheet" href="/css/components/card.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/button.css">
 
-  
-  
-  
-<link rel="stylesheet" href="/css/components/badge.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/utilities.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/components/carousel.css">
-
-  
-  
-  <script>ThemeCupertino['_calloutStyles'] = `
-<link rel="stylesheet" href="/css/components/callout.css">
-`</script>
-  
-<script src="/js/components/callout.js"></script>
-
-  
-
-  
-<link rel="stylesheet" href="/css/nav.css">
-
-  
-<link rel="stylesheet" href="/css/paginator.css">
-
-  
-<link rel="stylesheet" href="/css/footer.css">
-
-  
-<link rel="stylesheet" href="/css/post-list.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/toc.css">
-
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/post.css">
-
-  
-  
-  
-  
-  
-  
-  
-<link rel="stylesheet" href="/css/scroll-reveal.css">
-
-  
-  
-  
-<link rel="stylesheet" href="/css/view-transition.css">
-
-  
-  
-
-  
-<script src="/js/head.js"></script>
-
-  
 <meta name="generator" content="Hexo 8.1.2"></head>
-
-  <body
-    data-color-scheme="auto"
-    data-uppercase-categories="true"
-    
-    data-config-root="/"
-    
-    data-toc="true"
-    data-toc-max-depth="2"
-    
-    
-    
-    data-scroll-reveal-disappear="false"
-    data-scroll-reveal-query=".scroll-reveal, .post-list-item, .card, .content p img, .content .block-large img"
-    
-    data-nav-blur-gradient="false"
-    
-    data-background-image
-    
-    style="--config-corner-squircle: true; --background-image: url('/images/ban_3.jpg'); --background-image-overlay-opacity: 0.6"
-  >
-    
-<script src="/js/body-top.js"></script>
-
-    <a href="#main-content" id="skip-to-content">Skip to content</a>
-    
-
-<nav id="theme-nav">
-  <div class="inner">
-    <a class="title" href="/">博客</a>
-    <div class="nav-arrow"></div>
-    <div class="nav-items">
-      <a class="nav-item nav-item-home" href="/" style="--index: 0">Home</a>
-
-      
-      <a class="nav-item" href="/archives" style="--index: 1">Archives</a>
-      
-      <a class="nav-item is-icon" href="/search" style="--index: 2"><i class="bi bi-search"></i></a>
-      
-    </div>
-  </div>
-</nav>
-
-    <main id="main-content" data-pagefind-body>
-      
-<article class="post">
+<body class="is-post" data-current-color-scheme="light">
   
-  <div class="meta">
-    
-    <div class="categories text-uppercase">
-    
-      <a href="/categories/jotting/">杂谈</a>
-    
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
     </div>
-    
-
-    
-    <time class="date" datetime="2026-11-01T18:00:00+08:00">
-      November 1, 2026
-    </time>
-    
-
-    <h1 class="title" data-pagefind-meta="title">实用网站分享</h1>
   </div>
 
-  <div class="content">
-    <h1 id="一-代码托管平台"><a href="#一-代码托管平台" class="headerlink" title="一. 代码托管平台"></a>一. 代码托管平台</h1><p>目前主流的都是基于git做的平台,至于git是什么,简单科普一下<br><strong>git</strong><br>git 是一个分布式版本控制软件，最初由林纳斯·托瓦兹创作，于2005年以GPL许可协议发布。最初目的是为了更好地管理Linux内核开发而设计。应注意的是，这与GNU Interactive Tools（一个类似Norton Commander界面的文件管理器）不同。</p>
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/jotting/">杂谈</a>
+          
+        </nav>
+
+        <h1 class="article-title">实用网站分享</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-11-01T10:00:00.000Z">2026-11-01</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>994 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 3 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/%E8%B5%84%E6%BA%90%E5%88%86%E4%BA%AB/">#资源分享</a>
+            
+              <a class="ms-tag" href="/tags/%E5%B7%A5%E5%85%B7/">#工具</a>
+            
+              <a class="ms-tag" href="/tags/%E6%B1%87%E6%80%BB/">#汇总</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80-%E4%BB%A3%E7%A0%81%E6%89%98%E7%AE%A1%E5%B9%B3%E5%8F%B0"><span class="toc-text">一. 代码托管平台</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Github"><span class="toc-text">1. Github</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Gitee"><span class="toc-text">2. Gitee</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C-%E7%94%B5%E5%AD%90%E4%B9%A6%E8%B5%84%E6%BA%90%E5%B9%B3%E5%8F%B0"><span class="toc-text">二. 电子书资源平台</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Z-Library"><span class="toc-text">1. Z-Library</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Anna%E2%80%99s-Archive"><span class="toc-text">2. Anna’s Archive</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%89-%E7%AE%97%E6%B3%95%E5%88%B7%E9%A2%98"><span class="toc-text">三. 算法刷题</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%B4%9B%E8%B0%B7"><span class="toc-text">1. 洛谷</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Leecode"><span class="toc-text">2. Leecode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E7%89%9B%E5%AE%A2"><span class="toc-text">3. 牛客</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9B%9B-%E5%AD%A6%E4%B9%A0%E7%BD%91%E7%AB%99"><span class="toc-text">四. 学习网站</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E8%8F%9C%E9%B8%9F%E6%95%99%E7%A8%8B"><span class="toc-text">1. 菜鸟教程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-BiliBili"><span class="toc-text">2. BiliBili</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%BE%88%E5%A4%9AB%E7%AB%99up%E4%B8%BB%E7%9A%84%E5%8D%9A%E5%AE%A2"><span class="toc-text">3. 很多B站up主的博客</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%81%8B%E6%81%8B%E9%A3%8E%E5%B0%98-C-Python%E6%8A%80%E6%9C%AF"><span class="toc-text">恋恋风尘(C++&#x2F;Python技术)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%88%B1%E7%BC%96%E7%A8%8B%E7%9A%84%E5%A4%A7%E4%B8%99-%E5%95%A5%E9%83%BD%E4%BC%9A-%E5%BE%88%E7%89%9B%E9%80%BC"><span class="toc-text">爱编程的大丙(啥都会,很牛逼)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A8%8B%E5%BA%8F%E5%91%98%E9%B1%BC%E7%9A%AE"><span class="toc-text">程序员鱼皮</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8B%A5%E5%B9%B2%E7%9A%84%E6%9C%BA%E6%9E%84%E5%8D%9A%E4%B8%BB"><span class="toc-text">若干的机构博主</span></a></li></ol></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="一-代码托管平台"><a href="#一-代码托管平台" class="headerlink" title="一. 代码托管平台"></a>一. 代码托管平台</h1><p>目前主流的都是基于git做的平台,至于git是什么,简单科普一下<br><strong>git</strong><br>git 是一个分布式版本控制软件，最初由林纳斯·托瓦兹创作，于2005年以GPL许可协议发布。最初目的是为了更好地管理Linux内核开发而设计。应注意的是，这与GNU Interactive Tools（一个类似Norton Commander界面的文件管理器）不同。</p>
 <p>git最初的开发动力来自于BitKeeper和Monotone。git最初只是作为一个可以被其他前端（比如Cogito或Stgit）包装的后端而开发的，但后来git内核已经成熟到可以独立地用作版本控制。很多被广泛使用的软件项目都使用 git 进行版本控制，其中包括 Linux 内核、X.Org服务器和OLPC内核等项目的开发流程。’</p>
 <p><strong>很牛逼的事情是,git的创始人和Linux的创始人是同一个</strong></p>
 <h2 id="1-Github"><a href="#1-Github" class="headerlink" title="1. Github"></a>1. Github</h2><p>首当其冲的就是大名鼎鼎的Github,目前是归微软所有,使用人数来说应该是最多的,资源也特别丰富,就是有时候会有网络问题,国内无法正常访问<br><a target="_blank" rel="noopener" href="https://github.com/">https://github.com/</a></p>
@@ -221,116 +171,177 @@
 <h3 id="程序员鱼皮"><a href="#程序员鱼皮" class="headerlink" title="程序员鱼皮"></a>程序员鱼皮</h3><p>这个博主偏向于杂谈科普类的吧,但是他的GitHub上面的资料还是很丰富,值得看看有咩有自己需要的<br>博主的B站主页 : <a target="_blank" rel="noopener" href="https://space.bilibili.com/12890453?spm_id_from=333.337.0.0">https://space.bilibili.com/12890453?spm_id_from&#x3D;333.337.0.0</a><br>博主的博客 : <a target="_blank" rel="noopener" href="https://codefather.cn/">https://codefather.cn</a><br>博主的Github主页 : <a target="_blank" rel="noopener" href="https://github.com/liyupi/codefather">https://github.com/liyupi/codefather</a></p>
 <h3 id="若干的机构博主"><a href="#若干的机构博主" class="headerlink" title="若干的机构博主"></a>若干的机构博主</h3><p>很多机构都是会放一些免费课程出来让你试听的,所有他们的课也是可以学学的,但是深入学习一般就需要付费了</p>
 
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/network/tcp-async_server-3/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">如何用Boost.Asio库写一个自己的服务TCP异步服务器(三)</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/algorithm/bit-map-1/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">每日算法---位图</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 杂谈</h2>
+            <a class="ms-link-chevron" href="/categories/jotting/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/jotting/ai-api-1/">
+                <time class="ms-post-date" datetime="2026-11-15T10:00:00.000Z">2026-11-15</time>
+                <span class="ms-post-title">AI API是如何工作的</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/jotting/VPN-1/">
+                <time class="ms-post-date" datetime="2026-11-02T10:00:00.000Z">2026-11-02</time>
+                <span class="ms-post-title">VPN的工作原理</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/jotting/pdf-translate/">
+                <time class="ms-post-date" datetime="2026-10-29T04:00:00.000Z">2026-10-29</time>
+                <span class="ms-post-title">PDF翻译工具--PDFMathTranslate</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/jotting/main-func-arg/">
+                <time class="ms-post-date" datetime="2026-10-27T10:00:00.000Z">2026-10-27</time>
+                <span class="ms-post-title">C/C++里面的main函数的两个参数的秘密</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80-%E4%BB%A3%E7%A0%81%E6%89%98%E7%AE%A1%E5%B9%B3%E5%8F%B0"><span class="toc-text">一. 代码托管平台</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Github"><span class="toc-text">1. Github</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Gitee"><span class="toc-text">2. Gitee</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C-%E7%94%B5%E5%AD%90%E4%B9%A6%E8%B5%84%E6%BA%90%E5%B9%B3%E5%8F%B0"><span class="toc-text">二. 电子书资源平台</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Z-Library"><span class="toc-text">1. Z-Library</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Anna%E2%80%99s-Archive"><span class="toc-text">2. Anna’s Archive</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%89-%E7%AE%97%E6%B3%95%E5%88%B7%E9%A2%98"><span class="toc-text">三. 算法刷题</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%B4%9B%E8%B0%B7"><span class="toc-text">1. 洛谷</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Leecode"><span class="toc-text">2. Leecode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E7%89%9B%E5%AE%A2"><span class="toc-text">3. 牛客</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9B%9B-%E5%AD%A6%E4%B9%A0%E7%BD%91%E7%AB%99"><span class="toc-text">四. 学习网站</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E8%8F%9C%E9%B8%9F%E6%95%99%E7%A8%8B"><span class="toc-text">1. 菜鸟教程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-BiliBili"><span class="toc-text">2. BiliBili</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%BE%88%E5%A4%9AB%E7%AB%99up%E4%B8%BB%E7%9A%84%E5%8D%9A%E5%AE%A2"><span class="toc-text">3. 很多B站up主的博客</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%81%8B%E6%81%8B%E9%A3%8E%E5%B0%98-C-Python%E6%8A%80%E6%9C%AF"><span class="toc-text">恋恋风尘(C++&#x2F;Python技术)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%88%B1%E7%BC%96%E7%A8%8B%E7%9A%84%E5%A4%A7%E4%B8%99-%E5%95%A5%E9%83%BD%E4%BC%9A-%E5%BE%88%E7%89%9B%E9%80%BC"><span class="toc-text">爱编程的大丙(啥都会,很牛逼)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A8%8B%E5%BA%8F%E5%91%98%E9%B1%BC%E7%9A%AE"><span class="toc-text">程序员鱼皮</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8B%A5%E5%B9%B2%E7%9A%84%E6%9C%BA%E6%9E%84%E5%8D%9A%E4%B8%BB"><span class="toc-text">若干的机构博主</span></a></li></ol></li></ol></li></ol>
+        </div>
+      </aside>
+    
   </div>
+</div>
+
+  </main>
 
   
-  <div class="about" data-pagefind-ignore>
-    <h2>About this Post</h2>
-    <div class="details">This post is written by crazera, licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0">CC BY-NC 4.0</a>.</div>
-    
-    <p class="tags">
-      <i class="bi bi-tags icon"></i>
-      
-      <a href="/tags/%E8%B5%84%E6%BA%90%E5%88%86%E4%BA%AB/" class="tag">#资源分享</a>
-      
-      <a href="/tags/%E5%B7%A5%E5%85%B7/" class="tag">#工具</a>
-      
-      <a href="/tags/%E6%B1%87%E6%80%BB/" class="tag">#汇总</a>
-      
-    </p>
-    
-    
-  </div>
-  
-
-  <div class="container post-prev-next" data-pagefind-ignore>
-    
-    <a href="/network/tcp-async_server-3/" class="next">
-      <div class="text">
-        <p class="label">Next</p>
-        <h3 class="title">如何用Boost.Asio库写一个自己的服务TCP异步服务器(三)</h3>
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
       </div>
-    </a>
-    
-    
-    <a href="/algorithm/bit-map-1/" class="prev">
-      <div class="text">
-        <p class="label">Previous</p>
-        <h3 class="title">每日算法---位图</h3>
-      </div>
-    </a>
-    
-  </div>
 
-  
-    
-  
-</article>
-
-
-    </main>
-    <footer>
-  <div class="inner">
-    <div class="links">
-      
-      <div class="group">
-        <h2 class="title">Blog</h2>
-        
-        <a href="/" class="item">主页</a>
-        
-        <a href="/archives" class="item">文档</a>
-        
-        <a href="/tags" class="item">标签</a>
-        
-        <a href="/categories" class="item">分类</a>
-        
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (8)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (5)</a></li>
+          
+        </ul>
       </div>
-      
-      <div class="group">
-        <h2 class="title">Source Code</h2>
-        
-        <a target="_blank" rel="noopener" href="https://github.com/CRAZERA-YI" class="item">GitHub</a>
-        
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
       </div>
-      
     </div>
-    <span>&copy; 2026 crazera<br>Powered by <a href="http://hexo.io/" target="_blank">Hexo</a></span>
-    
-    
-      <br>
-      <div class="color-scheme-toggle" role="radiogroup" id="theme-color-scheme-toggle">
-        <label>
-          <input type="radio" value="light">
-          <span>Light</span>
-        </label>
-        <label>
-          <input type="radio" value="dark">
-          <span>Dark</span>
-        </label>
-        <label>
-          <input type="radio" value="auto">
-          <span>Auto</span>
-        </label>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
       </div>
-    
+    </div>
   </div>
 </footer>
 
 
-    
-<script src="/js/main.js"></script>
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 122 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
 
+  
 
-    
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
 
-    
-    
-<script src="/js/scroll-reveal.js"></script>
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
 
-    
-
-    
-  <!-- hexo injector body_end start -->
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
 <style>
   .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
   .mermaid svg { max-width: 100%; height: auto; }
