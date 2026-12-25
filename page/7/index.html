@@ -110,16 +110,16 @@
     <div class="ms-post-table">
       
         
-<a class="ms-post-row has-excerpt" href="/python/tutorial-8/">
+<a class="ms-post-row has-excerpt" href="/reading/emc-5-27/">
   <time class="ms-post-date" datetime="2026-11-23T10:00:00.000Z">2026-11-23</time>
   <div class="ms-post-main">
-    <span class="ms-post-title">python教程(八)---类</span>
+    <span class="ms-post-title">读书笔记---Effective Modern C++(五)：条款27 熟悉万能引用重载的替代方案</span>
     
-      <p class="ms-post-excerpt">类 引言 类是一个特别体现面向对象编程的东西,它很好的体现了封装,继承,多态.这是一个很有用的东西. 假如你是第一次使用面向对象编程语言的初学者,需要理解一个类可能需要花点时间,简单地说就是一个包含拥有相似特征…</p>
+      <p class="ms-post-excerpt">条款27：熟悉万能引用重载的替代方案 条款26讲了为什么不能直接拿万能引用去重载。那如果既想要完美转发的效率，又需要区分不同参数类型（或者在构造函数里用完美转发），该怎么办？本条款给出五种替代方案。 1. 方案…</p>
     
   </div>
-  <span class="ms-post-cat">python</span>
-  <span class="ms-post-read">4 min</span>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">3 min</span>
 </a>
 
       
@@ -152,20 +152,6 @@
 
       
         
-<a class="ms-post-row has-excerpt" href="/reading/emc-5-24/">
-  <time class="ms-post-date" datetime="2026-11-20T04:00:00.000Z">2026-11-20</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(五)：条款24 区分万能引用和右值引用</span>
-    
-      <p class="ms-post-excerpt">条款24：区分万能引用和右值引用 一句话：源码里的 T&amp;&amp; 不一定是右值引用。只有“形式精确为 T&amp;&amp; ，并且发生类型推导”时，它才是万能引用；否则就是普通的右值引用。 1. T&amp;&amp; 的两种含义 T&amp;&amp; 的两种…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">2 min</span>
-</a>
-
-      
-        
 <a class="ms-post-row has-excerpt" href="/python/tutorial-7/">
   <time class="ms-post-date" datetime="2026-11-20T04:00:00.000Z">2026-11-20</time>
   <div class="ms-post-main">
@@ -176,6 +162,20 @@
   </div>
   <span class="ms-post-cat">python</span>
   <span class="ms-post-read">4 min</span>
+</a>
+
+      
+        
+<a class="ms-post-row has-excerpt" href="/reading/emc-5-24/">
+  <time class="ms-post-date" datetime="2026-11-20T04:00:00.000Z">2026-11-20</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---Effective Modern C++(五)：条款24 区分万能引用和右值引用</span>
+    
+      <p class="ms-post-excerpt">条款24：区分万能引用和右值引用 一句话：源码里的 T&amp;&amp; 不一定是右值引用。只有“形式精确为 T&amp;&amp; ，并且发生类型推导”时，它才是万能引用；否则就是普通的右值引用。 1. T&amp;&amp; 的两种含义 T&amp;&amp; 的两种…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">2 min</span>
 </a>
 
       
@@ -194,20 +194,6 @@
 
       
         
-<a class="ms-post-row has-excerpt" href="/reading/emc-4-22/">
-  <time class="ms-post-date" datetime="2026-11-18T10:00:00.000Z">2026-11-18</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(四)：条款22 Pimpl 与特殊成员函数</span>
-    
-      <p class="ms-post-excerpt">条款22：用 Pimpl 惯用法时，在实现文件里定义特殊成员函数 一句话：Pimpl 用 std::unique_ptr 指向不完整类型时，析构、移动、拷贝这些特殊成员函数不能依赖编译器在头文件里隐式生成；要在…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">4 min</span>
-</a>
-
-      
-        
 <a class="ms-post-row has-excerpt" href="/python/tutorial-6/">
   <time class="ms-post-date" datetime="2026-11-18T10:00:00.000Z">2026-11-18</time>
   <div class="ms-post-main">
@@ -218,6 +204,20 @@
   </div>
   <span class="ms-post-cat">python</span>
   <span class="ms-post-read">3 min</span>
+</a>
+
+      
+        
+<a class="ms-post-row has-excerpt" href="/reading/emc-4-22/">
+  <time class="ms-post-date" datetime="2026-11-18T10:00:00.000Z">2026-11-18</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---Effective Modern C++(四)：条款22 Pimpl 与特殊成员函数</span>
+    
+      <p class="ms-post-excerpt">条款22：用 Pimpl 惯用法时，在实现文件里定义特殊成员函数 一句话：Pimpl 用 std::unique_ptr 指向不完整类型时，析构、移动、拷贝这些特殊成员函数不能依赖编译器在头文件里隐式生成；要在…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">4 min</span>
 </a>
 
       
