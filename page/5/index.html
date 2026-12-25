@@ -110,6 +110,48 @@
     <div class="ms-post-table">
       
         
+<a class="ms-post-row has-excerpt" href="/reading/emc-7-39/">
+  <time class="ms-post-date" datetime="2026-12-03T04:00:00.000Z">2026-12-03</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---Effective Modern C++(七)：条款39 考虑用 void future 进行一次性事件通信</span>
+    
+      <p class="ms-post-excerpt">条款39：考虑用 void future 进行一次性事件通信 当一个线程只需要向另一个（或多个）线程发送一次“事件已就绪”的通知时，用条件变量（ std::condition_variable ）或原子布尔标志…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">4 min</span>
+</a>
+
+      
+        
+<a class="ms-post-row has-excerpt" href="/reading/emc-7-38/">
+  <time class="ms-post-date" datetime="2026-12-02T10:00:00.000Z">2026-12-02</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---Effective Modern C++(七)：条款38 关注不同线程句柄的析构行为</span>
+    
+      <p class="ms-post-excerpt">条款38：关注不同线程句柄的析构行为 std::thread 和 std::future （或 std::shared_future ）在概念上都可以看作系统线程的句柄，但它们的析构行为天差地别——joinab…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">4 min</span>
+</a>
+
+      
+        
+<a class="ms-post-row has-excerpt" href="/reading/emc-7-37/">
+  <time class="ms-post-date" datetime="2026-12-02T04:00:00.000Z">2026-12-02</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---Effective Modern C++(七)：条款37 使 std::thread 在所有路径上都不可 join</span>
+    
+      <p class="ms-post-excerpt">条款37：使 std::thread 在所有路径上都不可 join 如果一个 std::thread 对象在析构时仍然处于“可 join（joinable）”状态，C++ 标准库会直接调用 std::termi…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">3 min</span>
+</a>
+
+      
+        
 <a class="ms-post-row has-excerpt" href="/qt/qwt-04/">
   <time class="ms-post-date" datetime="2026-12-02T04:00:00.000Z">2026-12-02</time>
   <div class="ms-post-main">
@@ -207,48 +249,6 @@
 </a>
 
       
-        
-<a class="ms-post-row has-excerpt" href="/reading/emc-6-32/">
-  <time class="ms-post-date" datetime="2026-11-28T10:00:00.000Z">2026-11-28</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(六)：条款32 使用初始化捕获将对象移入闭包</span>
-    
-      <p class="ms-post-excerpt">条款32：使用初始化捕获将对象移入闭包 C++11 的捕获列表只支持按值拷贝和按引用捕获，不支持“移动捕获”。如果想把只移类型（如 std::unique_ptr 、 std::future ）或拷贝昂贵的对象…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">2 min</span>
-</a>
-
-      
-        
-<a class="ms-post-row has-excerpt" href="/python/tutorial-10/">
-  <time class="ms-post-date" datetime="2026-11-28T10:00:00.000Z">2026-11-28</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">python教程(十)---测试代码</span>
-    
-      <p class="ms-post-excerpt">测试代码 引言 函数和类写完之后,靠自己手动敲几组输入去试一试不仅麻烦,而且不可靠——项目大了之后,你改了一行代码,不可能把以前所有功能都手工点一遍,很容易悄悄引入新 bug(回归问题)。Python 标准库自…</p>
-    
-  </div>
-  <span class="ms-post-cat">python</span>
-  <span class="ms-post-read">3 min</span>
-</a>
-
-      
-        
-<a class="ms-post-row has-excerpt" href="/reading/emc-6-31/">
-  <time class="ms-post-date" datetime="2026-11-28T04:00:00.000Z">2026-11-28</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(六)：条款31 避免使用默认捕获模式</span>
-    
-      <p class="ms-post-excerpt">条款31：避免使用默认捕获模式 C++11 提供了两种默认捕获模式——按引用 [&amp;] 和按值 [=] 。按引用默认捕获极易导致悬空引用；按值默认捕获不仅防不住悬空指针（尤其是隐式捕获 this ），还会让人误以…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">3 min</span>
-</a>
-
-      
     </div>
     
 <nav class="pagination" aria-label="分页导航">
@@ -293,11 +293,11 @@
           
             <li><a href="/categories/python/">python (13)</a></li>
           
-            <li><a href="/categories/network-programming/">网络编程 (8)</a></li>
+            <li><a href="/categories/network-programming/">网络编程 (9)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
           
             <li><a href="/categories/jotting/">杂谈 (6)</a></li>
-          
-            <li><a href="/categories/qt/">Qt (5)</a></li>
           
         </ul>
       </div>
@@ -347,7 +347,7 @@
       />
       <kbd class="search-esc">ESC</kbd>
     </div>
-    <div class="search-meta" id="search-meta">输入关键词即时检索全站 122 篇文章</div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 125 篇文章</div>
     <div class="search-results" id="search-results" role="listbox"></div>
   </div>
 </div>

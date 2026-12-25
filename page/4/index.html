@@ -110,6 +110,48 @@
     <div class="ms-post-table">
       
         
+<a class="ms-post-row has-excerpt" href="/reading/adc-3-1/">
+  <time class="ms-post-date" datetime="2026-12-08T04:00:00.000Z">2026-12-08</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(三-1)：Pimpl 惯用法与单例模式</span>
+    
+      <p class="ms-post-excerpt">Pimpl 惯用法与单例模式 第 3 章开始聚焦服务于 C++ API 工程的经典模式与惯用法。本文解析两个极其常用却极易写错的技术：彻底隔离头文件实现细节的 Pimpl 惯用法 ，以及应当谨慎克制使用的 Si…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">4 min</span>
+</a>
+
+      
+        
+<a class="ms-post-row has-excerpt" href="/reading/adc-2-3/">
+  <time class="ms-post-date" datetime="2026-12-07T10:00:00.000Z">2026-12-07</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(二-3)：松耦合与稳定性原则</span>
+    
+      <p class="ms-post-excerpt">松耦合与稳定性原则 好的软件架构讲究“低耦合、高内聚”：组件内部高度聚焦，组件之间只保留最必要、最松散的联系。本文梳理 C++ API 削减耦合的实用技术，并总结版本演进、文档与测试对接口稳定性的支撑。 1.…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">5 min</span>
+</a>
+
+      
+        
+<a class="ms-post-row has-excerpt" href="/reading/adc-2-2/">
+  <time class="ms-post-date" datetime="2026-12-07T04:00:00.000Z">2026-12-07</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---API Design for C++(二-2)：最小完备与易于使用</span>
+    
+      <p class="ms-post-excerpt">最小完备与易于使用 在明确领域模型与信息隐藏之后，API 设计必须在“功能完备”与“接口极简”之间取得平衡，并确保调用方直觉上手、难以误用、行为正交、资源自动托管且跨平台一致。 1. 最小完备（Minimall…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">5 min</span>
+</a>
+
+      
+        
 <a class="ms-post-row has-excerpt" href="/reading/adc-2-1/">
   <time class="ms-post-date" datetime="2026-12-06T10:00:00.000Z">2026-12-06</time>
   <div class="ms-post-main">
@@ -207,48 +249,6 @@
 </a>
 
       
-        
-<a class="ms-post-row has-excerpt" href="/reading/emc-7-39/">
-  <time class="ms-post-date" datetime="2026-12-03T04:00:00.000Z">2026-12-03</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(七)：条款39 考虑用 void future 进行一次性事件通信</span>
-    
-      <p class="ms-post-excerpt">条款39：考虑用 void future 进行一次性事件通信 当一个线程只需要向另一个（或多个）线程发送一次“事件已就绪”的通知时，用条件变量（ std::condition_variable ）或原子布尔标志…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">4 min</span>
-</a>
-
-      
-        
-<a class="ms-post-row has-excerpt" href="/reading/emc-7-38/">
-  <time class="ms-post-date" datetime="2026-12-02T10:00:00.000Z">2026-12-02</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(七)：条款38 关注不同线程句柄的析构行为</span>
-    
-      <p class="ms-post-excerpt">条款38：关注不同线程句柄的析构行为 std::thread 和 std::future （或 std::shared_future ）在概念上都可以看作系统线程的句柄，但它们的析构行为天差地别——joinab…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">4 min</span>
-</a>
-
-      
-        
-<a class="ms-post-row has-excerpt" href="/reading/emc-7-37/">
-  <time class="ms-post-date" datetime="2026-12-02T04:00:00.000Z">2026-12-02</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(七)：条款37 使 std::thread 在所有路径上都不可 join</span>
-    
-      <p class="ms-post-excerpt">条款37：使 std::thread 在所有路径上都不可 join 如果一个 std::thread 对象在析构时仍然处于“可 join（joinable）”状态，C++ 标准库会直接调用 std::termi…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">3 min</span>
-</a>
-
-      
     </div>
     
 <nav class="pagination" aria-label="分页导航">
@@ -293,11 +293,11 @@
           
             <li><a href="/categories/python/">python (13)</a></li>
           
-            <li><a href="/categories/network-programming/">网络编程 (8)</a></li>
+            <li><a href="/categories/network-programming/">网络编程 (9)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
           
             <li><a href="/categories/jotting/">杂谈 (6)</a></li>
-          
-            <li><a href="/categories/qt/">Qt (5)</a></li>
           
         </ul>
       </div>
@@ -347,7 +347,7 @@
       />
       <kbd class="search-esc">ESC</kbd>
     </div>
-    <div class="search-meta" id="search-meta">输入关键词即时检索全站 122 篇文章</div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 125 篇文章</div>
     <div class="search-results" id="search-results" role="listbox"></div>
   </div>
 </div>

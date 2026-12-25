@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>如何用Boost.Asio库写一个自己的TCP异步服务器(八) - 陈某人的个人空间</title>
+<meta name="description" content="LogicSystem锁粒度优化 上一篇把服务器主体跑通之后,这几天回头又把代码完整翻了一遍,发现能跑归能跑,但细节里藏着不少性能坑和并发隐患.后续打算按模块一个个往工程化方向优化,这篇先从最直观的一个点下手: LogicSystem 的锁粒度问题. 之前写法有啥问题 可以翻回第…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/network-programming/">网络编程</a>
+          
+        </nav>
+
+        <h1 class="article-title">如何用Boost.Asio库写一个自己的TCP异步服务器(八)</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-25T04:00:00.000Z">2026-12-25</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.4k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 4 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/cpp/">#C++</a>
+            
+              <a class="ms-tag" href="/tags/Boost/">#Boost</a>
+            
+              <a class="ms-tag" href="/tags/Asio/">#Asio</a>
+            
+              <a class="ms-tag" href="/tags/jsoncpp/">#jsoncpp</a>
+            
+              <a class="ms-tag" href="/tags/%E6%9C%8D%E5%8A%A1%E5%99%A8/">#服务器</a>
+            
+              <a class="ms-tag" href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/">#网络编程</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#LogicSystem%E9%94%81%E7%B2%92%E5%BA%A6%E4%BC%98%E5%8C%96"><span class="toc-text">LogicSystem锁粒度优化</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%8B%E5%89%8D%E5%86%99%E6%B3%95%E6%9C%89%E5%95%A5%E9%97%AE%E9%A2%98"><span class="toc-text">之前写法有啥问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B9%E9%80%A0%E6%80%9D%E8%B7%AF"><span class="toc-text">改造思路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%BA%E5%B8%A6%E7%A1%AE%E8%AE%A4%E7%9A%84%E4%B8%A4%E4%B8%AA%E7%BB%86%E8%8A%82"><span class="toc-text">顺带确认的两个细节</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="toc-text">修改后的代码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#LogicSystem-h"><span class="toc-text">LogicSystem.h</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LogicSystem-cpp"><span class="toc-text">LogicSystem.cpp</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%99%85%E6%B5%8B%E4%BA%86%E4%B8%80%E4%B8%8B%E6%95%88%E6%9E%9C"><span class="toc-text">实际测了一下效果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="LogicSystem锁粒度优化"><a href="#LogicSystem锁粒度优化" class="headerlink" title="LogicSystem锁粒度优化"></a>LogicSystem锁粒度优化</h1><p>上一篇把服务器主体跑通之后,这几天回头又把代码完整翻了一遍,发现能跑归能跑,但细节里藏着不少性能坑和并发隐患.后续打算按模块一个个往工程化方向优化,这篇先从最直观的一个点下手:<code>LogicSystem</code> 的锁粒度问题.</p>
+<h2 id="之前写法有啥问题"><a href="#之前写法有啥问题" class="headerlink" title="之前写法有啥问题"></a>之前写法有啥问题</h2><p>可以翻回第六篇看看当时写的 <code>LogicSystem::DealMsg()</code>,大概结构是这样的:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (;;) &#123;</span><br><span class="line">    <span class="function">std::unique_lock&lt;std::mutex&gt; <span class="title">unique_lk</span><span class="params">(_mutex)</span></span>;</span><br><span class="line">    <span class="keyword">while</span> (_msg_que.<span class="built_in">empty</span>() &amp;&amp; !_b_stop) &#123;</span><br><span class="line">        _consume.<span class="built_in">wait</span>(unique_lk);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ...省略 _b_stop 分支...</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">auto</span> msg_node = _msg_que.<span class="built_in">front</span>();</span><br><span class="line">    <span class="comment">// 打印日志、查 map、构造 string、调用回调函数(里面还要调 session-&gt;Send)</span></span><br><span class="line">    call_back_iter-&gt;<span class="built_in">second</span>(...);</span><br><span class="line">    _msg_que.<span class="built_in">pop</span>();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>当时写的时候只顾着把流程跑通,没太在意 <code>unique_lk</code> 的作用域.其实这把锁是到整个 <code>for</code> 循环本轮结束才析构释放的,也就是说,在执行业务逻辑、<code>Json</code> 解析、打印日志、甚至调用 <code>session-&gt;Send</code> 期间,<code>_mutex</code> 一直被逻辑线程死死攥在手里.</p>
+<p>这么写会带来两个挺难受的问题:</p>
+<ol>
+<li><strong>业务一慢就把网络线程卡死.</strong> 网络线程在 <code>HandleRead</code> 里收完一个完整包,要调 <code>PostMsgToQue</code> 把消息塞进 <code>_msg_que</code>,而 <code>PostMsgToQue</code> 第一行就要抢 <code>_mutex</code>.只要逻辑回调稍微耗点时间(比如后面接数据库或者复杂计算),网络线程连把新消息放进队列都做不到,拆出逻辑线程的意义直接少了一半.</li>
+<li><strong>代码重复,而且析构排空也卡着锁.</strong> 之前在 <code>if (_b_stop)</code> 分支和正常分支里把查回调、调回调的代码原样抄了两遍,而且析构时排空队列也是全程持锁跑的.</li>
+</ol>
+<h2 id="改造思路"><a href="#改造思路" class="headerlink" title="改造思路"></a>改造思路</h2><p>一开始最容易想到的改法是:加锁取出队头一条消息 <code>front()</code> + <code>pop()</code>,然后马上 <code>unique_lk.unlock()</code>,再去锁外执行回调.这么改确实已经能解决阻塞问题了,不过顺手又想了一下,其实还可以再进一步——用局部队列 <code>swap</code>.</p>
+<p>做法很简单,在 <code>DealMsg()</code> 循环里建一个临时的 <code>local_que</code>,抢到锁、等到队列非空以后,直接 <code>local_que.swap(_msg_que)</code>,顺手把 <code>_b_stop</code> 记到一个局部变量 <code>should_stop</code> 里,然后直接出大括号让 <code>unique_lk</code> 自动解锁.</p>
+<p>这么写有几个挺香的地方:</p>
+<ul>
+<li><code>std::queue::swap</code> 本质只是交换底层容器的几个指针,O(1) 复杂度,几乎不花时间,临界区直接缩到最小.</li>
+<li>要是短时间内网络线程突发塞进来几十条消息,单条 <code>pop</code> 的话逻辑线程得跟网络线程抢几十次锁,而 <code>swap</code> 只要加一次锁、解一次锁,就能把当前积压的消息整批搬到线程自己的 <code>local_que</code> 里慢慢无锁消费.</li>
+<li>正常分支和 <code>_b_stop</code> 析构排空分支也顺手合二为一了,把分发逻辑抽成一个单独的 <code>DispatchMsg</code> 函数,代码清爽不少.</li>
+</ul>
+<h2 id="顺带确认的两个细节"><a href="#顺带确认的两个细节" class="headerlink" title="顺带确认的两个细节"></a>顺带确认的两个细节</h2><p>改完之后我还自己琢磨了两个问题,记一下免得以后忘了:</p>
+<ol>
+<li><p><strong>锁已经放了,锁外查 <code>_fun_callbacks.find(msg_id)</code> 安全吗?</strong><br>安全的.因为 <code>_fun_callbacks</code> 是在 <code>LogicSystem</code> 构造函数里、启动 <code>_worker_thread</code> 之前就通过 <code>RegisterCallBacks()</code> 注册完的,后面运行起来只读不写.多线程只读同一个 <code>std::map</code> 不会有数据竞争(当然前提是以后别在运行期往里面动态插回调,如果以后真要支持动态注册那就得另说).</p>
+</li>
+<li><p><strong>顺带切断了一个潜在的死锁路径.</strong><br>以前是在拿着 <code>LogicSystem::_mutex</code> 的情况下进回调去调 <code>session-&gt;Send()</code>,而 <code>Send()</code> 内部会去拿 <code>CSession::_send_lock</code>.两把锁嵌套拿着其实挺危险的,万一以后哪个地方拿着 <code>_send_lock</code> 又去投递逻辑消息抢 <code>_mutex</code>,直接就是经典的 AB-BA 死锁.现在先放 <code>_mutex</code> 再进回调,两把锁彻底错开,干净很多.</p>
+</li>
+</ol>
+<p>另外 <code>PostMsgToQue</code> 里原本写的是 <code>if (_msg_que.size() == 1)</code> 才 <code>notify_one()</code>.用 <code>local_que.swap(_msg_que)</code> 之后,每次换完 <code>_msg_que</code> 都会变成空的(<code>size == 0</code>),所以下一条新消息进来时 <code>size</code> 一定是从 0 变成 1,不会出现漏唤醒的情况.</p>
+<h2 id="修改后的代码"><a href="#修改后的代码" class="headerlink" title="修改后的代码"></a>修改后的代码</h2><p>详细的还是看代码注释吧.</p>
+<h3 id="LogicSystem-h"><a href="#LogicSystem-h" class="headerlink" title="LogicSystem.h"></a>LogicSystem.h</h3><p>只在 <code>private</code> 里多加了一个 <code>DispatchMsg</code> 辅助函数,其他没动:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">ifndef</span> SERVER_LOGICSYSTEM_H</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> SERVER_LOGICSYSTEM_H</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;CSession.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;MsgNode.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;Singleton.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;const.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;condition_variable&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;functional&gt;</span></span></span><br><span class="line"><span class="comment">// jsoncpp 的头文件路径在不同平台/包管理器下不一样:</span></span><br><span class="line"><span class="comment">// Linux 一般是 &lt;jsoncpp/json/json.h&gt;,Windows(vcpkg)一般是 &lt;json/json.h&gt;</span></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> defined(__has_include)</span></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> __has_include(&lt;json/json.h&gt;)</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;json/json.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">elif</span> __has_include(&lt;jsoncpp/json/json.h&gt;)</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;jsoncpp/json/json.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;jsoncpp/json/json.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;map&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;mutex&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;queue&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;thread&gt;</span></span></span><br><span class="line"><span class="comment">// 定义一个回调函数类型</span></span><br><span class="line"><span class="keyword">using</span> FunCallBack = function&lt;<span class="built_in">void</span>(shared_ptr&lt;CSession&gt;, <span class="type">const</span> <span class="type">short</span> &amp;msg_id,</span><br><span class="line">                                  <span class="type">const</span> string &amp;msg_data)&gt;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">LogicSystem</span> : <span class="keyword">public</span> Singleton&lt;LogicSystem&gt; &#123;</span><br><span class="line">    <span class="comment">// 单例的 GetInstance 里要 new LogicSystem,必须给它开权限,</span></span><br><span class="line">    <span class="comment">// 原来写的 friend class LogicSystem 是自己交自己,没有作用</span></span><br><span class="line">    <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">Singleton</span>&lt;LogicSystem&gt;;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    ~<span class="built_in">LogicSystem</span>();</span><br><span class="line">    <span class="function"><span class="type">void</span></span></span><br><span class="line"><span class="function">    <span class="title">PostMsgToQue</span><span class="params">(shared_ptr&lt;LogicNode&gt; msg)</span></span>; <span class="comment">// 把接收到的信息投入逻辑处理队列</span></span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    <span class="built_in">LogicSystem</span>();</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">DealMsg</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">DispatchMsg</span><span class="params">(<span class="type">const</span> std::shared_ptr&lt;LogicNode&gt; &amp;msg_node)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">RegisterCallBacks</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">HelloWordCallBack</span><span class="params">(shared_ptr&lt;CSession&gt;, <span class="type">const</span> <span class="type">short</span> &amp;msg_id,</span></span></span><br><span class="line"><span class="params"><span class="function">                           <span class="type">const</span> string &amp;msg_data)</span></span>;</span><br><span class="line">    std::thread _worker_thread;</span><br><span class="line">    std::queue&lt;shared_ptr&lt;LogicNode&gt;&gt; _msg_que;</span><br><span class="line">    std::mutex _mutex;</span><br><span class="line">    std::condition_variable _consume;</span><br><span class="line">    <span class="type">bool</span> _b_stop;</span><br><span class="line">    std::map&lt;<span class="type">short</span>, FunCallBack&gt; _fun_callbacks;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+
+<h3 id="LogicSystem-cpp"><a href="#LogicSystem-cpp" class="headerlink" title="LogicSystem.cpp"></a>LogicSystem.cpp</h3><p>核心改动都在 <code>DispatchMsg</code> 和 <code>DealMsg</code> 这两块:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">LogicSystem::DispatchMsg</span><span class="params">(<span class="type">const</span> std::shared_ptr&lt;LogicNode&gt; &amp;msg_node)</span> </span>&#123;</span><br><span class="line">    <span class="type">const</span> <span class="type">short</span> msg_id = msg_node-&gt;_recvnode-&gt;_msg_id;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;收到的消息ID为 : &quot;</span> &lt;&lt; msg_id &lt;&lt; std::endl;</span><br><span class="line">    <span class="comment">// _fun_callbacks 在构造函数(启动 _worker_thread 之前)就注册完了,后面只读不改,</span></span><br><span class="line">    <span class="comment">// 所以在锁外直接 find 也没啥线程安全问题</span></span><br><span class="line">    <span class="keyword">auto</span> call_back_iter = _fun_callbacks.<span class="built_in">find</span>(msg_id);</span><br><span class="line">    <span class="comment">// 要是这个 msg_id 没注册过,说明数据不合法,直接丢掉</span></span><br><span class="line">    <span class="keyword">if</span> (call_back_iter == _fun_callbacks.<span class="built_in">end</span>()) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// 合法的话就传参调用对应的回调函数</span></span><br><span class="line">    call_back_iter-&gt;<span class="built_in">second</span>(</span><br><span class="line">        msg_node-&gt;_session, msg_id,</span><br><span class="line">        std::<span class="built_in">string</span>(msg_node-&gt;_recvnode-&gt;_data, msg_node-&gt;_recvnode-&gt;_cur_len));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">LogicSystem::DealMsg</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (;;) &#123;</span><br><span class="line">        std::queue&lt;std::shared_ptr&lt;LogicNode&gt;&gt; local_que;</span><br><span class="line">        <span class="type">bool</span> should_stop = <span class="literal">false</span>;</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="function">std::unique_lock&lt;std::mutex&gt; <span class="title">unique_lk</span><span class="params">(_mutex)</span></span>;</span><br><span class="line">            <span class="comment">// 如果没消息,那就挂着,等消息来</span></span><br><span class="line">            <span class="keyword">while</span> (_msg_que.<span class="built_in">empty</span>() &amp;&amp; !_b_stop) &#123;</span><br><span class="line">                _consume.<span class="built_in">wait</span>(unique_lk);</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="comment">// 直接把 _msg_que 和局部队列 swap 一下,只换底层指针,几乎不耗时</span></span><br><span class="line">            <span class="comment">// 出了这个大括号锁就自动解了,别把后面的回调和 Send 也套在锁里面</span></span><br><span class="line">            local_que.<span class="built_in">swap</span>(_msg_que);</span><br><span class="line">            should_stop = _b_stop;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 锁已经放了,在这里慢慢消费 local_que 里的消息</span></span><br><span class="line">        <span class="comment">// 就算业务回调跑得慢,网络线程往队列里塞新消息也不会被卡住,</span></span><br><span class="line">        <span class="comment">// 顺带也避免了 _mutex 和 CSession::_send_lock 嵌套加锁</span></span><br><span class="line">        <span class="keyword">while</span> (!local_que.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">auto</span> msg_node = std::<span class="built_in">move</span>(local_que.<span class="built_in">front</span>());</span><br><span class="line">            local_que.<span class="built_in">pop</span>();</span><br><span class="line">            <span class="built_in">DispatchMsg</span>(msg_node);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (should_stop) &#123;</span><br><span class="line">            <span class="comment">// 退出前再看一眼,要是刚才处理那批的时候又进来新消息就继续处理完,空了再退</span></span><br><span class="line">            <span class="function">std::unique_lock&lt;std::mutex&gt; <span class="title">unique_lk</span><span class="params">(_mutex)</span></span>;</span><br><span class="line">            <span class="keyword">if</span> (_msg_que.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="实际测了一下效果"><a href="#实际测了一下效果" class="headerlink" title="实际测了一下效果"></a>实际测了一下效果</h2><p>光靠脑补不放心,我写了个小测试程序把 <code>CSession::Send</code> 桩成 <code>sleep_for(300ms)</code> 模拟耗时业务,等逻辑线程进回调之后,再从另一个线程调 <code>PostMsgToQue</code> 测入队耗时:</p>
+<ul>
+<li><strong>优化前</strong>:<code>PostMsgToQue</code> 直接被卡了 <strong><code>300.385 ms</code></strong>,硬生生等回调跑完才抢到锁.</li>
+<li><strong>优化后</strong>:<code>PostMsgToQue</code> 耗时降到 <strong><code>0.001424 ms</code></strong>(1.4 微秒左右),几乎零阻塞.</li>
+</ul>
+<p>顺手也用 ThreadSanitizer(<code>-fsanitize=thread</code>) 和 AddressSanitizer(<code>-fsanitize=address,undefined</code>) 跑了一遍,没有报数据竞争和内存泄漏;起真实 <code>./Server</code> 连 <code>10086</code> 端口发包回包、<code>Ctrl+C</code> 优雅退出也都正常.</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>这次改动不大,但思路挺实用的——多线程编程里锁的临界区一定要尽量小,能把数据换出来到锁外处理就别在锁里干重活.</p>
+<p>不过光改这里还不够,回头看 <code>CSession</code> 的时候发现另一个更隐蔽的并发坑:<code>LogicSystem</code> 线程在回调里直接调 <code>session-&gt;Send()</code> 去执行 <code>async_write</code>,和 IO 线程的读写&#x2F;关闭操作其实撞在同一个 <code>tcp::socket</code> 上了.下一期准备用 <code>strand</code> 把 <code>CSession</code> 的跨线程收发和关闭理顺.</p>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/reading/qwt-06/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">Qwt入门教程(六)：区间曲线与堆叠面积图</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/qt/qwt-05/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">Qwt入门教程(五)---曲线图进阶（大数据性能优化与曲线拟合）</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 网络编程</h2>
+            <a class="ms-link-chevron" href="/categories/network-programming/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-7/">
+                <time class="ms-post-date" datetime="2026-11-15T14:00:00.000Z">2026-11-15</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的服务TCP异步服务(七)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-6/">
+                <time class="ms-post-date" datetime="2026-11-14T14:00:00.000Z">2026-11-14</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的服务TCP异步服务(六)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/protobuf-tutorial-1/">
+                <time class="ms-post-date" datetime="2026-11-11T10:00:00.000Z">2026-11-11</time>
+                <span class="ms-post-title">protobuf简要教程</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-5/">
+                <time class="ms-post-date" datetime="2026-11-05T10:00:00.000Z">2026-11-05</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的服务TCP异步服务(五)</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#LogicSystem%E9%94%81%E7%B2%92%E5%BA%A6%E4%BC%98%E5%8C%96"><span class="toc-text">LogicSystem锁粒度优化</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%8B%E5%89%8D%E5%86%99%E6%B3%95%E6%9C%89%E5%95%A5%E9%97%AE%E9%A2%98"><span class="toc-text">之前写法有啥问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B9%E9%80%A0%E6%80%9D%E8%B7%AF"><span class="toc-text">改造思路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%BA%E5%B8%A6%E7%A1%AE%E8%AE%A4%E7%9A%84%E4%B8%A4%E4%B8%AA%E7%BB%86%E8%8A%82"><span class="toc-text">顺带确认的两个细节</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="toc-text">修改后的代码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#LogicSystem-h"><span class="toc-text">LogicSystem.h</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LogicSystem-cpp"><span class="toc-text">LogicSystem.cpp</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%99%85%E6%B5%8B%E4%BA%86%E4%B8%80%E4%B8%8B%E6%95%88%E6%9E%9C"><span class="toc-text">实际测了一下效果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (9)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 125 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
