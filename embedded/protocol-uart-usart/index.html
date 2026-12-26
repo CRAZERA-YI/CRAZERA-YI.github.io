@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>嵌入式通信协议学习笔记(一)——UART与USART详解 - 陈某人的个人空间</title>
+<meta name="description" content="UART 与 USART 详解 几乎每个人学单片机的第一个外设通信都是串口(打印 Hello World 、接蓝牙/Wi-Fi 模组、给上位机传数据全靠它).看起来最简单,但真到工程里跑 115200 甚至 921600 波特率连续收发不定长数据包时,写不好照样天天丢包、粘包、卡…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/embedded/">嵌入式</a>
+          
+        </nav>
+
+        <h1 class="article-title">嵌入式通信协议学习笔记(一)——UART与USART详解</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-26T10:00:00.000Z">2026-12-26</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.6k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 5 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/embedded/">#嵌入式</a>
+            
+              <a class="ms-tag" href="/tags/STM32/">#STM32</a>
+            
+              <a class="ms-tag" href="/tags/UART/">#UART</a>
+            
+              <a class="ms-tag" href="/tags/USART/">#USART</a>
+            
+              <a class="ms-tag" href="/tags/DMA/">#DMA</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#UART-%E4%B8%8E-USART-%E8%AF%A6%E8%A7%A3"><span class="toc-text">UART 与 USART 详解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-UART-%E5%92%8C-USART-%E5%88%B0%E5%BA%95%E6%9C%89%E5%95%A5%E5%8C%BA%E5%88%AB"><span class="toc-text">1. UART 和 USART 到底有啥区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%BC%82%E6%AD%A5%E4%B8%B2%E5%8F%A3%E6%80%8E%E4%B9%88%E5%9C%A8%E6%B2%A1%E6%9C%89%E6%97%B6%E9%92%9F%E7%BA%BF%E7%9A%84%E6%83%85%E5%86%B5%E4%B8%8B%E5%AF%B9%E9%BD%90%E6%95%B0%E6%8D%AE"><span class="toc-text">2. 异步串口怎么在没有时钟线的情况下对齐数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%88%AB%E6%8A%8A%E5%8D%8F%E8%AE%AE%E5%92%8C%E7%94%B5%E5%B9%B3%E6%B7%B7%E4%BA%86-TTL%E3%80%81RS232%E3%80%81RS485-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">3. 别把协议和电平混了:TTL、RS232、RS485 的关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-STM32-%E4%B8%B2%E5%8F%A3%E5%B7%A5%E7%A8%8B%E7%BA%A7%E5%86%99%E6%B3%95-DMA-IDLE-%E7%A9%BA%E9%97%B2%E4%B8%AD%E6%96%AD-%E7%8E%AF%E5%BD%A2%E7%BC%93%E5%86%B2%E5%8C%BA"><span class="toc-text">4. STM32 串口工程级写法:DMA + IDLE 空闲中断 + 环形缓冲区</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-STM32-%E4%B8%B2%E5%8F%A3%E9%9C%80%E8%A6%81%E6%B3%A8%E6%84%8F%E7%9A%845%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="toc-text">5. STM32 串口需要注意的5个问题</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="UART-与-USART-详解"><a href="#UART-与-USART-详解" class="headerlink" title="UART 与 USART 详解"></a>UART 与 USART 详解</h1><p>几乎每个人学单片机的第一个外设通信都是串口(打印 <code>Hello World</code>、接蓝牙&#x2F;Wi-Fi 模组、给上位机传数据全靠它).看起来最简单,但真到工程里跑 115200 甚至 921600 波特率连续收发不定长数据包时,写不好照样天天丢包、粘包、卡死.这篇把 UART 底层帧结构、物理层变体(TTL&#x2F;RS232&#x2F;RS485)和 STM32 的工程级写法一次讲透.</p>
+<h2 id="1-UART-和-USART-到底有啥区别"><a href="#1-UART-和-USART-到底有啥区别" class="headerlink" title="1. UART 和 USART 到底有啥区别"></a>1. UART 和 USART 到底有啥区别</h2><ul>
+<li><strong>UART</strong>(Universal Asynchronous Receiver&#x2F;Transmitter):通用<strong>异步</strong>收发器,只用 <code>TX</code>、<code>RX</code>(再加共地 <code>GND</code>)两根数据线,没有时钟线.</li>
+<li><strong>USART</strong>(Universal Synchronous&#x2F;Asynchronous Receiver&#x2F;Transmitter):通用<strong>同步&#x2F;异步</strong>收发器.STM32 里的外设大多叫 <code>USART1</code>、<code>USART2</code>,意思是它除了常规异步串口外,还多引出一根 <code>CK</code> 时钟引脚,硬件上支持同步模式(不过 99% 的实际项目里大家都是把它当普通异步 UART 用).</li>
+</ul>
+<h2 id="2-异步串口怎么在没有时钟线的情况下对齐数据"><a href="#2-异步串口怎么在没有时钟线的情况下对齐数据" class="headerlink" title="2. 异步串口怎么在没有时钟线的情况下对齐数据"></a>2. 异步串口怎么在没有时钟线的情况下对齐数据</h2><p>既然没有时钟线,双方就必须提前约定好一套完全相同的参数——最常见的配置叫 <strong><code>115200 8N1</code></strong>(波特率 115200 bps、8 位数据位、No 无校验、1 位停止位).</p>
+<p>下面这张图画出了发送一个字节 <code>0x25</code>(<code>0010 0101b</code>) 时的完整波形(图中带了 1 位偶校验位方便看全貌):</p>
+<p><img src="/../../images/embedded/uart-frame-timing.svg" alt="UART异步串口帧时序图"></p>
+<p>几个容易忽略的底层细节:</p>
+<ul>
+<li><strong>空闲态是高电平(1)</strong>,起始位强制拉低(0) 持续 1 bit 时间.接收端一直在盯着这条线,只要抓到这个<strong>下降沿</strong>,就知道“新的一字节来了!”,立刻启动内部定时器对齐节拍.</li>
+<li><strong>低位先行(LSB First)</strong>!这点和 I2C&#x2F;SPI 常用的高位先行(MSB First)相反,用逻辑分析仪手工数波形时千万别数反了.</li>
+<li><strong>16 倍过采样抗抖动</strong>:STM32 接收端并不是在边沿上傻傻采样一次,而是按 <strong>16 倍波特率</strong>的频率对每个 bit 切片采样,重点取正中间第 7、8、9 次(或者 8、9、10 次)的采样值做“三取二多数表决”.这样即使线缆有微小毛刺,或者双方晶振有点偏差,也不会轻易采错.</li>
+<li><strong>波特率允许误差</strong>:通常一帧是 10 bit(1 起始 + 8 数据 + 1 停止),到最后一位停止位时累计时钟偏移不能超过半个 bit(约 5%),分摊到收发双方各自最好控制在 <strong>±2% 以内</strong>.这也是为什么串口高速通信时尽量用外部晶振(HSE),少用温漂大的内部 RC 振荡器(HSI).</li>
+</ul>
+<h2 id="3-别把协议和电平混了-TTL、RS232、RS485-的关系"><a href="#3-别把协议和电平混了-TTL、RS232、RS485-的关系" class="headerlink" title="3. 别把协议和电平混了:TTL、RS232、RS485 的关系"></a>3. 别把协议和电平混了:TTL、RS232、RS485 的关系</h2><p>很多人初学容易晕:RS232 和 RS485 是新协议吗?其实<strong>不是</strong>,它们在数据帧层跑的依然是上面那套 UART 帧,区别只在<strong>物理层电压和接线方式</strong>:</p>
+<table>
+<thead>
+<tr>
+<th align="left">物理层标准</th>
+<th align="left">逻辑 1 电平</th>
+<th align="left">逻辑 0 电平</th>
+<th align="left">通信方式</th>
+<th align="left">传输距离</th>
+<th align="left">常用转换芯片</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>UART TTL</strong></td>
+<td align="left">+3.3V &#x2F; +5V</td>
+<td align="left">0V</td>
+<td align="left">全双工点对点</td>
+<td align="left">&lt; 1 m</td>
+<td align="left">MCU 引脚直出 &#x2F; CH340 USB转TTL</td>
+</tr>
+<tr>
+<td align="left"><strong>RS232</strong></td>
+<td align="left">-3V ~ -15V(负逻辑!)</td>
+<td align="left">+3V ~ +15V</td>
+<td align="left">全双工点对点</td>
+<td align="left">~15 m</td>
+<td align="left">MAX232 &#x2F; SP3232</td>
+</tr>
+<tr>
+<td align="left"><strong>RS485</strong></td>
+<td align="left"><code>V_A - V_B &gt; +200mV</code></td>
+<td align="left"><code>V_A - V_B &lt; -200mV</code></td>
+<td align="left"><strong>半双工差分总线</strong>(可挂 32~256 节点)</td>
+<td align="left">最高 1200 m</td>
+<td align="left">MAX485 &#x2F; SP3485</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>小提醒:用 STM32 接 RS485 芯片(如 SP3485)时,除了 <code>TX/RX</code>,还需要多用一根 GPIO 接芯片的 <code>DE/RE</code> 引脚切换发送&#x2F;接收方向——发数据前拉高,等最后一个字节真正从移位寄存器发完(<strong>检测 <code>TC</code> 发送完成标志,而不是 <code>TXE</code>!</strong>)再拉低切回接收,否则最后一个字节会被截断.</p>
+</blockquote>
+<h2 id="4-STM32-串口工程级写法-DMA-IDLE-空闲中断-环形缓冲区"><a href="#4-STM32-串口工程级写法-DMA-IDLE-空闲中断-环形缓冲区" class="headerlink" title="4. STM32 串口工程级写法:DMA + IDLE 空闲中断 + 环形缓冲区"></a>4. STM32 串口工程级写法:DMA + IDLE 空闲中断 + 环形缓冲区</h2><p>初学时大家写串口通常经历三个阶段:</p>
+<ol>
+<li><strong>轮询 <code>while(USART_GetFlagStatus(...) == RESET)</code></strong>:简单但死等,CPU 啥也干不了.</li>
+<li><strong>每字节进一次 <code>RXNE</code> 中断</strong>:115200 bps 时每秒最多进 11,520 次中断;要是开到 921600 bps 甚至 2 Mbps,CPU 光进出中断上下文切换就喘不过气了,还极易丢字节.</li>
+<li><strong>工程标配:<code>USART + DMA 循环接收 + IDLE 空闲中断 + RingBuffer</code></strong>:</li>
+</ol>
+<p><img src="/../../images/embedded/uart-dma-ringbuffer.svg" alt="STM32 USART+DMA+IDLE+环形缓冲区架构"></p>
+<p>这套架构的核心思想就是<strong>把快活和慢活拆开</strong>:</p>
+<ul>
+<li><strong>DMA 在后台默默搬字节</strong>:来了 50 个字节一个中断都不进,全部由 DMA 控制器自动搬进 <code>dma_rx_buf</code>.</li>
+<li><strong>IDLE 空闲中断通知“一包收完了”</strong>:当 RX 线上超过 1 个字节时间没有新数据时,硬件自动触发一次 <code>USART_IT_IDLE</code> 中断.我们在中断里算一下本次收到的字节数(<code>buf_size - DMA_GetCurrDataCounter()</code>),把这段新增数据快速拷贝进 <code>RingBuffer</code>,立刻退出中断.</li>
+<li><strong>主循环&#x2F;RTOS 任务慢悠悠解帧</strong>:因为串口底层是字节流(和 TCP 一样存在<strong>粘包、半包</strong>!),不要假设一次 IDLE 中断就一定刚好是一整帧.在应用层设计一个带帧头和校验的二进制协议,比如:<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[帧头 0xAA 0x55 (2B)] [命令 CMD (1B)] [序号 SEQ (1B)] [长度 LEN (1B)] [载荷 PAYLOAD (N B)] [CRC16 (2B)]</span><br></pre></td></tr></table></figure>
+主循环从 <code>RingBuffer</code> 每次取 1 字节喂给有限状态机(<code>WAIT_SOF1 -&gt; WAIT_SOF2 -&gt; WAIT_HEAD -&gt; WAIT_PAYLOAD -&gt; WAIT_CRC</code>),CRC16 校验通过再派发业务.这样哪怕上位机把两帧粘在一起发、或者拆成三次发,下位机都能 100% 稳稳拆出来.</li>
+</ul>
+<h2 id="5-STM32-串口需要注意的5个问题"><a href="#5-STM32-串口需要注意的5个问题" class="headerlink" title="5. STM32 串口需要注意的5个问题"></a>5. STM32 串口需要注意的5个问题</h2><ol>
+<li><strong>只接 TX&#x2F;RX 忘了接 GND</strong>:两块板子没有共同的参考地电位,收到的全是乱码.</li>
+<li><strong>TX 接 TX、RX 接 RX</strong>:老生常谈的接反,应该是交叉接(<code>TX -&gt; RX</code>, <code>RX -&gt; TX</code>).</li>
+<li><strong><code>ORE</code> 溢出错误锁死接收中断</strong>:如果某段高优先级中断占 CPU 太久导致新字节覆盖了 <code>DR</code> 寄存器,硬件会置位 <code>ORE</code> 标志.STM32F10x 开启 <code>RXNEIE</code> 时 <code>ORE</code> 也会触发中断,如果你中断函数里只检查了 <code>RXNE</code> 没清 <code>ORE</code>(标准库要先读 <code>SR</code> 再读 <code>DR</code>),MCU 就会无限死循环进串口中断直接卡死!</li>
+<li><strong>在中断里调 <code>printf</code></strong>:<code>printf</code> 走串口发送本身很慢而且不可重入,中断里打日志极易把时序拖垮甚至死锁.</li>
+<li><strong>RS485 切方向看错标志位</strong>:切记等 <code>TC</code>(Transmission Complete,移位寄存器也发空了)而不是 <code>TXE</code>(只是发送数据寄存器空了,最后一字节还在移位线上发着呢).</li>
+</ol>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <div></div>
+          
+
+          
+            <a class="post-nav-item is-next" href="/network/tcp-async_server-9/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">如何用Boost.Asio库写一个自己的TCP异步服务器(九)</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 嵌入式</h2>
+            <a class="ms-link-chevron" href="/categories/embedded/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/embedded/protocol-overview/">
+                <time class="ms-post-date" datetime="2026-12-26T04:00:00.000Z">2026-12-26</time>
+                <span class="ms-post-title">嵌入式通信协议学习笔记(零)——协议全景与选型指南</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#UART-%E4%B8%8E-USART-%E8%AF%A6%E8%A7%A3"><span class="toc-text">UART 与 USART 详解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-UART-%E5%92%8C-USART-%E5%88%B0%E5%BA%95%E6%9C%89%E5%95%A5%E5%8C%BA%E5%88%AB"><span class="toc-text">1. UART 和 USART 到底有啥区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%BC%82%E6%AD%A5%E4%B8%B2%E5%8F%A3%E6%80%8E%E4%B9%88%E5%9C%A8%E6%B2%A1%E6%9C%89%E6%97%B6%E9%92%9F%E7%BA%BF%E7%9A%84%E6%83%85%E5%86%B5%E4%B8%8B%E5%AF%B9%E9%BD%90%E6%95%B0%E6%8D%AE"><span class="toc-text">2. 异步串口怎么在没有时钟线的情况下对齐数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%88%AB%E6%8A%8A%E5%8D%8F%E8%AE%AE%E5%92%8C%E7%94%B5%E5%B9%B3%E6%B7%B7%E4%BA%86-TTL%E3%80%81RS232%E3%80%81RS485-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">3. 别把协议和电平混了:TTL、RS232、RS485 的关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-STM32-%E4%B8%B2%E5%8F%A3%E5%B7%A5%E7%A8%8B%E7%BA%A7%E5%86%99%E6%B3%95-DMA-IDLE-%E7%A9%BA%E9%97%B2%E4%B8%AD%E6%96%AD-%E7%8E%AF%E5%BD%A2%E7%BC%93%E5%86%B2%E5%8C%BA"><span class="toc-text">4. STM32 串口工程级写法:DMA + IDLE 空闲中断 + 环形缓冲区</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-STM32-%E4%B8%B2%E5%8F%A3%E9%9C%80%E8%A6%81%E6%B3%A8%E6%84%8F%E7%9A%845%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="toc-text">5. STM32 串口需要注意的5个问题</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (10)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 128 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
