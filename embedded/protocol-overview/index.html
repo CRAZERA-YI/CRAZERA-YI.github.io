@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>嵌入式通信协议学习笔记(零)——协议全景与选型指南 - 陈某人的个人空间</title>
+<meta name="description" content="嵌入式通信协议全景与选型指南 学STM32 或者嵌入式开发的时候,绕不开的一关就是各种通信协议:UART、I2C、SPI、CAN、USB、以太网、RS485、1-Wire……这里总览一下,便于后续学习 5个基本概念 同步 vs 异步(有没有独立时钟线) 同步 (I2C、SPI、I…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/embedded/">嵌入式</a>
+          
+        </nav>
+
+        <h1 class="article-title">嵌入式通信协议学习笔记(零)——协议全景与选型指南</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-26T04:00:00.000Z">2026-12-26</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.1k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 4 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/embedded/">#嵌入式</a>
+            
+              <a class="ms-tag" href="/tags/%E9%80%9A%E4%BF%A1%E5%8D%8F%E8%AE%AE/">#通信协议</a>
+            
+              <a class="ms-tag" href="/tags/STM32/">#STM32</a>
+            
+              <a class="ms-tag" href="/tags/%E7%A1%AC%E4%BB%B6%E6%80%BB%E7%BA%BF/">#硬件总线</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%B5%8C%E5%85%A5%E5%BC%8F%E9%80%9A%E4%BF%A1%E5%8D%8F%E8%AE%AE%E5%85%A8%E6%99%AF%E4%B8%8E%E9%80%89%E5%9E%8B%E6%8C%87%E5%8D%97"><span class="toc-text">嵌入式通信协议全景与选型指南</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#5%E4%B8%AA%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-text">5个基本概念</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8D%8F%E8%AE%AE%E9%80%89%E5%9E%8B%E4%B8%80%E5%BC%A0%E8%A1%A8"><span class="toc-text">核心协议选型一张表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E7%82%B9%E4%B8%8E%E5%8F%96%E8%88%8D"><span class="toc-text">优点与取舍</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="嵌入式通信协议全景与选型指南"><a href="#嵌入式通信协议全景与选型指南" class="headerlink" title="嵌入式通信协议全景与选型指南"></a>嵌入式通信协议全景与选型指南</h1><p>学STM32 或者嵌入式开发的时候,绕不开的一关就是各种通信协议:UART、I2C、SPI、CAN、USB、以太网、RS485、1-Wire……这里总览一下,便于后续学习<br><img src="/../../images/embedded/protocol-landscape.svg" alt="嵌入式常见通信协议全景选型图"></p>
+<h2 id="5个基本概念"><a href="#5个基本概念" class="headerlink" title="5个基本概念"></a>5个基本概念</h2><ol>
+<li><p><strong>同步 vs 异步(有没有独立时钟线)</strong></p>
+<ul>
+<li><strong>同步</strong>(I2C、SPI、I2S):有一根专门的时钟线(SCL&#x2F;SCK),主机按节拍滴答,从机跟着边沿采样.好处是速率高、对双方晶振精度要求没那么苛刻;代价是多占一根线.</li>
+<li><strong>异步</strong>(UART、CAN、USB):没有独立时钟线,靠双方提前约定好波特率,再通过起始位&#x2F;位填充&#x2F;同步场重新对齐采样点.省线、适合长距离(线越长,数据线和时钟线之间的走线延迟差越容易跑偏).</li>
+</ul>
+</li>
+<li><p><strong>全双工 vs 半双工 vs 单工</strong></p>
+<ul>
+<li><strong>全双工</strong>(UART、SPI、以太网):发和收各有独立通道,可以同时收发.</li>
+<li><strong>半双工</strong>(I2C、RS485、CAN、USB 2.0、1-Wire):同一时刻只能有一方在说、另一方在听,省线但需要协议控制谁拿总线发言权.</li>
+</ul>
+</li>
+<li><p><strong>单端信号 vs 差分信号(为什么有的只能走几厘米,有的能拉一公里)</strong></p>
+<ul>
+<li><strong>单端信号</strong>(UART TTL、I2C、SPI):拿信号线对 GND 的电压高低判 0&#x2F;1.板内几厘米内没问题,线一拉长,外界电磁干扰和地电位漂移直接把波形淹没.</li>
+<li><strong>差分信号</strong>(RS485、CAN、USB、以太网):用两根双绞线(如 <code>CAN_H</code> 和 <code>CAN_L</code>、<code>D+</code> 和 <code>D-</code>)的<strong>电压差</strong>判 0&#x2F;1.外界干扰同时打在两根绞在一起的线上,电压同时抬高或拉低,做减法正好把共模噪声抵消掉,所以抗干扰能力强几个数量级.</li>
+</ul>
+</li>
+<li><p><strong>点对点 vs 总线型(能不能一条线挂一堆设备)</strong></p>
+<ul>
+<li><strong>点对点</strong>(UART TTL、RS232):通常是一对一通信.</li>
+<li><strong>总线型</strong>(I2C、SPI、RS485、CAN、1-Wire):多台设备共享一组线.想要不打架,要么靠<strong>硬件片选线</strong>(SPI 的 CS),要么靠<strong>地址寻址</strong>(I2C 的 7-bit 地址、RS485 的 Modbus 从站号),要么靠<strong>优先级仲裁</strong>(CAN 的 ID 逐位仲裁).</li>
+</ul>
+</li>
+<li><p><strong>推挽输出 vs 开漏输出</strong></p>
+<ul>
+<li><strong>推挽</strong>(SPI、UART):芯片内部上下两个 MOS 管分别负责强推高电平和强拉低电平,上升沿陡峭、速度很快,但绝对不能把两个推挽输出直接短接在一起(一个出高一个出低直接电源对地短路烧引脚).</li>
+<li><strong>开漏 + 上拉电阻</strong>(I2C、1-Wire):芯片只能拉低(0)或者松手高阻,高电平靠外部上拉电阻慢慢充上去.速度受上拉电阻和总线电容限制,但换来了<strong>线与(Wired-AND)特性</strong>,多设备挂在同一根线上绝不会烧引脚,还能做多主仲裁.</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="核心协议选型一张表"><a href="#核心协议选型一张表" class="headerlink" title="核心协议选型一张表"></a>核心协议选型一张表</h2><table>
+<thead>
+<tr>
+<th align="left">协议</th>
+<th align="left">典型线数(不含GND)</th>
+<th align="left">通信方式</th>
+<th align="left">电气类型</th>
+<th align="left">典型速率</th>
+<th align="left">典型距离</th>
+<th align="left">常见应用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>UART (TTL)</strong></td>
+<td align="left">2 (TX&#x2F;RX)</td>
+<td align="left">异步全双工</td>
+<td align="left">单端</td>
+<td align="left">9600 ~ 4 Mbps</td>
+<td align="left">&lt; 1 m</td>
+<td align="left">调试打印、连 GPS&#x2F;蓝牙&#x2F;Wi-Fi 模块、ISP 烧录</td>
+</tr>
+<tr>
+<td align="left"><strong>RS485</strong></td>
+<td align="left">2 (A&#x2F;B)</td>
+<td align="left">异步半双工</td>
+<td align="left">差分</td>
+<td align="left">9600 ~ 10 Mbps</td>
+<td align="left">100 m ~ 1.2 km</td>
+<td align="left">工业传感器、电表、PLC、Modbus RTU</td>
+</tr>
+<tr>
+<td align="left"><strong>I2C</strong></td>
+<td align="left">2 (SCL&#x2F;SDA)</td>
+<td align="left">同步半双工</td>
+<td align="left">单端开漏</td>
+<td align="left">100k &#x2F; 400k &#x2F; 1M</td>
+<td align="left">&lt; 0.5 m (板内)</td>
+<td align="left">MPU6050、OLED、EEPROM、温湿度传感器</td>
+</tr>
+<tr>
+<td align="left"><strong>SPI</strong></td>
+<td align="left">4 (SCK&#x2F;MOSI&#x2F;MISO&#x2F;CS)</td>
+<td align="left">同步全双工</td>
+<td align="left">单端推挽</td>
+<td align="left">1 ~ 50+ Mbps</td>
+<td align="left">&lt; 0.3 m (板内)</td>
+<td align="left">W25Q64 Flash、TFT 彩屏、高速 ADC、W5500</td>
+</tr>
+<tr>
+<td align="left"><strong>CAN &#x2F; CAN FD</strong></td>
+<td align="left">2 (CAN_H&#x2F;CAN_L)</td>
+<td align="left">异步半双工</td>
+<td align="left">差分</td>
+<td align="left">1 Mbps &#x2F; 8 Mbps</td>
+<td align="left">40 m ~ 1 km</td>
+<td align="left">汽车电子、无人机、机器人电机控制、BMS</td>
+</tr>
+<tr>
+<td align="left"><strong>USB 2.0</strong></td>
+<td align="left">2 (D+&#x2F;D-)</td>
+<td align="left">异步半双工(主从)</td>
+<td align="left">差分</td>
+<td align="left">12 Mbps &#x2F; 480 Mbps</td>
+<td align="left">&lt; 5 m</td>
+<td align="left">连接电脑(虚拟串口 CDC、HID 键鼠、U 盘 MSC)</td>
+</tr>
+<tr>
+<td align="left"><strong>Ethernet</strong></td>
+<td align="left">4&#x2F;8 (双绞线)</td>
+<td align="left">全双工</td>
+<td align="left">差分+变压器隔离</td>
+<td align="left">100M &#x2F; 1 Gbps</td>
+<td align="left">100 m</td>
+<td align="left">工业网关、物联网设备接入局域网&#x2F;TCP&#x2F;IP</td>
+</tr>
+<tr>
+<td align="left"><strong>1-Wire</strong></td>
+<td align="left">1 (DQ)</td>
+<td align="left">异步半双工</td>
+<td align="left">单端开漏</td>
+<td align="left">~16 kbps</td>
+<td align="left">几米~几十米</td>
+<td align="left">DS18B20 温度传感器、加密芯片</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="优点与取舍"><a href="#优点与取舍" class="headerlink" title="优点与取舍"></a>优点与取舍</h2><ul>
+<li><strong>板内接低速传感器&#x2F;省引脚</strong> → 用 <strong>I2C</strong></li>
+<li><strong>板内刷屏&#x2F;读写 Flash&#x2F;拼速度</strong> → 用 <strong>SPI &#x2F; QSPI</strong></li>
+<li><strong>板内调试打印&#x2F;接串口模块</strong> → 用 <strong>UART</strong></li>
+<li><strong>连电脑当上位机接口&#x2F;免转接板</strong> → 用 <strong>USB</strong></li>
+<li><strong>强干扰工业&#x2F;车载&#x2F;多电机实时协同</strong> → 用 <strong>CAN &#x2F; CAN FD</strong>(简单主从查表用 <strong>RS485 + Modbus</strong>)</li>
+<li><strong>要跑 TCP&#x2F;IP 进局域网传大数据</strong> → 用 <strong>Ethernet</strong></li>
+</ul>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/network/tcp-async_server-9/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">如何用Boost.Asio库写一个自己的TCP异步服务器(九)</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/reading/qwt-06/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">Qwt入门教程(六)：区间曲线与堆叠面积图</span>
+            </a>
+          
+        </nav>
+      
+
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%B5%8C%E5%85%A5%E5%BC%8F%E9%80%9A%E4%BF%A1%E5%8D%8F%E8%AE%AE%E5%85%A8%E6%99%AF%E4%B8%8E%E9%80%89%E5%9E%8B%E6%8C%87%E5%8D%97"><span class="toc-text">嵌入式通信协议全景与选型指南</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#5%E4%B8%AA%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-text">5个基本概念</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8D%8F%E8%AE%AE%E9%80%89%E5%9E%8B%E4%B8%80%E5%BC%A0%E8%A1%A8"><span class="toc-text">核心协议选型一张表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E7%82%B9%E4%B8%8E%E5%8F%96%E8%88%8D"><span class="toc-text">优点与取舍</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (10)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 127 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>#通信协议 - 陈某人的个人空间</title>
+<meta name="description" content="就读于成都理工大学，专注 C++、Qt、Asio、算法与工程实践，持续记录技术学习与思考。" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-page" data-current-color-scheme="light">
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link is-active" href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    <div class="ms-container ms-page-wrap">
+  <header class="ms-page-header">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a>
+      <span class="crumb-sep">/</span>
+      <a href="/tags/">标签索引</a>
+      <span class="crumb-sep">/</span>
+      <span>#通信协议</span>
+    </nav>
+    <h1 class="ms-page-title"># 通信协议 <span class="ms-page-count">1 篇</span></h1>
+  </header>
+
+  <div class="ms-post-table">
+    
+      
+<a class="ms-post-row has-excerpt" href="/embedded/protocol-overview/">
+  <time class="ms-post-date" datetime="2026-12-26T04:00:00.000Z">2026-12-26</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">嵌入式通信协议学习笔记(零)——协议全景与选型指南</span>
+    
+      <p class="ms-post-excerpt">嵌入式通信协议全景与选型指南 学STM32 或者嵌入式开发的时候,绕不开的一关就是各种通信协议:UART、I2C、SPI、CAN、USB、以太网、RS485、1-Wire……这里总览一下,便于后续学习 5个基本…</p>
+    
+  </div>
+  <span class="ms-post-cat">嵌入式</span>
+  <span class="ms-post-read">4 min</span>
+</a>
+
+    
+  </div>
+
+  
+
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (10)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 127 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

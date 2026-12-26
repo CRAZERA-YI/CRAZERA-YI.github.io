@@ -109,13 +109,13 @@
     <div class="tesla-hero-inner">
       <div class="tesla-hero-top">
         <h1 class="tesla-hero-title">陈某人的个人空间</h1>
-        <p class="tesla-hero-subtitle">C++ · Qt · 网络编程 · 算法与系统工程笔记</p>
+        <p class="tesla-hero-subtitle">C++ · Qt · 嵌入式 · 网络编程 · 算法与系统工程笔记</p>
       </div>
 
       <div class="tesla-hero-actions">
         <a class="ts-btn ts-btn-primary" href="#flagship-topics">浏览主题分区</a>
         
-          <a class="ts-btn ts-btn-secondary" href="/reading/qwt-06/">阅读最新文章</a>
+          <a class="ts-btn ts-btn-secondary" href="/network/tcp-async_server-9/">阅读最新文章</a>
         
       </div>
     </div>
@@ -146,6 +146,11 @@
             <span class="ms-quick-label">网络编程</span>
           </a>
         
+          <a class="ms-quick-item" href="/categories/embedded/">
+            <span class="ms-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+            <span class="ms-quick-label">嵌入式</span>
+          </a>
+        
           <a class="ms-quick-item" href="/categories/qt/">
             <span class="ms-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="7" cy="6.5" r="0.8" fill="currentColor"/><circle cx="10" cy="6.5" r="0.8" fill="currentColor"/></svg></span>
             <span class="ms-quick-label">Qt</span>
@@ -165,7 +170,7 @@
           <span class="ms-quick-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
           </span>
-          <span class="ms-quick-label">全部 11 个分区</span>
+          <span class="ms-quick-label">全部 12 个分区</span>
         </a>
       </div>
     </div>
@@ -279,7 +284,7 @@
               <img src="/images/cover_net.jpg" alt="网络编程" loading="lazy" />
             </a>
             <div class="ms-card-body">
-              <div class="ms-card-eyebrow">9 篇文章</div>
+              <div class="ms-card-eyebrow">10 篇文章</div>
               <h3 class="ms-card-title">
                 <a href="/categories/network-programming/">网络编程</a>
               </h3>
@@ -287,15 +292,15 @@
               <ul class="ms-card-links">
                 
                   <li>
+                    <a href="/network/tcp-async_server-9/">如何用Boost.Asio库写一个自己的TCP异步服务器(九)</a>
+                  </li>
+                
+                  <li>
                     <a href="/network/tcp-async_server-8/">如何用Boost.Asio库写一个自己的TCP异步服务器(八)</a>
                   </li>
                 
                   <li>
                     <a href="/network/tcp-async_server-7/">如何用Boost.Asio库写一个自己的服务TCP异步服务(七)</a>
-                  </li>
-                
-                  <li>
-                    <a href="/network/tcp-async_server-6/">如何用Boost.Asio库写一个自己的服务TCP异步服务(六)</a>
                   </li>
                 
               </ul>
@@ -317,13 +322,13 @@
           <div class="ms-spotlight-scrim"></div>
           <div class="ms-spotlight-content">
             <div class="ms-spotlight-eyebrow">
-              最新精选 · Qt · 2026-12-25
+              最新精选 · 网络编程 · 2026-12-26
             </div>
-            <h2 class="ms-spotlight-title">Qwt入门教程(六)：区间曲线与堆叠面积图</h2>
-            <p class="ms-spotlight-desc">区间曲线与堆叠面积图 引言 科学数据里经常需要表现“ 上下界包络带 ”（比如置信区间、误差带、日最高/最低温度带），或者把多组时间序列上下累加画成 堆叠面积图（Stacked Area Chart） 。Qwt 专门提供了 QwtPlotIn…</p>
+            <h2 class="ms-spotlight-title">如何用Boost.Asio库写一个自己的TCP异步服务器(九)</h2>
+            <p class="ms-spotlight-desc">用strand把CSession的并发读写和关闭理顺 上一篇把 LogicSystem 的锁粒度优化完了,接着看 CSession 的时候,发现里面藏着一个更隐蔽的并发坑.单线程跑 Demo 看不出来,但只要以后上了多线程 IO 池,或者逻…</p>
             <div class="ms-spotlight-actions">
-              <a class="ms-btn-white" href="/reading/qwt-06/">立即阅读</a>
-              <a class="ms-btn-ghost-white" href="/archives/">浏览全部 125 篇</a>
+              <a class="ms-btn-white" href="/network/tcp-async_server-9/">立即阅读</a>
+              <a class="ms-btn-ghost-white" href="/archives/">浏览全部 127 篇</a>
             </div>
           </div>
         </div>
@@ -341,6 +346,29 @@
         </div>
 
         <div class="ms-4col-grid">
+          
+            <article class="ms-card">
+              <a class="ms-card-media" href="/categories/embedded/">
+                <img src="/images/cover_embedded.jpg" alt="嵌入式" loading="lazy" />
+              </a>
+              <div class="ms-card-body">
+                <div class="ms-card-eyebrow">1 篇文章</div>
+                <h3 class="ms-card-title">
+                  <a href="/categories/embedded/">嵌入式</a>
+                </h3>
+                <p class="ms-card-desc">STM32、UART/I2C/SPI/CAN 硬件通信协议与底层驱动笔记</p>
+                <ul class="ms-card-links">
+                  
+                    <li>
+                      <a href="/embedded/protocol-overview/">嵌入式通信协议学习笔记(零)——协议全景与选型指南</a>
+                    </li>
+                  
+                </ul>
+                <div class="ms-card-foot">
+                  <a class="ms-link-chevron" href="/categories/embedded/">进入「嵌入式」 ›</a>
+                </div>
+              </div>
+            </article>
           
             <article class="ms-card">
               <a class="ms-card-media" href="/categories/qt/">
@@ -435,33 +463,6 @@
               </div>
             </article>
           
-            <article class="ms-card">
-              <a class="ms-card-media" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">
-                <img src="/images/cover_tools.jpg" alt="开发工具" loading="lazy" />
-              </a>
-              <div class="ms-card-body">
-                <div class="ms-card-eyebrow">2 篇文章</div>
-                <h3 class="ms-card-title">
-                  <a href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">开发工具</a>
-                </h3>
-                <p class="ms-card-desc">CMake 构建系统、Git 工作流与 LaTeX 排版指南</p>
-                <ul class="ms-card-links">
-                  
-                    <li>
-                      <a href="/tools/git-cli/">Git 命令行实战教程（原理、日常工作流与排障急救）</a>
-                    </li>
-                  
-                    <li>
-                      <a href="/tools/latex-math/">LaTeX 数学公式完整教程（从入门到常用排版速查）</a>
-                    </li>
-                  
-                </ul>
-                <div class="ms-card-foot">
-                  <a class="ms-link-chevron" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">进入「开发工具」 ›</a>
-                </div>
-              </div>
-            </article>
-          
         </div>
       </div>
     </section>
@@ -476,6 +477,20 @@
       </div>
 
       <div class="ms-post-table">
+        
+          <a class="ms-post-row" href="/network/tcp-async_server-9/">
+            <time class="ms-post-date" datetime="2026-12-26T04:20:00.000Z">2026-12-26</time>
+            <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(九)</span>
+            <span class="ms-post-cat">网络编程</span>
+            <span class="ms-post-read">3 min</span>
+          </a>
+        
+          <a class="ms-post-row" href="/embedded/protocol-overview/">
+            <time class="ms-post-date" datetime="2026-12-26T04:00:00.000Z">2026-12-26</time>
+            <span class="ms-post-title">嵌入式通信协议学习笔记(零)——协议全景与选型指南</span>
+            <span class="ms-post-cat">嵌入式</span>
+            <span class="ms-post-read">4 min</span>
+          </a>
         
           <a class="ms-post-row" href="/reading/qwt-06/">
             <time class="ms-post-date" datetime="2026-12-25T10:00:00.000Z">2026-12-25</time>
@@ -498,13 +513,6 @@
             <span class="ms-post-read">7 min</span>
           </a>
         
-          <a class="ms-post-row" href="/tools/git-cli/">
-            <time class="ms-post-date" datetime="2026-12-23T04:00:00.000Z">2026-12-23</time>
-            <span class="ms-post-title">Git 命令行实战教程（原理、日常工作流与排障急救）</span>
-            <span class="ms-post-cat">开发工具</span>
-            <span class="ms-post-read">6 min</span>
-          </a>
-        
           <a class="ms-post-row" href="/tools/latex-math/">
             <time class="ms-post-date" datetime="2026-12-23T04:00:00.000Z">2026-12-23</time>
             <span class="ms-post-title">LaTeX 数学公式完整教程（从入门到常用排版速查）</span>
@@ -512,23 +520,16 @@
             <span class="ms-post-read">8 min</span>
           </a>
         
-          <a class="ms-post-row" href="/reading/adc-15-2/">
-            <time class="ms-post-date" datetime="2026-12-18T10:00:00.000Z">2026-12-18</time>
-            <span class="ms-post-title">读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展</span>
-            <span class="ms-post-cat">阅读</span>
-            <span class="ms-post-read">5 min</span>
-          </a>
-        
-          <a class="ms-post-row" href="/reading/adc-15-1/">
-            <time class="ms-post-date" datetime="2026-12-18T04:00:00.000Z">2026-12-18</time>
-            <span class="ms-post-title">读书笔记---API Design for C++(十五-1)：插件系统与可扩展架构</span>
-            <span class="ms-post-cat">阅读</span>
+          <a class="ms-post-row" href="/tools/git-cli/">
+            <time class="ms-post-date" datetime="2026-12-23T04:00:00.000Z">2026-12-23</time>
+            <span class="ms-post-title">Git 命令行实战教程（原理、日常工作流与排障急救）</span>
+            <span class="ms-post-cat">开发工具</span>
             <span class="ms-post-read">6 min</span>
           </a>
         
-          <a class="ms-post-row" href="/reading/adc-14/">
-            <time class="ms-post-date" datetime="2026-12-17T10:00:00.000Z">2026-12-17</time>
-            <span class="ms-post-title">读书笔记---API Design for C++(十四)：脚本绑定与跨语言扩展</span>
+          <a class="ms-post-row" href="/reading/adc-15-2/">
+            <time class="ms-post-date" datetime="2026-12-18T10:00:00.000Z">2026-12-18</time>
+            <span class="ms-post-title">读书笔记---API Design for C++(十五-2)：通过继承、访问者模式与模板扩展</span>
             <span class="ms-post-cat">阅读</span>
             <span class="ms-post-read">5 min</span>
           </a>
@@ -564,7 +565,7 @@
           
             <li><a href="/categories/python/">python (13)</a></li>
           
-            <li><a href="/categories/network-programming/">网络编程 (9)</a></li>
+            <li><a href="/categories/network-programming/">网络编程 (10)</a></li>
           
             <li><a href="/categories/qt/">Qt (7)</a></li>
           
@@ -618,7 +619,7 @@
       />
       <kbd class="search-esc">ESC</kbd>
     </div>
-    <div class="search-meta" id="search-meta">输入关键词即时检索全站 125 篇文章</div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 127 篇文章</div>
     <div class="search-results" id="search-results" role="listbox"></div>
   </div>
 </div>

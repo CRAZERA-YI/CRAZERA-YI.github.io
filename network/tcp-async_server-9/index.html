@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>如何用Boost.Asio库写一个自己的TCP异步服务器(九) - 陈某人的个人空间</title>
+<meta name="description" content="用strand把CSession的并发读写和关闭理顺 上一篇把 LogicSystem 的锁粒度优化完了,接着看 CSession 的时候,发现里面藏着一个更隐蔽的并发坑.单线程跑 Demo 看不出来,但只要以后上了多线程 IO 池,或者逻辑线程发包的时候正好撞上连接断开,很容易…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/network-programming/">网络编程</a>
+          
+        </nav>
+
+        <h1 class="article-title">如何用Boost.Asio库写一个自己的TCP异步服务器(九)</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-26T04:20:00.000Z">2026-12-26</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.0k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 3 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/cpp/">#C++</a>
+            
+              <a class="ms-tag" href="/tags/Boost/">#Boost</a>
+            
+              <a class="ms-tag" href="/tags/Asio/">#Asio</a>
+            
+              <a class="ms-tag" href="/tags/jsoncpp/">#jsoncpp</a>
+            
+              <a class="ms-tag" href="/tags/%E6%9C%8D%E5%8A%A1%E5%99%A8/">#服务器</a>
+            
+              <a class="ms-tag" href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/">#网络编程</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%94%A8strand%E6%8A%8ACSession%E7%9A%84%E5%B9%B6%E5%8F%91%E8%AF%BB%E5%86%99%E5%92%8C%E5%85%B3%E9%97%AD%E7%90%86%E9%A1%BA"><span class="toc-text">用strand把CSession的并发读写和关闭理顺</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%8B%E5%89%8D%E5%86%99%E6%B3%95%E5%88%B0%E5%BA%95%E5%93%AA%E9%87%8C%E4%B8%8D%E5%AE%89%E5%85%A8"><span class="toc-text">之前写法到底哪里不安全</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B9%E9%80%A0%E6%80%9D%E8%B7%AF-%E7%94%A8-strand-%E4%BB%A3%E6%9B%BF%E6%98%BE%E5%BC%8F%E9%94%81"><span class="toc-text">改造思路:用 strand 代替显式锁</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="toc-text">修改后的代码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#CSession-h"><span class="toc-text">CSession.h</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CSession-cpp-%E6%A0%B8%E5%BF%83%E6%94%B9%E5%8A%A8%E9%83%A8%E5%88%86"><span class="toc-text">CSession.cpp(核心改动部分)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CServer-cpp-%E9%A1%BA%E6%89%8B%E8%B0%83%E4%BA%86%E4%B8%80%E4%B8%8B%E9%A1%BA%E5%BA%8F"><span class="toc-text">CServer.cpp(顺手调了一下顺序)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="用strand把CSession的并发读写和关闭理顺"><a href="#用strand把CSession的并发读写和关闭理顺" class="headerlink" title="用strand把CSession的并发读写和关闭理顺"></a>用strand把CSession的并发读写和关闭理顺</h1><p>上一篇把 <code>LogicSystem</code> 的锁粒度优化完了,接着看 <code>CSession</code> 的时候,发现里面藏着一个更隐蔽的并发坑.单线程跑 Demo 看不出来,但只要以后上了多线程 IO 池,或者逻辑线程发包的时候正好撞上连接断开,很容易直接出竞态甚至崩溃.这篇就把这块彻底改掉.</p>
+<h2 id="之前写法到底哪里不安全"><a href="#之前写法到底哪里不安全" class="headerlink" title="之前写法到底哪里不安全"></a>之前写法到底哪里不安全</h2><p>之前 <code>CSession</code> 里其实已经给发送队列 <code>_send_que</code> 加了一把 <code>_send_lock</code>,看起来好像挺安全,但仔细顺一遍线程路径就会发现其实根本挡不住:</p>
+<ol>
+<li><strong>同一个 <code>tcp::socket</code> 被跨线程同时操作.</strong> 逻辑线程在 <code>HelloWordCallBack</code> 里直接调 <code>session-&gt;Send()</code>,而 <code>Send()</code> 里面直接对 <code>_socket</code> 发起了 <code>boost::asio::async_write</code>.可与此同时,IO 线程也在同一个 <code>_socket</code> 上跑 <code>HandleRead</code>、<code>async_read_some</code>,甚至出错误时调 <code>Close()</code> 去 <code>_socket.close()</code>.Boost.Asio 官方文档明确写着,单个 <code>tcp::socket</code> 对象本身并不是线程安全的,<code>_send_lock</code> 只护住了 <code>_send_que</code>,没护住 <code>_socket</code>.</li>
+<li><strong><code>_b_close</code> 没同步,关了连接还能继续塞包.</strong> 以前 <code>_b_close</code> 只是个普通 <code>bool</code>,而且 <code>Send()</code> 里根本没检查连接是不是已经关了.万一 IO 线程刚 <code>Close()</code>,逻辑线程正好调 <code>Send()</code>,就会往已经关掉的 socket 上继续 <code>async_write</code>.另外如果外部线程主动调 <code>Close()</code>,直接 <code>_socket.close()</code> 也会和正在进行的读写撞车.</li>
+<li><strong>读写同时报错会重复清理.</strong> 连接异常断开时,<code>HandleRead</code> 和 <code>HandleWrite</code> 可能先后收到错误回调,如果没做好幂等控制,很容易重复调 <code>Close()</code> 和 <code>_server-&gt;ClearSession(_uuid)</code>.</li>
+</ol>
+<h2 id="改造思路-用-strand-代替显式锁"><a href="#改造思路-用-strand-代替显式锁" class="headerlink" title="改造思路:用 strand 代替显式锁"></a>改造思路:用 <code>strand</code> 代替显式锁</h2><p>解决思路其实挺经典的——给每个 <code>CSession</code> 配一个 <code>boost::asio::strand&lt;boost::asio::io_context::executor_type&gt;</code>.</p>
+<p><code>strand</code> 说白了就是一个串行执行器:只要所有任务都通过 <code>post(_strand, ...)</code> 投递进去、所有异步回调都用 <code>bind_executor(_strand, ...)</code> 绑在同一个 <code>strand</code> 上,Asio 就能保证同一个连接的这些回调绝对不会并发执行,哪怕底层有好几个线程在同时跑 <code>io_context.run()</code>.</p>
+<p>顺着这个思路,把 <code>CSession</code> 的职责拆干净:</p>
+<ul>
+<li>对外暴露的 <code>Start()</code>、<code>Send()</code>、<code>Close()</code> 全部变成线程安全入口,任意线程都能直接调,内部统一 <code>post</code> 到 <code>_strand</code> 里执行.</li>
+<li>真正操作 <code>_socket</code>、<code>_send_que</code>、读写缓冲的逻辑收拢到私有的 <code>DoRead()</code>、<code>DoSend()</code>、<code>DoWrite()</code>、<code>DoClose()</code> 和 <code>HandleRead()</code>、<code>HandleWrite()</code>,它们全部运行在 <code>_strand</code> 内,天然串行.</li>
+<li>既然 <code>_send_que</code> 的入队、出队、清空全都只在 <code>_strand</code> 里发生,原来的 <code>std::mutex _send_lock</code> 干脆直接删掉,少一把锁还更清爽.</li>
+<li><code>_b_close</code> 改成 <code>std::atomic&lt;bool&gt;</code>:一方面 <code>Send()</code> 入口在调用线程就能先快速判一下连接是不是已经关了,关了连 <code>SendNode</code> 都不用 <code>make_shared</code> 分配;另一方面 <code>DoClose()</code> 用 <code>_b_close.exchange(true)</code> 保证只真正关闭和清理一次,并且顺手把没发完的 <code>_send_que</code> 清空早点释放内存.</li>
+<li><code>Send()</code> 里把 <code>SendNode</code> 的构造(拷贝数据 + 网络字节序转换)留在调用线程做,只把打包好的 <code>shared_ptr&lt;SendNode&gt;</code> 投递给 <code>_strand</code>,尽量减轻 IO 线程的活.</li>
+</ul>
+<p>另外改的时候顺手在 <code>CServer::HandleAccept</code> 里抓出一个小隐患:以前是先 <code>new_session-&gt;Start()</code> 再 <code>_sessions.insert(...)</code>.改成 <code>post(_strand, ...)</code> 之后,如果多线程下 <code>Start()</code> 一启动就立刻报错触发 <code>DoClose() -&gt; ClearSession()</code>,可能会比 <code>_sessions.insert(...)</code> 跑得还快,结果反手把一个已经关掉的连接插进 <code>_sessions</code> 里泄露掉.所以顺手把这两行调了个顺序,先 <code>insert</code> 再 <code>Start()</code>.</p>
+<h2 id="修改后的代码"><a href="#修改后的代码" class="headerlink" title="修改后的代码"></a>修改后的代码</h2><h3 id="CSession-h"><a href="#CSession-h" class="headerlink" title="CSession.h"></a>CSession.h</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">ifndef</span> SERVER_CSESSION_H</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> SERVER_CSESSION_H</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;MsgNode.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;const.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;atomic&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/asio.hpp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/asio/bind_executor.hpp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/asio/io_context.hpp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/asio/ip/tcp.hpp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/asio/post.hpp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/asio/strand.hpp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/system/error_code.hpp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;queue&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"><span class="keyword">using</span> boost::asio::ip::tcp;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">LogicSystem</span>;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">CServer</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">CSession</span> : <span class="keyword">public</span> std::enable_shared_from_this&lt;CSession&gt; &#123;</span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="comment">// io_context需要用来初始化socket</span></span><br><span class="line">    <span class="built_in">CSession</span>(boost::asio::io_context &amp;io_context, CServer *server);</span><br><span class="line">    ~<span class="built_in">CSession</span>();</span><br><span class="line">    <span class="function">tcp::socket &amp;<span class="title">GetSocket</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function">std::string &amp;<span class="title">GetUuid</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">IsClosed</span><span class="params">()</span> <span class="type">const</span></span>;</span><br><span class="line">    <span class="comment">// 开始通信</span></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Start</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="comment">// 两个send函数的重载(任意线程都能安全调用,内部会投递到 _strand 上执行)</span></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Send</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *msg, <span class="type">short</span> max_length, <span class="type">short</span> msgid)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Send</span><span class="params">(<span class="type">const</span> std::string &amp;msg, <span class="type">short</span> msgid)</span></span>;</span><br><span class="line">    <span class="comment">// 关闭通信(任意线程都能安全调用)</span></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">Close</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="comment">// 获取当前的类的this指针</span></span><br><span class="line">    <span class="function">std::shared_ptr&lt;CSession&gt; <span class="title">SharedSelf</span><span class="params">()</span></span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    <span class="comment">// 下面这些 Do* 和 Handle* 都保证只跑在 _strand 里,相当于天然串行,不用再手写 _send_lock</span></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">DoRead</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">DoSend</span><span class="params">(std::shared_ptr&lt;SendNode&gt; msg_node)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">DoWrite</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">DoClose</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="comment">// 读和写的回调函数,至于为什么写函数没有用bytes_transferred,这是因为write内部用的async_write一次就可以传输完</span></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">HandleRead</span><span class="params">(<span class="type">const</span> boost::system::error_code &amp;error,</span></span></span><br><span class="line"><span class="params"><span class="function">                    <span class="type">size_t</span> bytes_transferred, shared_ptr&lt;CSession&gt; shared_self)</span></span>;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">HandleWrite</span><span class="params">(<span class="type">const</span> boost::system::error_code &amp;error,</span></span></span><br><span class="line"><span class="params"><span class="function">                     std::shared_ptr&lt;CSession&gt; shared_self)</span></span>;</span><br><span class="line">    std::string _uuid;</span><br><span class="line">    tcp::socket _socket;</span><br><span class="line">    <span class="comment">// 给每个连接配一个 strand,保证同一个 socket 上的读、写、关闭不会在多线程里撞车</span></span><br><span class="line">    boost::asio::strand&lt;boost::asio::io_context::executor_type&gt; _strand;</span><br><span class="line">    <span class="type">char</span> _data[MAX_LENGTH];</span><br><span class="line">    CServer *_server;</span><br><span class="line">    <span class="comment">// 改成 atomic,这样别的线程调 Send 时能先快速判一下连接关没关</span></span><br><span class="line">    std::atomic&lt;<span class="type">bool</span>&gt; _b_close;</span><br><span class="line">    std::queue&lt;shared_ptr&lt;SendNode&gt;&gt; _send_que;</span><br><span class="line">    std::shared_ptr&lt;RecvNode&gt; _recv_msg_node;</span><br><span class="line">    <span class="type">bool</span> _b_head_parse;</span><br><span class="line">    std::shared_ptr&lt;MsgNode&gt; _recv_head_node;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">LogicNode</span> &#123;</span><br><span class="line">    <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">LogicSystem</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">LogicNode</span>(shared_ptr&lt;CSession&gt;, shared_ptr&lt;RecvNode&gt;);</span><br><span class="line"></span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    shared_ptr&lt;RecvNode&gt; _recvnode;</span><br><span class="line">    shared_ptr&lt;CSession&gt; _session;</span><br><span class="line">&#125;;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+
+<h3 id="CSession-cpp-核心改动部分"><a href="#CSession-cpp-核心改动部分" class="headerlink" title="CSession.cpp(核心改动部分)"></a>CSession.cpp(核心改动部分)</h3><p><code>HandleRead</code> 里的拆包状态机本身没大改,只是把出错时的清理统一换成了 <code>DoClose()</code>,末尾继续读统一调 <code>DoRead()</code>.关键的串行化逻辑都在下面几块:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br></pre></td><td class="code"><pre><span class="line">CSession::<span class="built_in">CSession</span>(boost::asio::io_context &amp;io_context, CServer *server)</span><br><span class="line">    : _socket(io_context), _strand(boost::asio::<span class="built_in">make_strand</span>(io_context)),</span><br><span class="line">      _server(server), _b_close(<span class="literal">false</span>), _b_head_parse(<span class="literal">false</span>) &#123;</span><br><span class="line">    boost::uuids::uuid a_uuid = boost::uuids::<span class="built_in">random_generator</span>()();</span><br><span class="line">    _uuid = boost::uuids::<span class="built_in">to_string</span>(a_uuid);</span><br><span class="line">    _recv_head_node = <span class="built_in">make_shared</span>&lt;MsgNode&gt;(HEAD_TOTAL_LEN);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">CSession::Start</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="comment">// 投递到 _strand 里启动首次读,这样就算以后换成多 io_context 线程池、从别的线程调 Start 也是安全的</span></span><br><span class="line">    <span class="keyword">auto</span> self = <span class="built_in">SharedSelf</span>();</span><br><span class="line">    boost::asio::<span class="built_in">post</span>(_strand, [<span class="keyword">this</span>, self]() &#123; <span class="built_in">DoRead</span>(); &#125;);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">CSession::DoRead</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (_b_close.<span class="built_in">load</span>(std::memory_order_relaxed)) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="built_in">memset</span>(_data, <span class="number">0</span>, MAX_LENGTH);</span><br><span class="line">    <span class="comment">// 回调绑到 _strand 上,保证 HandleRead 和 Send/Close 永远不会并发碰同一个 _socket</span></span><br><span class="line">    _socket.<span class="built_in">async_read_some</span>(</span><br><span class="line">        boost::asio::<span class="built_in">buffer</span>(_data, MAX_LENGTH),</span><br><span class="line">        boost::asio::<span class="built_in">bind_executor</span>(</span><br><span class="line">            _strand, std::<span class="built_in">bind</span>(&amp;CSession::HandleRead, <span class="keyword">this</span>,</span><br><span class="line">                               std::placeholders::_1, std::placeholders::_2,</span><br><span class="line">                               <span class="built_in">SharedSelf</span>())));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">CSession::Send</span><span class="params">(<span class="type">const</span> std::string &amp;msg, <span class="type">short</span> msgid)</span> </span>&#123;</span><br><span class="line">    <span class="built_in">Send</span>(msg.<span class="built_in">c_str</span>(), <span class="keyword">static_cast</span>&lt;<span class="type">short</span>&gt;(msg.<span class="built_in">size</span>()), msgid);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 统一发送入口:先在调用线程把包封好,再 post 到 _strand 里排队发,</span></span><br><span class="line"><span class="comment">// 避免逻辑线程直接对 _socket 调 async_write 跟 IO 线程的读写/关闭撞车</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">CSession::Send</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *msg, <span class="type">short</span> max_length, <span class="type">short</span> msgid)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (_b_close.<span class="built_in">load</span>(std::memory_order_acquire)) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">auto</span> msg_node = <span class="built_in">make_shared</span>&lt;SendNode&gt;(msg, max_length, msgid);</span><br><span class="line">    <span class="keyword">auto</span> self = <span class="built_in">SharedSelf</span>();</span><br><span class="line">    boost::asio::<span class="built_in">post</span>(_strand, [<span class="keyword">this</span>, self, msg_node]() &#123; <span class="built_in">DoSend</span>(msg_node); &#125;);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">CSession::DoSend</span><span class="params">(std::shared_ptr&lt;SendNode&gt; msg_node)</span> </span>&#123;</span><br><span class="line">    <span class="comment">// 进到 _strand 再看一眼,万一在 post 排队期间连接刚被关了,直接丢掉别再往关掉的 socket 上写</span></span><br><span class="line">    <span class="keyword">if</span> (_b_close.<span class="built_in">load</span>(std::memory_order_relaxed)) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">if</span> (_send_que.<span class="built_in">size</span>() &gt;= <span class="keyword">static_cast</span>&lt;<span class="type">size_t</span>&gt;(MAX_SENDQUE)) &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;队列ID : &quot;</span> &lt;&lt; _uuid</span><br><span class="line">                  &lt;&lt; <span class="string">&quot; 当前消息发送队列已满,队列上限为 : &quot;</span> &lt;&lt; MAX_SENDQUE</span><br><span class="line">                  &lt;&lt; std::endl;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// 入队,等待发送(整个 DoSend/DoWrite/HandleWrite 都在 _strand 里,所以不需要额外的 _send_lock)</span></span><br><span class="line">    _send_que.<span class="built_in">push</span>(std::<span class="built_in">move</span>(msg_node));</span><br><span class="line">    <span class="keyword">if</span> (_send_que.<span class="built_in">size</span>() &gt; <span class="number">1</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="built_in">DoWrite</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">CSession::DoWrite</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (_b_close.<span class="built_in">load</span>(std::memory_order_relaxed) || _send_que.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">auto</span> &amp;msgnode = _send_que.<span class="built_in">front</span>();</span><br><span class="line">    boost::asio::<span class="built_in">async_write</span>(</span><br><span class="line">        _socket, boost::asio::<span class="built_in">buffer</span>(msgnode-&gt;_data, msgnode-&gt;_total_len),</span><br><span class="line">        boost::asio::<span class="built_in">bind_executor</span>(</span><br><span class="line">            _strand, std::<span class="built_in">bind</span>(&amp;CSession::HandleWrite, <span class="keyword">this</span>,</span><br><span class="line">                               std::placeholders::_1, <span class="built_in">SharedSelf</span>())));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">CSession::Close</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="comment">// 关闭也统一丢进 _strand 里做,防止外部线程直接 _socket.close() 把正在跑的读写搞崩</span></span><br><span class="line">    <span class="keyword">auto</span> self = <span class="built_in">SharedSelf</span>();</span><br><span class="line">    boost::asio::<span class="built_in">post</span>(_strand, [<span class="keyword">this</span>, self]() &#123; <span class="built_in">DoClose</span>(); &#125;);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">CSession::DoClose</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="comment">// 用 exchange 保证只关一次,就算读写回调同时报错进来也不会重复 Close 或重复 ClearSession</span></span><br><span class="line">    <span class="keyword">if</span> (_b_close.<span class="built_in">exchange</span>(<span class="literal">true</span>, std::memory_order_acq_rel)) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    boost::system::error_code ec;</span><br><span class="line">    _socket.<span class="built_in">shutdown</span>(tcp::socket::shutdown_both, ec);</span><br><span class="line">    _socket.<span class="built_in">close</span>(ec);</span><br><span class="line">    <span class="comment">// 顺手把没发出去的队列清掉,早点释放内存</span></span><br><span class="line">    std::queue&lt;shared_ptr&lt;SendNode&gt;&gt; empty_que;</span><br><span class="line">    _send_que.<span class="built_in">swap</span>(empty_que);</span><br><span class="line">    <span class="keyword">if</span> (_server != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        _server-&gt;<span class="built_in">ClearSession</span>(_uuid);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="CServer-cpp-顺手调了一下顺序"><a href="#CServer-cpp-顺手调了一下顺序" class="headerlink" title="CServer.cpp(顺手调了一下顺序)"></a>CServer.cpp(顺手调了一下顺序)</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (!error) &#123;</span><br><span class="line">    <span class="comment">// 先记进 _sessions 再 Start,防止 Start 后立刻报错触发 ClearSession 导致关掉的连接反被插回 map</span></span><br><span class="line">    _sessions.<span class="built_in">insert</span>(std::<span class="built_in">make_pair</span>(new_session-&gt;<span class="built_in">GetUuid</span>(), new_session));</span><br><span class="line">    new_session-&gt;<span class="built_in">Start</span>();</span><br><span class="line">&#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;出了点问题 , 错误信息 : &quot;</span> &lt;&lt; error.<span class="built_in">message</span>() &lt;&lt; std::endl;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>这一次为以后的线程池做好了准备,现在 <code>CServer::_sessions</code> 还是个没加锁的 <code>std::map</code>,等以后多 IO 线程同时连入和断连肯定会出事.下一期就来改 <code>CServer</code>,把 <code>_sessions</code> 换成 <code>std::unordered_map</code> 再把锁补上</p>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <div></div>
+          
+
+          
+            <a class="post-nav-item is-next" href="/embedded/protocol-overview/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">嵌入式通信协议学习笔记(零)——协议全景与选型指南</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 网络编程</h2>
+            <a class="ms-link-chevron" href="/categories/network-programming/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-8/">
+                <time class="ms-post-date" datetime="2026-12-25T04:00:00.000Z">2026-12-25</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(八)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-7/">
+                <time class="ms-post-date" datetime="2026-11-15T14:00:00.000Z">2026-11-15</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的服务TCP异步服务(七)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-6/">
+                <time class="ms-post-date" datetime="2026-11-14T14:00:00.000Z">2026-11-14</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的服务TCP异步服务(六)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/protobuf-tutorial-1/">
+                <time class="ms-post-date" datetime="2026-11-11T10:00:00.000Z">2026-11-11</time>
+                <span class="ms-post-title">protobuf简要教程</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%94%A8strand%E6%8A%8ACSession%E7%9A%84%E5%B9%B6%E5%8F%91%E8%AF%BB%E5%86%99%E5%92%8C%E5%85%B3%E9%97%AD%E7%90%86%E9%A1%BA"><span class="toc-text">用strand把CSession的并发读写和关闭理顺</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%8B%E5%89%8D%E5%86%99%E6%B3%95%E5%88%B0%E5%BA%95%E5%93%AA%E9%87%8C%E4%B8%8D%E5%AE%89%E5%85%A8"><span class="toc-text">之前写法到底哪里不安全</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B9%E9%80%A0%E6%80%9D%E8%B7%AF-%E7%94%A8-strand-%E4%BB%A3%E6%9B%BF%E6%98%BE%E5%BC%8F%E9%94%81"><span class="toc-text">改造思路:用 strand 代替显式锁</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="toc-text">修改后的代码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#CSession-h"><span class="toc-text">CSession.h</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CSession-cpp-%E6%A0%B8%E5%BF%83%E6%94%B9%E5%8A%A8%E9%83%A8%E5%88%86"><span class="toc-text">CSession.cpp(核心改动部分)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CServer-cpp-%E9%A1%BA%E6%89%8B%E8%B0%83%E4%BA%86%E4%B8%80%E4%B8%8B%E9%A1%BA%E5%BA%8F"><span class="toc-text">CServer.cpp(顺手调了一下顺序)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (10)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 127 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
