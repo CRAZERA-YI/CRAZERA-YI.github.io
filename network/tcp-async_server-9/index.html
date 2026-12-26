@@ -164,7 +164,7 @@
 <li><strong><code>_b_close</code> 没同步,关了连接还能继续塞包.</strong> 以前 <code>_b_close</code> 只是个普通 <code>bool</code>,而且 <code>Send()</code> 里根本没检查连接是不是已经关了.万一 IO 线程刚 <code>Close()</code>,逻辑线程正好调 <code>Send()</code>,就会往已经关掉的 socket 上继续 <code>async_write</code>.另外如果外部线程主动调 <code>Close()</code>,直接 <code>_socket.close()</code> 也会和正在进行的读写撞车.</li>
 <li><strong>读写同时报错会重复清理.</strong> 连接异常断开时,<code>HandleRead</code> 和 <code>HandleWrite</code> 可能先后收到错误回调,如果没做好幂等控制,很容易重复调 <code>Close()</code> 和 <code>_server-&gt;ClearSession(_uuid)</code>.</li>
 </ol>
-<h2 id="改造思路-用-strand-代替显式锁"><a href="#改造思路-用-strand-代替显式锁" class="headerlink" title="改造思路:用 strand 代替显式锁"></a>改造思路:用 <code>strand</code> 代替显式锁</h2><p>解决思路其实挺经典的——给每个 <code>CSession</code> 配一个 <code>boost::asio::strand&lt;boost::asio::io_context::executor_type&gt;</code>.</p>
+<h2 id="改造思路-用-strand-代替显式锁"><a href="#改造思路-用-strand-代替显式锁" class="headerlink" title="改造思路:用 strand 代替显式锁"></a>改造思路:用 <code>strand</code> 代替显式锁</h2><p>解决思路——给每个 <code>CSession</code> 配一个 <code>boost::asio::strand&lt;boost::asio::io_context::executor_type&gt;</code>.</p>
 <p><code>strand</code> 说白了就是一个串行执行器:只要所有任务都通过 <code>post(_strand, ...)</code> 投递进去、所有异步回调都用 <code>bind_executor(_strand, ...)</code> 绑在同一个 <code>strand</code> 上,Asio 就能保证同一个连接的这些回调绝对不会并发执行,哪怕底层有好几个线程在同时跑 <code>io_context.run()</code>.</p>
 <p>顺着这个思路,把 <code>CSession</code> 的职责拆干净:</p>
 <ul>
