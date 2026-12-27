@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 355" width="880" height="355">
+  <defs>
+    <style>
+      .title { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #475569; }
+      .lbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .sm { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+      .xs { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 10.5px; fill: #64748b; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .mono-sm { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .wlbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .sig { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { fill: none; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 4; }
+      .box { rx: 8; ry: 8; stroke-width: 1.8; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="355" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="34" class="title">I2C 完整读写帧流程与四大核心时序规则</text>
+  <text x="28" y="54" class="sub">MSB 高位先行；SCL 为高时 SDA 必须稳定，仅 START(下降沿) 和 STOP(上升沿) 例外</text>
+  <line x1="28" y1="66" x2="852" y2="66" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="28" y="90" class="lbl">典型 I2C 读寄存器完整帧流程（以 STM32 读 MPU6050 寄存器为例）：</text>
+  <rect x="28" y="102" width="30" height="36" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="43" y="124" text-anchor="middle" class="mono-sm" style="fill:#dc2626;font-weight:700;">S</text>
+  <rect x="61" y="102" width="112" height="36" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="117" y="124" text-anchor="middle" class="mono-sm" style="fill:#2563eb;font-weight:700;">7-bit 从机地址</text>
+  <rect x="176" y="102" width="40" height="36" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="196" y="124" text-anchor="middle" class="mono-sm" style="fill:#0284c7;font-weight:700;">W(0)</text>
+  <rect x="219" y="102" width="42" height="36" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="240" y="124" text-anchor="middle" class="mono-sm" style="fill:#16a34a;font-weight:700;">ACK</text>
+  <rect x="264" y="102" width="94" height="36" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="311" y="124" text-anchor="middle" class="mono-sm" style="fill:#7c3aed;font-weight:700;">寄存器地址</text>
+  <rect x="361" y="102" width="42" height="36" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="382" y="124" text-anchor="middle" class="mono-sm" style="fill:#16a34a;font-weight:700;">ACK</text>
+  <rect x="406" y="102" width="32" height="36" rx="4" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="422" y="124" text-anchor="middle" class="mono-sm" style="fill:#ea580c;font-weight:700;">Sr</text>
+  <rect x="441" y="102" width="112" height="36" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="497" y="124" text-anchor="middle" class="mono-sm" style="fill:#2563eb;font-weight:700;">7-bit 从机地址</text>
+  <rect x="556" y="102" width="40" height="36" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="576" y="124" text-anchor="middle" class="mono-sm" style="fill:#0284c7;font-weight:700;">R(1)</text>
+  <rect x="599" y="102" width="42" height="36" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="620" y="124" text-anchor="middle" class="mono-sm" style="fill:#16a34a;font-weight:700;">ACK</text>
+  <rect x="644" y="102" width="104" height="36" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="696" y="124" text-anchor="middle" class="mono-sm" style="fill:#0d9488;font-weight:700;">读取数据字节</text>
+  <rect x="751" y="102" width="48" height="36" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="775" y="124" text-anchor="middle" class="mono-sm" style="fill:#b91c1c;font-weight:700;">NACK</text>
+  <rect x="802" y="102" width="30" height="36" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="817" y="124" text-anchor="middle" class="mono-sm" style="fill:#dc2626;font-weight:700;">P</text>
+  <text x="28" y="156" class="xs">说明：S=起始信号(START) · Sr=重复起始(Repeated START，不释放总线直接切读方向) · ACK=拉低应答 · NACK=最后一个字节主机拉高表示不再读 · P=停止信号(STOP)</text>
+  <text x="28" y="186" class="lbl">关键电气时序铁律（SCL 高电平时 SDA 必须保持稳定，唯一例外就是 START 和 STOP）：</text>
+  <rect x="28" y="198" width="195" height="134" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="38" y="218" class="sm" style="font-weight:700;fill:#0f172a;">1. START（起始信号）</text>
+  <text x="38" y="320" class="xs">SCL 高时，SDA 下降沿</text>
+  <text x="36" y="254" class="mono-sm" style="fill:#2563eb;font-size:10px;">SCL</text>
+  <text x="36" y="292" class="mono-sm" style="fill:#0d9488;font-size:10px;">SDA</text>
+  <polyline points="64,238 174,238 174,260 209,260" class="sig" stroke="#2563eb"/>
+  <polyline points="64,276 132,276 132,298 209,298" class="sig" stroke="#0d9488"/>
+  <line x1="132" y1="234" x2="132" y2="302" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+  <circle cx="132" cy="287" r="4" fill="#dc2626"/>
+  <rect x="238" y="198" width="200" height="134" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="248" y="218" class="sm" style="font-weight:700;fill:#0f172a;">2. 数据传输（MSB 先行）</text>
+  <text x="248" y="320" class="xs">SCL 低时换数据，高时采样</text>
+  <text x="246" y="254" class="mono-sm" style="fill:#2563eb;font-size:10px;">SCL</text>
+  <text x="246" y="292" class="mono-sm" style="fill:#0d9488;font-size:10px;">SDA</text>
+  <polyline points="274,260 319,260 319,238 379,238 379,260 422,260" class="sig" stroke="#2563eb"/>
+  <rect x="319" y="272" width="60" height="30" fill="#dbeafe" opacity="0.5"/>
+  <polyline points="274,298 296,298 302,276 396,276 402,298 422,298" class="sig" stroke="#0d9488"/>
+  <text x="349" y="294" text-anchor="middle" class="xs" style="fill:#1d4ed8;">稳定采样区</text>
+  <rect x="453" y="198" width="200" height="134" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="463" y="218" class="sm" style="font-weight:700;fill:#0f172a;">3. ACK / NACK（第9拍）</text>
+  <text x="463" y="320" class="xs">从机拉低 SDA=ACK，释放=NACK</text>
+  <text x="461" y="254" class="mono-sm" style="fill:#2563eb;font-size:10px;">SCL</text>
+  <text x="461" y="292" class="mono-sm" style="fill:#0d9488;font-size:10px;">SDA</text>
+  <polyline points="489,260 534,260 534,238 594,238 594,260 637,260" class="sig" stroke="#2563eb"/>
+  <polyline points="489,276 514,276 514,298 614,298 614,276 637,276" class="sig" stroke="#16a34a"/>
+  <text x="564" y="282" text-anchor="middle" class="xs" style="fill:#15803d;">ACK=0</text>
+  <rect x="668" y="198" width="184" height="134" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="678" y="218" class="sm" style="font-weight:700;fill:#0f172a;">4. STOP（停止信号）</text>
+  <text x="678" y="320" class="xs">SCL 高时，SDA 上升沿</text>
+  <text x="676" y="254" class="mono-sm" style="fill:#2563eb;font-size:10px;">SCL</text>
+  <text x="676" y="292" class="mono-sm" style="fill:#0d9488;font-size:10px;">SDA</text>
+  <polyline points="704,260 734,260 734,238 839,238" class="sig" stroke="#2563eb"/>
+  <polyline points="704,298 782,298 782,276 839,276" class="sig" stroke="#0d9488"/>
+  <line x1="782" y1="234" x2="782" y2="302" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+  <circle cx="782" cy="287" r="4" fill="#dc2626"/>
+</svg>

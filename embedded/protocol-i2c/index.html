@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>嵌入式通信协议学习笔记(二)——I2C总线深入理解 - 陈某人的个人空间</title>
+<meta name="description" content="I2C 总线深入理解 I2C(Inter-Integrated Circuit,常读作 I-squared-C 或 I-2-C)是板内挂传感器最常见的总线:OLED 屏幕、MPU6050 陀螺仪、AHT20 温湿度、AT24C02 EEPROM、电量计几乎清一色都是 I2C.它最…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/embedded/">嵌入式</a>
+          
+        </nav>
+
+        <h1 class="article-title">嵌入式通信协议学习笔记(二)——I2C总线深入理解</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-27T04:00:00.000Z">2026-12-27</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.8k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 6 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/embedded/">#嵌入式</a>
+            
+              <a class="ms-tag" href="/tags/STM32/">#STM32</a>
+            
+              <a class="ms-tag" href="/tags/I2C/">#I2C</a>
+            
+              <a class="ms-tag" href="/tags/%E4%BC%A0%E6%84%9F%E5%99%A8/">#传感器</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#I2C-%E6%80%BB%E7%BA%BF%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3"><span class="toc-text">I2C 总线深入理解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%A1%AC%E4%BB%B6%E7%BB%93%E6%9E%84-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%80%E5%AE%9A%E8%A6%81%E3%80%8C%E5%BC%80%E6%BC%8F%E8%BE%93%E5%87%BA-%E4%B8%8A%E6%8B%89%E7%94%B5%E9%98%BB%E3%80%8D"><span class="toc-text">1. 硬件结构:为什么一定要「开漏输出 + 上拉电阻」</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%AE%8C%E6%95%B4%E6%97%B6%E5%BA%8F%E4%B8%8E%E5%9B%9B%E5%A4%A7%E9%93%81%E5%BE%8B"><span class="toc-text">2. 完整时序与四大铁律</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-STM32-%E5%AE%9E%E6%88%98%E9%87%8C%E6%9C%80%E5%85%B3%E9%94%AE%E7%9A%84%E4%B8%89%E4%B8%AA%E4%BC%98%E5%8C%96%E4%B8%8E%E6%8E%92%E5%9D%91"><span class="toc-text">3. STM32 实战里最关键的三个优化与排坑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91%E4%B8%80-%E5%8D%95%E5%AD%97%E8%8A%82%E8%AF%BB-vs-%E5%A4%9A%E5%AD%97%E8%8A%82%E7%AA%81%E5%8F%91%E8%AF%BB-Burst-Read"><span class="toc-text">坑一:单字节读 vs 多字节突发读(Burst Read)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91%E4%BA%8C-%E7%A1%AC%E4%BB%B6-I2C-%E6%80%BB%E7%BA%BF%E6%AD%BB%E9%94%81-BUSY-%E6%B0%B8%E8%BF%9C%E6%B8%85%E4%B8%8D%E6%8E%89-%E6%80%8E%E4%B9%88%E6%81%A2%E5%A4%8D"><span class="toc-text">坑二:硬件 I2C 总线死锁(BUSY 永远清不掉)怎么恢复</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91%E4%B8%89-%E8%BD%AF%E4%BB%B6%E6%A8%A1%E6%8B%9F-I2C-vs-%E7%A1%AC%E4%BB%B6-I2C-%E6%80%8E%E4%B9%88%E9%80%89"><span class="toc-text">坑三:软件模拟 I2C vs 硬件 I2C 怎么选</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E9%9D%A2%E8%AF%95%E9%AB%98%E9%A2%91%E8%87%AA%E6%B5%8B%E9%A2%98"><span class="toc-text">4. 面试高频自测题</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="I2C-总线深入理解"><a href="#I2C-总线深入理解" class="headerlink" title="I2C 总线深入理解"></a>I2C 总线深入理解</h1><p>I2C(Inter-Integrated Circuit,常读作 I-squared-C 或 I-2-C)是板内挂传感器最常见的总线:OLED 屏幕、MPU6050 陀螺仪、AHT20 温湿度、AT24C02 EEPROM、电量计几乎清一色都是 I2C.它最大的魅力是<strong>不管挂十几个设备,永远只需要 2 根线(SCL + SDA)</strong>.</p>
+<p>但这 2 根线背后藏着不少精巧设计,搞懂了硬件电路和时序铁律,以后调传感器、修 STM32 硬件 I2C 卡死都会顺手很多.</p>
+<h2 id="1-硬件结构-为什么一定要「开漏输出-上拉电阻」"><a href="#1-硬件结构-为什么一定要「开漏输出-上拉电阻」" class="headerlink" title="1. 硬件结构:为什么一定要「开漏输出 + 上拉电阻」"></a>1. 硬件结构:为什么一定要「开漏输出 + 上拉电阻」</h2><p>先看 I2C 的典型电路连接:</p>
+<p><img src="/../../images/embedded/i2c-open-drain.svg" alt="I2C开漏输出与硬件拓扑图"></p>
+<p>初学最常问的问题就是:<strong>为什么不能像 SPI 那样直接用推挽输出?</strong> 原因有三个,个个都是面试原题:</p>
+<ol>
+<li><strong>防止电源短路烧芯片</strong>:I2C 是多设备共享同一根 SDA 线的半双工总线.如果用推挽输出,主机输出高电平(接 VCC)而从机恰好输出低电平(接 GND),VCC 和 GND 直接通过两颗 MOS 管短接,电流瞬间拉爆.改成开漏(Open-Drain)后,芯片只能把线拉低或者“松手”(高阻态),高电平靠外部上拉电阻提供,怎么操作都不会短路.</li>
+<li><strong>天然实现「线与(Wired-AND)」逻辑</strong>:只要总线上有任意一个设备把线拉低,总线就是低电平 <code>0</code>;只有所有设备都松手释放,上拉电阻才会把总线拉回高电平 <code>1</code>.</li>
+<li><strong>支持多主仲裁和时钟延展(Clock Stretching)</strong>:<ul>
+<li><strong>多主仲裁</strong>:如果两个主机同时发数据,发 <code>1</code>(松手)的主机同时回读 SDA,要是读到 <code>0</code>,就知道有别的主机正在拉低总线,立刻主动退出让位,而且<strong>不会破坏正在发 <code>0</code> 的那个主机的数据</strong>.</li>
+<li><strong>时钟延展</strong>:如果某个慢速从机还没来得及准备好下一字节,它可以主动把 <code>SCL</code> 拉低不放;主机发现 <code>SCL</code> 拉不上去就会乖乖暂停等待,直到从机松开 <code>SCL</code> 再继续.</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p><strong>上拉电阻怎么选?</strong> 常见取值是 <strong>4.7kΩ</strong>(100kHz 标准模式)或 <strong>2.2kΩ</strong>(400kHz 快速模式).阻值太大,上拉电流小,配合总线寄生电容会导致上升沿变圆变慢(高频时波形还没升到高电平阈值就被采成 0 了);阻值太小,拉低时功耗大,甚至超出芯片 IO 口灌电流能力导致低电平拉不下去.</p>
+</blockquote>
+<h2 id="2-完整时序与四大铁律"><a href="#2-完整时序与四大铁律" class="headerlink" title="2. 完整时序与四大铁律"></a>2. 完整时序与四大铁律</h2><p>把 I2C 的通信拆开看,其实就围着一条死规则转:<strong>当 <code>SCL</code> 为高电平时,<code>SDA</code> 必须保持稳定(此时接收方采样数据);<code>SDA</code> 只能在 <code>SCL</code> 为低电平时跳变.全宇宙仅有两个例外——<code>START</code> 和 <code>STOP</code>.</strong></p>
+<p><img src="/../../images/embedded/i2c-timing-frame.svg" alt="I2C完整读写帧与四大核心时序"></p>
+<p>对照上图理一遍最常用的「读传感器寄存器」完整流程(比如 STM32 读 MPU6050 某寄存器):</p>
+<ol>
+<li><strong>START (<code>S</code>)</strong>:<code>SCL</code> 高电平时,<code>SDA</code> 产生一个<strong>下降沿</strong>,宣告总线被占用.</li>
+<li><strong>发送「7 位从机地址 + 1 位写标志(0)」</strong>(共 8 bit,MSB 高位先行).比如 MPU6050 的 7 位地址是 <code>0x68</code>,左移一位补写标志 <code>0</code> 就是 <code>0xD0</code>——这也是很多芯片手册和代码里出现 <code>0x68</code> 和 <code>0xD0</code> 两种写法的由来!</li>
+<li><strong>从机应答 (<code>ACK</code>)</strong>:第 9 个时钟周期,主机松开 SDA,地址匹配上的从机把 SDA 拉低(0)表示“我在,收到了”;如果没人拉低(保持高电平 1,即 <code>NACK</code>),说明地址错了、没接线或者设备挂了.</li>
+<li><strong>发送要读的内部寄存器地址</strong>,等从机 <code>ACK</code>.</li>
+<li><strong>Repeated START (<code>Sr</code>,重复起始信号)</strong>:不发 STOP 释放总线,直接再来一个 START,紧接着发「7 位从机地址 + 读标志(1)」(如 <code>0xD1</code>),把通信方向从写切到读.</li>
+<li><strong>连续读取数据</strong>:每读完一个字节,如果主机还要继续读下一个寄存器(很多传感器地址会自动递增),主机就回 <strong><code>ACK</code>(拉低 SDA)</strong>;读到<strong>最后一个字节</strong>时,主机故意回 <strong><code>NACK</code>(释放 SDA 为高)</strong> 告诉从机“别发了,我要结束了”.</li>
+<li><strong>STOP (<code>P</code>)</strong>:<code>SCL</code> 高电平时,<code>SDA</code> 产生一个<strong>上升沿</strong>,释放总线.</li>
+</ol>
+<h2 id="3-STM32-实战里最关键的三个优化与排坑"><a href="#3-STM32-实战里最关键的三个优化与排坑" class="headerlink" title="3. STM32 实战里最关键的三个优化与排坑"></a>3. STM32 实战里最关键的三个优化与排坑</h2><h3 id="坑一-单字节读-vs-多字节突发读-Burst-Read"><a href="#坑一-单字节读-vs-多字节突发读-Burst-Read" class="headerlink" title="坑一:单字节读 vs 多字节突发读(Burst Read)"></a>坑一:单字节读 vs 多字节突发读(Burst Read)</h3><p>比如读 MPU6050 的加速度(6 字节)+ 温度(2 字节)+ 陀螺仪(6 字节),如果你写个循环调 14 次单字节 <code>ReadReg</code>,不仅多出 14 倍的寻址开销,还可能出现<strong>加速度是上一帧、陀螺仪是下一帧的时间撕裂</strong>.正确做法是一次指向首地址 <code>ACCEL_XOUT_H</code>,用 I2C 连续读 14 字节(前 13 字节回 ACK,第 14 字节回 NACK + STOP),既保证同一时刻快照,速度又能快好几倍.</p>
+<h3 id="坑二-硬件-I2C-总线死锁-BUSY-永远清不掉-怎么恢复"><a href="#坑二-硬件-I2C-总线死锁-BUSY-永远清不掉-怎么恢复" class="headerlink" title="坑二:硬件 I2C 总线死锁(BUSY 永远清不掉)怎么恢复"></a>坑二:硬件 I2C 总线死锁(BUSY 永远清不掉)怎么恢复</h3><p>这是嵌入式面试和项目里的经典老大难问题.常见触发场景:<strong>从机正在回复一个 <code>0</code> 位(拉低着 SDA),突然主机 STM32 复位了</strong>.主机重启后准备发起新通信,一看 SDA 被死死拉在低电平,硬件 I2C 外设以为“别的主机在用总线”,<code>BUSY</code> 标志一直置位,彻底卡死!</p>
+<p><strong>标准自恢复方案(9 个 SCL 脉冲 Bus Recovery)</strong>:</p>
+<ol>
+<li>检测到等待 I2C 事件连续超时后,先关闭 I2C 外设.</li>
+<li>临时把 <code>SCL</code> 和 <code>SDA</code> 两个引脚切换成普通 GPIO 开漏输出.</li>
+<li>手动翻转 <code>SCL</code> 发送 <strong>9 个时钟脉冲</strong>(每拍间隔几微秒),每拍检查一次 <code>SDA</code>——从机收到时钟后就会把刚才卡住的那个字节继续移位发完并松开 <code>SDA</code>.</li>
+<li>看到 <code>SDA</code> 恢复高电平后,手动模拟一个 <code>STOP</code> 时序,再把引脚切回复用功能,重新初始化 I2C 外设(带软件复位 <code>I2C_SoftwareResetCmd</code>).</li>
+</ol>
+<p>只要你的驱动里加上超时错误码 + 这套 9 脉冲恢复逻辑,就算传感器热插拔或受干扰,系统也不会死机.</p>
+<h3 id="坑三-软件模拟-I2C-vs-硬件-I2C-怎么选"><a href="#坑三-软件模拟-I2C-vs-硬件-I2C-怎么选" class="headerlink" title="坑三:软件模拟 I2C vs 硬件 I2C 怎么选"></a>坑三:软件模拟 I2C vs 硬件 I2C 怎么选</h3><ul>
+<li><strong>软件 I2C</strong>:随便挑两个 GPIO 就能用,移植方便、出问题好单步调试,缺点是靠软件延时占用 CPU、高频下时序受中断影响.</li>
+<li><strong>硬件 I2C</strong>:不占 CPU、支持 400kHz 甚至配合 DMA,缺点是老型号(如 STM32F103)硬件 I2C 状态机细节多,必须做好超时保护和总线恢复;新型号(F4&#x2F;G4&#x2F;H7)的硬件 I2C 已经非常稳了,优先用硬件 I2C.</li>
+</ul>
+<h2 id="4-面试高频自测题"><a href="#4-面试高频自测题" class="headerlink" title="4. 面试高频自测题"></a>4. 面试高频自测题</h2><ul>
+<li>为什么 I2C 必须用开漏输出加上拉电阻?上拉电阻太大或太小分别会造成什么波形问题?</li>
+<li>7 位从机地址 <code>0x68</code> 为什么在写代码时经常变成 <code>0xD0</code> 和 <code>0xD1</code>?</li>
+<li>什么是 Repeated START(重复起始)?读寄存器为什么不能先 STOP 再重新 START?(提示:多主环境下释放总线可能被别的主机抢走,且部分芯片收到 STOP 会重置内部寄存器指针)</li>
+<li>遇到 I2C 总线卡死(SDA 一直为低、BUSY 标志卡住),如何用代码自动恢复?</li>
+</ul>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <div></div>
+          
+
+          
+            <a class="post-nav-item is-next" href="/embedded/protocol-uart-usart/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">嵌入式通信协议学习笔记(一)——UART与USART详解</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 嵌入式</h2>
+            <a class="ms-link-chevron" href="/categories/embedded/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/embedded/protocol-uart-usart/">
+                <time class="ms-post-date" datetime="2026-12-26T10:00:00.000Z">2026-12-26</time>
+                <span class="ms-post-title">嵌入式通信协议学习笔记(一)——UART与USART详解</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/embedded/protocol-overview/">
+                <time class="ms-post-date" datetime="2026-12-26T04:00:00.000Z">2026-12-26</time>
+                <span class="ms-post-title">嵌入式通信协议学习笔记(零)——协议全景与选型指南</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#I2C-%E6%80%BB%E7%BA%BF%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3"><span class="toc-text">I2C 总线深入理解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%A1%AC%E4%BB%B6%E7%BB%93%E6%9E%84-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%80%E5%AE%9A%E8%A6%81%E3%80%8C%E5%BC%80%E6%BC%8F%E8%BE%93%E5%87%BA-%E4%B8%8A%E6%8B%89%E7%94%B5%E9%98%BB%E3%80%8D"><span class="toc-text">1. 硬件结构:为什么一定要「开漏输出 + 上拉电阻」</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%AE%8C%E6%95%B4%E6%97%B6%E5%BA%8F%E4%B8%8E%E5%9B%9B%E5%A4%A7%E9%93%81%E5%BE%8B"><span class="toc-text">2. 完整时序与四大铁律</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-STM32-%E5%AE%9E%E6%88%98%E9%87%8C%E6%9C%80%E5%85%B3%E9%94%AE%E7%9A%84%E4%B8%89%E4%B8%AA%E4%BC%98%E5%8C%96%E4%B8%8E%E6%8E%92%E5%9D%91"><span class="toc-text">3. STM32 实战里最关键的三个优化与排坑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91%E4%B8%80-%E5%8D%95%E5%AD%97%E8%8A%82%E8%AF%BB-vs-%E5%A4%9A%E5%AD%97%E8%8A%82%E7%AA%81%E5%8F%91%E8%AF%BB-Burst-Read"><span class="toc-text">坑一:单字节读 vs 多字节突发读(Burst Read)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91%E4%BA%8C-%E7%A1%AC%E4%BB%B6-I2C-%E6%80%BB%E7%BA%BF%E6%AD%BB%E9%94%81-BUSY-%E6%B0%B8%E8%BF%9C%E6%B8%85%E4%B8%8D%E6%8E%89-%E6%80%8E%E4%B9%88%E6%81%A2%E5%A4%8D"><span class="toc-text">坑二:硬件 I2C 总线死锁(BUSY 永远清不掉)怎么恢复</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%91%E4%B8%89-%E8%BD%AF%E4%BB%B6%E6%A8%A1%E6%8B%9F-I2C-vs-%E7%A1%AC%E4%BB%B6-I2C-%E6%80%8E%E4%B9%88%E9%80%89"><span class="toc-text">坑三:软件模拟 I2C vs 硬件 I2C 怎么选</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E9%9D%A2%E8%AF%95%E9%AB%98%E9%A2%91%E8%87%AA%E6%B5%8B%E9%A2%98"><span class="toc-text">4. 面试高频自测题</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (10)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 129 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

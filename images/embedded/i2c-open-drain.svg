@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 350" width="880" height="350">
+  <defs>
+    <style>
+      .title { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #475569; }
+      .lbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .sm { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+      .xs { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 10.5px; fill: #64748b; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .mono-sm { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .wlbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .sig { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { fill: none; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 4; }
+      .box { rx: 8; ry: 8; stroke-width: 1.8; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="350" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="34" class="title">I2C 硬件拓扑与「开漏输出 + 上拉电阻」线与原理</text>
+  <text x="28" y="54" class="sub">仅靠 SCL（时钟）和 SDA（数据）两根线挂载多个外设，通过 7 位地址区分从机</text>
+  <line x1="28" y1="66" x2="852" y2="66" stroke="#e2e8f0" stroke-width="1.2"/>
+  <line x1="60" y1="92" x2="210" y2="92" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="135" y="84" text-anchor="middle" class="mono" style="fill:#dc2626;">VCC (3.3V)</text>
+  <line x1="100" y1="92" x2="100" y2="108" stroke="#dc2626" stroke-width="2"/>
+  <rect x="90" y="108" width="20" height="36" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8" rx="3"/>
+  <line x1="100" y1="144" x2="100" y2="172" stroke="#334155" stroke-width="2"/>
+  <circle cx="100" cy="172" r="4" fill="#0f172a"/>
+  <line x1="170" y1="92" x2="170" y2="108" stroke="#dc2626" stroke-width="2"/>
+  <rect x="160" y="108" width="20" height="36" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8" rx="3"/>
+  <line x1="170" y1="144" x2="170" y2="216" stroke="#334155" stroke-width="2"/>
+  <circle cx="170" cy="216" r="4" fill="#0f172a"/>
+  <text x="64" y="130" text-anchor="end" class="xs" style="fill:#dc2626;">4.7kΩ</text>
+  <text x="190" y="130" class="xs" style="fill:#dc2626;">4.7kΩ 上拉电阻</text>
+  <line x1="60" y1="172" x2="835" y2="172" stroke="#2563eb" stroke-width="2.8"/>
+  <text x="34" y="176" class="mono" style="fill:#2563eb;">SCL</text>
+  <line x1="60" y1="216" x2="835" y2="216" stroke="#0d9488" stroke-width="2.8"/>
+  <text x="34" y="220" class="mono" style="fill:#0d9488;">SDA</text>
+  <line x1="230" y1="172" x2="230" y2="250" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="230" cy="172" r="3.5" fill="#2563eb"/>
+  <line x1="270" y1="216" x2="270" y2="250" stroke="#0d9488" stroke-width="1.8"/>
+  <circle cx="270" cy="216" r="3.5" fill="#0d9488"/>
+  <rect x="176" y="250" width="148" height="74" class="box" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="250" y="273" text-anchor="middle" class="lbl" style="font-size:12px;">主机 MCU (STM32)</text>
+  <text x="250" y="293" text-anchor="middle" class="xs">开漏输出 + 内部输入</text>
+  <text x="250" y="309" text-anchor="middle" class="xs">发起时钟与起始信号</text>
+  <line x1="410" y1="172" x2="410" y2="250" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="410" cy="172" r="3.5" fill="#2563eb"/>
+  <line x1="450" y1="216" x2="450" y2="250" stroke="#0d9488" stroke-width="1.8"/>
+  <circle cx="450" cy="216" r="3.5" fill="#0d9488"/>
+  <rect x="356" y="250" width="148" height="74" class="box" fill="#f0fdfa" stroke="#0d9488"/>
+  <text x="430" y="273" text-anchor="middle" class="lbl" style="font-size:12px;">从机 1：OLED</text>
+  <text x="430" y="293" text-anchor="middle" class="xs">7-bit 地址 0x3C</text>
+  <text x="430" y="309" text-anchor="middle" class="xs">只听命于主机寻址</text>
+  <line x1="580" y1="172" x2="580" y2="250" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="580" cy="172" r="3.5" fill="#2563eb"/>
+  <line x1="620" y1="216" x2="620" y2="250" stroke="#0d9488" stroke-width="1.8"/>
+  <circle cx="620" cy="216" r="3.5" fill="#0d9488"/>
+  <rect x="526" y="250" width="148" height="74" class="box" fill="#fef3c7" stroke="#d97706"/>
+  <text x="600" y="273" text-anchor="middle" class="lbl" style="font-size:12px;">从机 2：MPU6050</text>
+  <text x="600" y="293" text-anchor="middle" class="xs">7-bit 地址 0x68</text>
+  <text x="600" y="309" text-anchor="middle" class="xs">六轴姿态传感器</text>
+  <line x1="735" y1="172" x2="735" y2="250" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="735" cy="172" r="3.5" fill="#2563eb"/>
+  <line x1="775" y1="216" x2="775" y2="250" stroke="#0d9488" stroke-width="1.8"/>
+  <circle cx="775" cy="216" r="3.5" fill="#0d9488"/>
+  <rect x="684" y="250" width="142" height="74" class="box" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="755" y="273" text-anchor="middle" class="lbl" style="font-size:12px;">从机 3：AT24C02</text>
+  <text x="755" y="293" text-anchor="middle" class="xs">7-bit 地址 0x50</text>
+  <text x="755" y="309" text-anchor="middle" class="xs">EEPROM 存储</text>
+  <rect x="330" y="78" width="510" height="74" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="346" y="100" class="lbl" style="fill:#1e3a8a;">为什么必须「开漏输出 + 外部上拉电阻」？</text>
+  <text x="346" y="120" class="sm">1. 任何设备只能拉低(0)或释放(高阻)，靠上拉电阻变高(1) → 避免推挽互怼烧引脚</text>
+  <text x="346" y="139" class="sm">2. 形成「线与(Wired-AND)」逻辑：只要有一个拉低总线就是 0 → 天然支持多主仲裁与时钟延展</text>
+</svg>
