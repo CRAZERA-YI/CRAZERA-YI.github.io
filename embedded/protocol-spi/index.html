@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>嵌入式通信协议学习笔记(三)——SPI与QSPI总线详解 - 陈某人的个人空间</title>
+<meta name="description" content="SPI 与 QSPI 总线详解 如果说 I2C 赢在“省引脚”,那 SPI (Serial Peripheral Interface)就是冲着 纯粹的高速度 去的.刷彩色 TFT 屏、读写 W25Q64 Flash、驱动高速 ADC、挂 W5500 以太网芯片,只要数据量稍微大一…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/embedded/">嵌入式</a>
+          
+        </nav>
+
+        <h1 class="article-title">嵌入式通信协议学习笔记(三)——SPI与QSPI总线详解</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-28T04:00:00.000Z">2026-12-28</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.6k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 5 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/embedded/">#嵌入式</a>
+            
+              <a class="ms-tag" href="/tags/STM32/">#STM32</a>
+            
+              <a class="ms-tag" href="/tags/SPI/">#SPI</a>
+            
+              <a class="ms-tag" href="/tags/QSPI/">#QSPI</a>
+            
+              <a class="ms-tag" href="/tags/Flash/">#Flash</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#SPI-%E4%B8%8E-QSPI-%E6%80%BB%E7%BA%BF%E8%AF%A6%E8%A7%A3"><span class="toc-text">SPI 与 QSPI 总线详解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%A1%AC%E4%BB%B6%E5%9B%9B%E7%BA%BF%E4%B8%8E%E2%80%9C%E7%8E%AF%E5%BD%A2%E7%A7%BB%E4%BD%8D%E5%AF%84%E5%AD%98%E5%99%A8%E2%80%9D%E6%9C%AC%E8%B4%A8"><span class="toc-text">1. 硬件四线与“环形移位寄存器”本质</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%BD%BB%E5%BA%95%E6%90%9E%E6%87%82-CPOL-%E4%B8%8E-CPHA-%E5%9B%9B%E7%A7%8D%E5%B7%A5%E4%BD%9C%E6%A8%A1%E5%BC%8F"><span class="toc-text">2. 彻底搞懂 CPOL 与 CPHA(四种工作模式)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E4%BB%8E-SPI-%E5%88%B0-Dual-SPI-QSPI-%E5%9B%9B%E7%BA%BF%E5%8A%A0%E9%80%9F%E4%B8%8E-XIP"><span class="toc-text">3. 从 SPI 到 Dual-SPI &#x2F; QSPI(四线加速与 XIP)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-STM32-SPI-%E5%AE%9E%E6%88%98%E6%9C%80%E5%AE%B9%E6%98%93%E8%B8%A9%E7%9A%84-4-%E4%B8%AA%E5%9D%91"><span class="toc-text">4. STM32 SPI 实战最容易踩的 4 个坑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E9%9D%A2%E8%AF%95%E9%AB%98%E9%A2%91%E8%87%AA%E6%B5%8B%E9%A2%98"><span class="toc-text">5. 面试高频自测题</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="SPI-与-QSPI-总线详解"><a href="#SPI-与-QSPI-总线详解" class="headerlink" title="SPI 与 QSPI 总线详解"></a>SPI 与 QSPI 总线详解</h1><p>如果说 I2C 赢在“省引脚”,那 <strong>SPI</strong>(Serial Peripheral Interface)就是冲着<strong>纯粹的高速度</strong>去的.刷彩色 TFT 屏、读写 W25Q64 Flash、驱动高速 ADC、挂 W5500 以太网芯片,只要数据量稍微大一点,基本都是 SPI 的主场.</p>
+<p>SPI 没有地址概念、没有 ACK 应答、不用上拉电阻,结构比 I2C 简单粗暴得多,但也正因为“太自由”,初学者最容易卡在 <strong>CPOL&#x2F;CPHA 四种模式</strong>和<strong>为什么读数据还得发字节</strong>这两个点上.</p>
+<h2 id="1-硬件四线与“环形移位寄存器”本质"><a href="#1-硬件四线与“环形移位寄存器”本质" class="headerlink" title="1. 硬件四线与“环形移位寄存器”本质"></a>1. 硬件四线与“环形移位寄存器”本质</h2><p>标准 SPI 用 4 根线:</p>
+<ul>
+<li><strong><code>SCK</code>(SCLK)</strong>:时钟线,永远由主机产生.</li>
+<li><strong><code>MOSI</code></strong>(Master Out Slave In):主机发、从机收.</li>
+<li><strong><code>MISO</code></strong>(Master In Slave Out):从机发、主机收.</li>
+<li><strong><code>CS</code> &#x2F; <code>NSS</code></strong>:片选线(通常低电平有效),拉低哪根就和哪个从机说话.</li>
+</ul>
+<p>理解 SPI 只要记住一张图——<strong>主机和从机内部各有一个 8 位移位寄存器,通过 MOSI 和 MISO 首尾连成了一个大圆环</strong>:</p>
+<p><img src="/../../images/embedded/spi-shift-topology.svg" alt="SPI环形移位寄存器与一主多从拓扑"></p>
+<p>从这张图里能直接推出 3 个关键结论:</p>
+<ol>
+<li><strong>SPI 天生是全双工数据交换</strong>:每来 1 个 SCK 时钟,主机从 MOSI 移出 1 bit 给从机,同时从机从 MISO 移出 1 bit 给主机.8 个时钟跑完,主从寄存器里的一个字节刚好<strong>互换完成</strong>.</li>
+<li><strong>「只读」时也必须发 Dummy 字节</strong>:因为时钟永远是主机给的,主机不发数据就不会产生 SCK 脉冲.所以想从 Flash 或传感器读 1 字节时,主机必须随便发 1 个无效字节(常见发 <code>0xFF</code> 或 <code>0x00</code>)把时钟顶出来,顺便把从机移出来的数据接住.</li>
+<li><strong>没有 ACK,速度可以拉极高</strong>:因为不用开漏上拉,推挽输出轻松跑 18 MHz、36 MHz 甚至 50+ MHz;代价是主机不知道从机到底在不在线(得靠上层读芯片的 <code>WHO_AM_I</code> &#x2F; <code>JEDEC ID</code> 确认).</li>
+</ol>
+<blockquote>
+<p><strong>关于多从机连接</strong>:最常见的是上图右侧的<strong>独立片选</strong>(每个从机独占一根 CS 引脚,未选中时从机把 MISO 置为高阻态不干扰总线).还有一种少见的**菊花链(Daisy-Chain)**接法,所有从机共用 1 根 CS,前一个的 MISO 接后一个的 MOSI 串成一条长移位链,常见于 LED 驱动芯片或多通道 DAC 级联.</p>
+</blockquote>
+<h2 id="2-彻底搞懂-CPOL-与-CPHA-四种工作模式"><a href="#2-彻底搞懂-CPOL-与-CPHA-四种工作模式" class="headerlink" title="2. 彻底搞懂 CPOL 与 CPHA(四种工作模式)"></a>2. 彻底搞懂 CPOL 与 CPHA(四种工作模式)</h2><p>SPI 协议本身没有规定时钟空闲是高还是低、也没规定上升沿采样还是下降沿采样,而是留了两个配置位交给芯片厂自己定,组合成 <strong>4 种模式(Mode 0 ~ Mode 3)</strong>:</p>
+<ul>
+<li><strong><code>CPOL</code>(Clock Polarity,时钟极性)</strong>:决定没有传输数据时,SCK 空闲电平是低(<code>0</code>)还是高(<code>1</code>).</li>
+<li><strong><code>CPHA</code>(Clock Phase,时钟相位)</strong>:决定在每个时钟周期的**第 1 个跳变沿(<code>0</code>)<strong>还是</strong>第 2 个跳变沿(<code>1</code>)**采样数据(另一条边沿用来切换数据).</li>
+</ul>
+<p>对照下面 4 张波形图一眼就能看透:</p>
+<p><img src="/../../images/embedded/spi-modes-cpol-cpha.svg" alt="SPI四种模式CPOL与CPHA时序对比"></p>
+<table>
+<thead>
+<tr>
+<th align="left">模式</th>
+<th align="center">CPOL</th>
+<th align="center">CPHA</th>
+<th align="center">空闲电平</th>
+<th align="center">采样边沿(读)</th>
+<th align="center">切换边沿(写)</th>
+<th align="left">常见程度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Mode 0</strong></td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">低电平</td>
+<td align="center"><strong>上升沿</strong>(第1沿)</td>
+<td align="center">下降沿</td>
+<td align="left">★★★★★ 最常见</td>
+</tr>
+<tr>
+<td align="left"><strong>Mode 1</strong></td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">低电平</td>
+<td align="center">下降沿(第2沿)</td>
+<td align="center">上升沿</td>
+<td align="left">★</td>
+</tr>
+<tr>
+<td align="left"><strong>Mode 2</strong></td>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">高电平</td>
+<td align="center">下降沿(第1沿)</td>
+<td align="center">上升沿</td>
+<td align="left">★</td>
+</tr>
+<tr>
+<td align="left"><strong>Mode 3</strong></td>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">高电平</td>
+<td align="center"><strong>上升沿</strong>(第2沿)</td>
+<td align="center">下降沿</td>
+<td align="left">★★★★ 第二常见</td>
+</tr>
+</tbody></table>
+<p><strong>实战看手册技巧</strong>:拿到一颗新芯片,直接去 Datasheet 翻 <code>SPI Timing Diagram</code> 图,只需要看两眼:</p>
+<ol>
+<li><code>CS</code> 拉低前 <code>SCK</code> 停在低还是高 → 定 <code>CPOL</code>.</li>
+<li>第一位数据 <code>MSB</code> 是对齐在第一个边沿之前就已经准备好了(第1沿采,即 <code>CPHA=0</code>),还是第一个边沿之后才出现(第2沿采,即 <code>CPHA=1</code>) → 定 <code>CPHA</code>.</li>
+</ol>
+<p>很多 Flash(比如 W25Q64)同时支持 Mode 0 和 Mode 3——你会发现它俩的<strong>共同点是都在上升沿采样数据</strong>!</p>
+<h2 id="3-从-SPI-到-Dual-SPI-QSPI-四线加速与-XIP"><a href="#3-从-SPI-到-Dual-SPI-QSPI-四线加速与-XIP" class="headerlink" title="3. 从 SPI 到 Dual-SPI &#x2F; QSPI(四线加速与 XIP)"></a>3. 从 SPI 到 Dual-SPI &#x2F; QSPI(四线加速与 XIP)</h2><p>普通 SPI 每次时钟只传 1 bit,碰到几 MB 的图片字库或者外部程序代码还是太慢了.于是出现了把数据线拓宽的进化版:</p>
+<ul>
+<li><strong>Dual-SPI</strong>:把 MOSI 和 MISO 改成两根双向半双工数据线(<code>IO0 / IO1</code>),1 个时钟传 2 bit,速率翻倍.</li>
+<li><strong>QSPI (Quad-SPI)</strong>:再多加两根线变成 4 根双向数据线(<code>IO0 ~ IO3</code>),1 个时钟传 4 bit,配合 80<del>133 MHz 时钟甚至 DDR(双边沿采样),带宽能飙到 **40</del>100 MB&#x2F;s**.</li>
+<li><strong>XIP(eXecute In Place,片上执行)</strong>:像 STM32F7&#x2F;H7 或 ESP32 的 QSPI 外设支持内存映射模式(Memory-Mapped Mode),直接把外部 NOR Flash 映射到 MCU 的地址空间(如 <code>0x90000000</code>),CPU 像读内部数组一样直接通过指针读 Flash 里的字库、UI 贴图,甚至直接执行代码!</li>
+</ul>
+<h2 id="4-STM32-SPI-实战最容易踩的-4-个坑"><a href="#4-STM32-SPI-实战最容易踩的-4-个坑" class="headerlink" title="4. STM32 SPI 实战最容易踩的 4 个坑"></a>4. STM32 SPI 实战最容易踩的 4 个坑</h2><ol>
+<li><strong>硬件 NSS 很反直觉,实战 99% 用软件 NSS</strong>:STM32 配置成硬件 NSS 时,很多时候 CS 拉低&#x2F;拉高时机跟外设要求不匹配(比如 Flash 要求连续发命令+地址+读多字节期间 CS 全程保持拉低).<strong>直接配 <code>SPI_NSS_Soft</code></strong>,用普通推挽 GPIO 手动 <code>CS_LOW()</code> &#x2F; <code>CS_HIGH()</code> 最稳.</li>
+<li><strong>发完最后 1 字节别急着拉高 CS</strong>:和串口 <code>TXE</code> vs <code>TC</code> 一样,写完最后一字节看到 <code>TXE=1</code> 只是数据进了移位寄存器,还没发完!拉高 CS 前一定要等 <strong><code>BSY</code> 标志清零</strong>(<code>while(SPI_I2S_GetFlagStatus(SPI1, SPI_I2S_FLAG_BSY) == SET)</code>),否则最后几位直接被切掉.</li>
+<li><strong>SPI + DMA 刷屏提速</strong>:刷一块 240×240 RGB565 彩屏一帧就是 <code>115 KB</code>,用 CPU 死循环发 SPI 会卡住整个系统.用 <strong>SPI TX DMA</strong> 一次性把显存丢给 DMA 搬运,CPU 可以继续跑逻辑&#x2F;算下一帧,帧率瞬间翻倍.</li>
+<li><strong>高频布线与时钟分频</strong>:SPI 跑到 20MHz 以上时,杜邦线太长(飞线超过 10cm)极易出现振铃和误码.调试不通时第一反应就是<strong>先把 SPI 分频调大降到 1~2 MHz</strong>,先确认协议和 Mode 对了,再逐步往上提速.</li>
+</ol>
+<h2 id="5-面试高频自测题"><a href="#5-面试高频自测题" class="headerlink" title="5. 面试高频自测题"></a>5. 面试高频自测题</h2><ul>
+<li>为什么 SPI 速率能比 I2C 高那么多?(推挽 vs 开漏上拉、无地址&#x2F;无 ACK、全双工)</li>
+<li>SPI 主机只想从从机读数据时,为什么还要发数据?</li>
+<li>CPOL&#x3D;1、CPHA&#x3D;1 对应什么空闲电平和什么采样边沿?</li>
+<li>SPI 传输结束拉高片选 CS 前应该检测什么标志位?为什么不能只看 <code>TXE</code>?</li>
+</ul>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/network/tcp-async_server-11/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十一)</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/embedded/protocol-i2c/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">嵌入式通信协议学习笔记(二)——I2C总线深入理解</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 嵌入式</h2>
+            <a class="ms-link-chevron" href="/categories/embedded/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/embedded/protocol-i2c/">
+                <time class="ms-post-date" datetime="2026-12-27T04:00:00.000Z">2026-12-27</time>
+                <span class="ms-post-title">嵌入式通信协议学习笔记(二)——I2C总线深入理解</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/embedded/protocol-uart-usart/">
+                <time class="ms-post-date" datetime="2026-12-26T10:00:00.000Z">2026-12-26</time>
+                <span class="ms-post-title">嵌入式通信协议学习笔记(一)——UART与USART详解</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/embedded/protocol-overview/">
+                <time class="ms-post-date" datetime="2026-12-26T04:00:00.000Z">2026-12-26</time>
+                <span class="ms-post-title">嵌入式通信协议学习笔记(零)——协议全景与选型指南</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#SPI-%E4%B8%8E-QSPI-%E6%80%BB%E7%BA%BF%E8%AF%A6%E8%A7%A3"><span class="toc-text">SPI 与 QSPI 总线详解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%A1%AC%E4%BB%B6%E5%9B%9B%E7%BA%BF%E4%B8%8E%E2%80%9C%E7%8E%AF%E5%BD%A2%E7%A7%BB%E4%BD%8D%E5%AF%84%E5%AD%98%E5%99%A8%E2%80%9D%E6%9C%AC%E8%B4%A8"><span class="toc-text">1. 硬件四线与“环形移位寄存器”本质</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%BD%BB%E5%BA%95%E6%90%9E%E6%87%82-CPOL-%E4%B8%8E-CPHA-%E5%9B%9B%E7%A7%8D%E5%B7%A5%E4%BD%9C%E6%A8%A1%E5%BC%8F"><span class="toc-text">2. 彻底搞懂 CPOL 与 CPHA(四种工作模式)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E4%BB%8E-SPI-%E5%88%B0-Dual-SPI-QSPI-%E5%9B%9B%E7%BA%BF%E5%8A%A0%E9%80%9F%E4%B8%8E-XIP"><span class="toc-text">3. 从 SPI 到 Dual-SPI &#x2F; QSPI(四线加速与 XIP)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-STM32-SPI-%E5%AE%9E%E6%88%98%E6%9C%80%E5%AE%B9%E6%98%93%E8%B8%A9%E7%9A%84-4-%E4%B8%AA%E5%9D%91"><span class="toc-text">4. STM32 SPI 实战最容易踩的 4 个坑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E9%9D%A2%E8%AF%95%E9%AB%98%E9%A2%91%E8%87%AA%E6%B5%8B%E9%A2%98"><span class="toc-text">5. 面试高频自测题</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (12)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 132 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

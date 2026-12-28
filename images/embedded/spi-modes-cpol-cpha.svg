@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 415" width="880" height="415">
+  <defs>
+    <style>
+      .title { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #475569; }
+      .lbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .sm { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+      .xs { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 10.5px; fill: #64748b; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .mono-sm { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .wlbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .sig { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { fill: none; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 4; }
+      .box { rx: 8; ry: 8; stroke-width: 1.8; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="415" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="34" class="title">SPI 四种工作模式时序对比（CPOL 极性 × CPHA 相位）</text>
+  <text x="28" y="54" class="sub">主从双方必须配置成完全一致的 Mode，否则收到的数据会整体错位半拍</text>
+  <line x1="28" y1="66" x2="852" y2="66" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="28" y="86" width="402" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="40" y="107" class="lbl" style="fill:#2563eb;font-size:13px;">Mode 0（最常用）</text>
+  <text x="173" y="107" class="xs">CPOL=0（空闲低） · CPHA=0（第1沿/上升沿采样）</text>
+  <text x="40" y="150" class="mono-sm">SCK</text>
+  <text x="40" y="200" class="mono-sm">DATA</text>
+  <polyline points="82,158 118,158 118,130 152,130 152,158 186,158 186,130 220,130 220,158 254,158 254,130 288,130 288,158 322,158 322,130 356,130 356,158 390,158 404,158" class="sig" stroke="#2563eb"/>
+  <polygon points="84,194 90,180 146,180 152,194 146,208 90,208" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="130" y="198" text-anchor="middle" class="mono-sm" style="font-size:10px;">B7</text>
+  <polygon points="152,194 158,180 214,180 220,194 214,208 158,208" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="198" y="198" text-anchor="middle" class="mono-sm" style="font-size:10px;">B6</text>
+  <polygon points="220,194 226,180 282,180 288,194 282,208 226,208" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="266" y="198" text-anchor="middle" class="mono-sm" style="font-size:10px;">B5</text>
+  <polygon points="288,194 294,180 350,180 356,194 350,208 294,208" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="334" y="198" text-anchor="middle" class="mono-sm" style="font-size:10px;">B4</text>
+  <line x1="118" y1="125" x2="118" y2="212" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="118" cy="144" r="3.5" fill="#dc2626"/>
+  <line x1="186" y1="125" x2="186" y2="212" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="186" cy="144" r="3.5" fill="#dc2626"/>
+  <line x1="254" y1="125" x2="254" y2="212" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="254" cy="144" r="3.5" fill="#dc2626"/>
+  <line x1="322" y1="125" x2="322" y2="212" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="322" cy="144" r="3.5" fill="#dc2626"/>
+  <rect x="450" y="86" width="402" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="462" y="107" class="lbl" style="fill:#0d9488;font-size:13px;">Mode 1</text>
+  <text x="595" y="107" class="xs">CPOL=0（空闲低） · CPHA=1（第2沿/下降沿采样）</text>
+  <text x="462" y="150" class="mono-sm">SCK</text>
+  <text x="462" y="200" class="mono-sm">DATA</text>
+  <polyline points="504,158 540,158 540,130 574,130 574,158 608,158 608,130 642,130 642,158 676,158 676,130 710,130 710,158 744,158 744,130 778,130 778,158 812,158 826,158" class="sig" stroke="#0d9488"/>
+  <polygon points="540,194 546,180 602,180 608,194 602,208 546,208" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="586" y="198" text-anchor="middle" class="mono-sm" style="font-size:10px;">B7</text>
+  <polygon points="608,194 614,180 670,180 676,194 670,208 614,208" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="654" y="198" text-anchor="middle" class="mono-sm" style="font-size:10px;">B6</text>
+  <polygon points="676,194 682,180 738,180 744,194 738,208 682,208" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="722" y="198" text-anchor="middle" class="mono-sm" style="font-size:10px;">B5</text>
+  <polygon points="744,194 750,180 806,180 812,194 806,208 750,208" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="790" y="198" text-anchor="middle" class="mono-sm" style="font-size:10px;">B4</text>
+  <line x1="574" y1="125" x2="574" y2="212" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="574" cy="144" r="3.5" fill="#dc2626"/>
+  <line x1="642" y1="125" x2="642" y2="212" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="642" cy="144" r="3.5" fill="#dc2626"/>
+  <line x1="710" y1="125" x2="710" y2="212" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="710" cy="144" r="3.5" fill="#dc2626"/>
+  <line x1="778" y1="125" x2="778" y2="212" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="778" cy="144" r="3.5" fill="#dc2626"/>
+  <rect x="28" y="250" width="402" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="40" y="271" class="lbl" style="fill:#d97706;font-size:13px;">Mode 2</text>
+  <text x="173" y="271" class="xs">CPOL=1（空闲高） · CPHA=0（第1沿/下降沿采样）</text>
+  <text x="40" y="314" class="mono-sm">SCK</text>
+  <text x="40" y="364" class="mono-sm">DATA</text>
+  <polyline points="82,294 118,294 118,322 152,322 152,294 186,294 186,322 220,322 220,294 254,294 254,322 288,322 288,294 322,294 322,322 356,322 356,294 390,294 404,294" class="sig" stroke="#d97706"/>
+  <polygon points="84,358 90,344 146,344 152,358 146,372 90,372" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="130" y="362" text-anchor="middle" class="mono-sm" style="font-size:10px;">B7</text>
+  <polygon points="152,358 158,344 214,344 220,358 214,372 158,372" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="198" y="362" text-anchor="middle" class="mono-sm" style="font-size:10px;">B6</text>
+  <polygon points="220,358 226,344 282,344 288,358 282,372 226,372" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="266" y="362" text-anchor="middle" class="mono-sm" style="font-size:10px;">B5</text>
+  <polygon points="288,358 294,344 350,344 356,358 350,372 294,372" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="334" y="362" text-anchor="middle" class="mono-sm" style="font-size:10px;">B4</text>
+  <line x1="118" y1="289" x2="118" y2="376" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="118" cy="308" r="3.5" fill="#dc2626"/>
+  <line x1="186" y1="289" x2="186" y2="376" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="186" cy="308" r="3.5" fill="#dc2626"/>
+  <line x1="254" y1="289" x2="254" y2="376" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="254" cy="308" r="3.5" fill="#dc2626"/>
+  <line x1="322" y1="289" x2="322" y2="376" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="322" cy="308" r="3.5" fill="#dc2626"/>
+  <rect x="450" y="250" width="402" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="462" y="271" class="lbl" style="fill:#7c3aed;font-size:13px;">Mode 3（第二常用）</text>
+  <text x="595" y="271" class="xs">CPOL=1（空闲高） · CPHA=1（第2沿/上升沿采样）</text>
+  <text x="462" y="314" class="mono-sm">SCK</text>
+  <text x="462" y="364" class="mono-sm">DATA</text>
+  <polyline points="504,294 540,294 540,322 574,322 574,294 608,294 608,322 642,322 642,294 676,294 676,322 710,322 710,294 744,294 744,322 778,322 778,294 812,294 826,294" class="sig" stroke="#7c3aed"/>
+  <polygon points="540,358 546,344 602,344 608,358 602,372 546,372" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="586" y="362" text-anchor="middle" class="mono-sm" style="font-size:10px;">B7</text>
+  <polygon points="608,358 614,344 670,344 676,358 670,372 614,372" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="654" y="362" text-anchor="middle" class="mono-sm" style="font-size:10px;">B6</text>
+  <polygon points="676,358 682,344 738,344 744,358 738,372 682,372" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="722" y="362" text-anchor="middle" class="mono-sm" style="font-size:10px;">B5</text>
+  <polygon points="744,358 750,344 806,344 812,358 806,372 750,372" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="790" y="362" text-anchor="middle" class="mono-sm" style="font-size:10px;">B4</text>
+  <line x1="574" y1="289" x2="574" y2="376" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="574" cy="308" r="3.5" fill="#dc2626"/>
+  <line x1="642" y1="289" x2="642" y2="376" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="642" cy="308" r="3.5" fill="#dc2626"/>
+  <line x1="710" y1="289" x2="710" y2="376" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="710" cy="308" r="3.5" fill="#dc2626"/>
+  <line x1="778" y1="289" x2="778" y2="376" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <circle cx="778" cy="308" r="3.5" fill="#dc2626"/>
+  <text x="28" y="408" class="xs">红点虚线 = 采样边沿（读数据时刻）。速记口诀：CPOL 决定空闲高低，CPHA=0 第 1 沿采、CPHA=1 第 2 沿采；绝大多数芯片支持 Mode 0 和 Mode 3。</text>
+</svg>
