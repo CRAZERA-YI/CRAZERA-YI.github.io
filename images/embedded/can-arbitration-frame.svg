@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 385" width="880" height="385">
+  <defs>
+    <style>
+      .title { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #475569; }
+      .lbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .sm { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+      .xs { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 10.5px; fill: #64748b; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .mono-sm { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .wlbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .sig { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { fill: none; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 4; }
+      .box { rx: 8; ry: 8; stroke-width: 1.8; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="385" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="34" class="title">CAN 标准帧结构与非破坏性逐位仲裁原理</text>
+  <text x="28" y="54" class="sub">多节点同时发包不会撞毁数据，高优先级帧零延迟胜出，失败方等待总线空闲自动重发</text>
+  <line x1="28" y1="66" x2="852" y2="66" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="28" y="90" class="lbl">1. CAN 2.0A 标准数据帧结构（最大 8 字节数据；CAN FD 扩展到 64 字节）</text>
+  <rect x="28" y="102" width="44" height="48" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="50" y="122" text-anchor="middle" class="mono-sm" style="fill:#dc2626;font-weight:700;">SOF</text>
+  <text x="50" y="139" text-anchor="middle" class="xs" style="fill:#dc2626;">1b</text>
+  <rect x="76" y="102" width="152" height="48" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="152" y="122" text-anchor="middle" class="mono-sm" style="fill:#2563eb;font-weight:700;">仲裁段 11-bit ID</text>
+  <text x="152" y="139" text-anchor="middle" class="xs" style="fill:#2563eb;">(越小优先级越高)</text>
+  <rect x="232" y="102" width="42" height="48" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="253" y="122" text-anchor="middle" class="mono-sm" style="fill:#0284c7;font-weight:700;">RTR</text>
+  <text x="253" y="139" text-anchor="middle" class="xs" style="fill:#0284c7;">1b</text>
+  <rect x="278" y="102" width="76" height="48" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="316" y="122" text-anchor="middle" class="mono-sm" style="fill:#7c3aed;font-weight:700;">控制段</text>
+  <text x="316" y="139" text-anchor="middle" class="xs" style="fill:#7c3aed;">DLC 4b</text>
+  <rect x="358" y="102" width="206" height="48" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="461" y="122" text-anchor="middle" class="mono-sm" style="fill:#0d9488;font-weight:700;">数据段 DATA</text>
+  <text x="461" y="139" text-anchor="middle" class="xs" style="fill:#0d9488;">0 ~ 8 Bytes</text>
+  <rect x="568" y="102" width="100" height="48" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="618" y="122" text-anchor="middle" class="mono-sm" style="fill:#d97706;font-weight:700;">CRC 校验</text>
+  <text x="618" y="139" text-anchor="middle" class="xs" style="fill:#d97706;">15b+1b</text>
+  <rect x="672" y="102" width="54" height="48" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="699" y="122" text-anchor="middle" class="mono-sm" style="fill:#16a34a;font-weight:700;">ACK</text>
+  <text x="699" y="139" text-anchor="middle" class="xs" style="fill:#16a34a;">2b</text>
+  <rect x="730" y="102" width="54" height="48" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="757" y="122" text-anchor="middle" class="mono-sm" style="fill:#475569;font-weight:700;">EOF</text>
+  <text x="757" y="139" text-anchor="middle" class="xs" style="fill:#475569;">7b</text>
+  <rect x="788" y="102" width="44" height="48" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="810" y="122" text-anchor="middle" class="mono-sm" style="fill:#64748b;font-weight:700;">IFS</text>
+  <text x="810" y="139" text-anchor="middle" class="xs" style="fill:#64748b;">3b</text>
+  <text x="28" y="182" class="lbl">2. 非破坏性逐位仲裁示例：节点 A (ID=0x102) 与 节点 B (ID=0x105) 同时发送</text>
+  <rect x="599" y="196" width="58" height="150" fill="#fee2e2" opacity="0.75" stroke="#dc2626" stroke-dasharray="4 3"/>
+  <text x="628" y="191" text-anchor="middle" class="xs" style="fill:#dc2626;font-weight:700;">第 9 位决胜！</text>
+  <text x="28" y="236" class="sm" style="font-weight:700;fill:#2563eb;">节点 A (0x102)</text>
+  <rect x="138" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="164" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <rect x="196" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="222" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <rect x="254" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="280" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">1</text>
+  <rect x="312" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="338" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <rect x="370" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="396" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <rect x="428" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="454" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <rect x="486" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="512" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <rect x="544" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="570" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <rect x="602" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="628" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <rect x="660" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="686" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">1</text>
+  <rect x="718" y="218" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="744" y="236" text-anchor="middle" class="mono" style="fill:#2563eb;">0</text>
+  <text x="28" y="286" class="sm" style="font-weight:700;fill:#ea580c;">节点 B (0x105)</text>
+  <rect x="138" y="268" width="52" height="28" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="164" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">0</text>
+  <rect x="196" y="268" width="52" height="28" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="222" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">0</text>
+  <rect x="254" y="268" width="52" height="28" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="280" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">1</text>
+  <rect x="312" y="268" width="52" height="28" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="338" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">0</text>
+  <rect x="370" y="268" width="52" height="28" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="396" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">0</text>
+  <rect x="428" y="268" width="52" height="28" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="454" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">0</text>
+  <rect x="486" y="268" width="52" height="28" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="512" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">0</text>
+  <rect x="544" y="268" width="52" height="28" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="570" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">0</text>
+  <rect x="602" y="268" width="52" height="28" rx="4" fill="#fecaca" stroke="#ea580c"/>
+  <text x="628" y="286" text-anchor="middle" class="mono" style="fill:#ea580c;">1</text>
+  <rect x="660" y="268" width="52" height="28" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+  <text x="686" y="286" text-anchor="middle" class="xs">已退让</text>
+  <rect x="718" y="268" width="52" height="28" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+  <text x="744" y="286" text-anchor="middle" class="xs">已退让</text>
+  <text x="28" y="336" class="sm" style="font-weight:700;fill:#0f172a;">总线实际电平</text>
+  <rect x="138" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="164" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <rect x="196" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="222" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <rect x="254" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="280" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">1</text>
+  <rect x="312" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="338" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <rect x="370" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="396" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <rect x="428" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="454" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <rect x="486" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="512" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <rect x="544" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="570" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <rect x="602" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="628" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <rect x="660" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="686" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">1</text>
+  <rect x="718" y="318" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+  <text x="744" y="336" text-anchor="middle" class="mono" style="fill:#0f172a;">0</text>
+  <text x="28" y="368" class="sm" style="fill:#b91c1c;">结论：第 9 位 A 发显性 0、B 发隐性 1，总线呈 0；B 回读发现不符立即主动退让，A 帧零破坏继续发送 → ID 越小优先级越高！</text>
+</svg>

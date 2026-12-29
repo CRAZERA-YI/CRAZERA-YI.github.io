@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>如何用Boost.Asio库写一个自己的TCP异步服务器(十二) - 陈某人的个人空间</title>
+<meta name="description" content="用Boost.Endian替换Asio内部私有字节序头文件 上一篇把协议头的消息 ID 和长度全改成了无符号 uint16_t ,也补上了收发两侧的边界校验.这篇顺手解决一个不算大但很影响规范性的遗留问题:把 MsgNode.cpp 和 CSession.cpp 里引用的 &lt;bo…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/network-programming/">网络编程</a>
+          
+        </nav>
+
+        <h1 class="article-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十二)</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-29T04:00:00.000Z">2026-12-29</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>785 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 2 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/cpp/">#C++</a>
+            
+              <a class="ms-tag" href="/tags/Boost/">#Boost</a>
+            
+              <a class="ms-tag" href="/tags/Asio/">#Asio</a>
+            
+              <a class="ms-tag" href="/tags/jsoncpp/">#jsoncpp</a>
+            
+              <a class="ms-tag" href="/tags/%E6%9C%8D%E5%8A%A1%E5%99%A8/">#服务器</a>
+            
+              <a class="ms-tag" href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/">#网络编程</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%94%A8Boost-Endian%E6%9B%BF%E6%8D%A2Asio%E5%86%85%E9%83%A8%E7%A7%81%E6%9C%89%E5%AD%97%E8%8A%82%E5%BA%8F%E5%A4%B4%E6%96%87%E4%BB%B6"><span class="toc-text">用Boost.Endian替换Asio内部私有字节序头文件</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E7%BB%A7%E7%BB%AD%E7%94%A8-socket-ops-hpp"><span class="toc-text">为什么不能继续用 socket_ops.hpp</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8D%A2%E6%88%90-Boost-%E5%AE%98%E6%96%B9%E5%85%AC%E5%BC%80%E7%9A%84-Boost-Endian"><span class="toc-text">换成 Boost 官方公开的 Boost.Endian</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="toc-text">修改后的代码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#MsgNode-cpp"><span class="toc-text">MsgNode.cpp</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CSession-cpp-%E5%8C%85%E5%A4%B4%E8%A7%A3%E6%9E%90%E9%83%A8%E5%88%86"><span class="toc-text">CSession.cpp(包头解析部分)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="用Boost-Endian替换Asio内部私有字节序头文件"><a href="#用Boost-Endian替换Asio内部私有字节序头文件" class="headerlink" title="用Boost.Endian替换Asio内部私有字节序头文件"></a>用Boost.Endian替换Asio内部私有字节序头文件</h1><p>上一篇把协议头的消息 ID 和长度全改成了无符号 <code>uint16_t</code>,也补上了收发两侧的边界校验.这篇顺手解决一个不算大但很影响规范性的遗留问题:把 <code>MsgNode.cpp</code> 和 <code>CSession.cpp</code> 里引用的 <code>&lt;boost/asio/detail/socket_ops.hpp&gt;</code> 换掉.</p>
+<h2 id="为什么不能继续用-socket-ops-hpp"><a href="#为什么不能继续用-socket-ops-hpp" class="headerlink" title="为什么不能继续用 socket_ops.hpp"></a>为什么不能继续用 <code>socket_ops.hpp</code></h2><p>其实以前我也觉得既然项目本来就用了 Boost,顺手调一句 <code>boost::asio::detail::socket_ops::host_to_network_short</code> 挺方便的,而且 Boost 本身也是跨平台的.</p>
+<p>但真正的问题不在 Boost 跨不跨平台,而在于路径里那个 <strong><code>detail</code></strong>——在 Boost 的规范里,所有带 <code>detail/</code> 目录或 <code>detail</code> 命名空间的东西都是<strong>库内部私有实现</strong>,并不是对外承诺稳定的公开 API.换一个 Boost 版本,里面的函数签名、路径甚至文件名都可能直接变动(之前我还踩过直接 include <code>socket_ops.ipp</code> 编译不过的坑,其实就是一回事).</p>
+<h2 id="换成-Boost-官方公开的-Boost-Endian"><a href="#换成-Boost-官方公开的-Boost-Endian" class="headerlink" title="换成 Boost 官方公开的 Boost.Endian"></a>换成 Boost 官方公开的 <code>Boost.Endian</code></h2><p>其实 Boost 官方早就专门提供了一个公开、跨平台、纯头文件的字节序库:<strong><code>&lt;boost/endian/conversion.hpp&gt;</code></strong>(Boost 1.58 之后就内置了,我 WSL 里的 Boost 1.83 直接自带,不需要多装任何依赖).</p>
+<p>里面有两个特别顺手的函数:</p>
+<ul>
+<li><code>boost::endian::store_big_u16(unsigned char *dst, uint16_t val)</code>:直接把 16 位无符号整数按网络字节序(大端)写进 2 字节缓冲区.</li>
+<li><code>boost::endian::load_big_u16(const unsigned char *src)</code>:直接从 2 字节大端缓冲区读出 16 位无符号整数.</li>
+</ul>
+<p>改用它之后反而比以前还清爽:以前要先 <code>memcpy</code> 进临时变量再调转换函数(或者先转换再 <code>memcpy</code>),现在一行直接读写目标缓冲区,既没有未对齐内存访问的风险,代码也短了一半.</p>
+<p>(顺便也权衡了一下要不要自己手写一个 20 行的 <code>ByteOrder.h</code> 位运算封装:如果以后协议代码要单独抽给不带 Boost 的 Qt 客户端或 STM32 下位机共用,手写零依赖版本更方便;但在服务端仓库里既然已经深度依赖 Boost 了,直接上官方公开的 <code>Boost.Endian</code> 少造轮子、代码最干净.)</p>
+<h2 id="修改后的代码"><a href="#修改后的代码" class="headerlink" title="修改后的代码"></a>修改后的代码</h2><p>这次只动了两个源文件,没有新增多余文件.</p>
+<h3 id="MsgNode-cpp"><a href="#MsgNode-cpp" class="headerlink" title="MsgNode.cpp"></a>MsgNode.cpp</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;../include/MsgNode.h&quot;</span></span></span><br><span class="line"><span class="comment">// 换成 Boost 官方公开的 endian 库做字节序转换,不再去引 asio 的内部私有头文件</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;boost/endian/conversion.hpp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstring&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 接收不用附加额外的信息,所以不用添加</span></span><br><span class="line">RecvNode::<span class="built_in">RecvNode</span>(<span class="type">uint16_t</span> max_len, <span class="type">uint16_t</span> msg_id)</span><br><span class="line">    : <span class="built_in">MsgNode</span>(max_len), _msg_id(msg_id) &#123;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 先转成 uint32_t 再加 HEAD_TOTAL_LEN,避免 16 位无符号加法回绕</span></span><br><span class="line">SendNode::<span class="built_in">SendNode</span>(<span class="type">const</span> <span class="type">char</span> *msg, <span class="type">uint16_t</span> max_len, <span class="type">uint16_t</span> msg_id)</span><br><span class="line">    : <span class="built_in">MsgNode</span>(<span class="keyword">static_cast</span>&lt;<span class="type">uint32_t</span>&gt;(max_len) + HEAD_TOTAL_LEN),</span><br><span class="line">      _msg_id(msg_id) &#123;</span><br><span class="line">    <span class="comment">// 直接按网络字节序(大端)把 2 字节 ID 和 2 字节长度写进缓冲区,跨平台也不会有大小端问题</span></span><br><span class="line">    <span class="keyword">auto</span> *raw = <span class="keyword">reinterpret_cast</span>&lt;<span class="type">unsigned</span> <span class="type">char</span> *&gt;(_data);</span><br><span class="line">    boost::endian::<span class="built_in">store_big_u16</span>(raw, msg_id);</span><br><span class="line">    boost::endian::<span class="built_in">store_big_u16</span>(raw + HEAD_ID_LEN, max_len);</span><br><span class="line">    <span class="comment">// 附加要发送的数据</span></span><br><span class="line">    <span class="built_in">memcpy</span>(_data + HEAD_TOTAL_LEN, msg, max_len);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="CSession-cpp-包头解析部分"><a href="#CSession-cpp-包头解析部分" class="headerlink" title="CSession.cpp(包头解析部分)"></a>CSession.cpp(包头解析部分)</h3><p>头文件把 <code>&lt;boost/asio/detail/socket_ops.hpp&gt;</code> 换成 <code>&lt;boost/endian/conversion.hpp&gt;</code>,第二步解析包头精简成下面几行:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ---------- 第二步:解析包头 ----------</span></span><br><span class="line"><span class="comment">// 用 Boost 官方公开的 endian 库直接按大端读出 2 字节 ID 和 2 字节长度,</span></span><br><span class="line"><span class="comment">// 既不用自己 memcpy 折腾,也不再依赖 asio 的内部私有头</span></span><br><span class="line"><span class="type">const</span> <span class="keyword">auto</span> *head_raw = <span class="keyword">reinterpret_cast</span>&lt;<span class="type">const</span> <span class="type">unsigned</span> <span class="type">char</span> *&gt;(</span><br><span class="line">    _recv_head_node-&gt;_data);</span><br><span class="line"><span class="type">const</span> <span class="type">uint16_t</span> msg_id = boost::endian::<span class="built_in">load_big_u16</span>(head_raw);</span><br><span class="line"><span class="type">const</span> <span class="type">uint16_t</span> msg_len =</span><br><span class="line">    boost::endian::<span class="built_in">load_big_u16</span>(head_raw + HEAD_ID_LEN);</span><br></pre></td></tr></table></figure>
+
+
+
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>看到 <code>detail</code>、<code>internal</code>、<code>impl</code> 这类路径就别直接引,先查查官方有没有公开的替代 API,能省掉以后升级依赖时的很多莫名其妙的编译报错.</p>
+<p>接下来看 <code>LogicSystem.cpp</code>,发现里面的 <code>Json::Reader</code> 在新版 JsonCpp 里其实已经标记弃用了,而且回调函数直接 <code>root[&quot;id&quot;].asInt()</code>、<code>root[&quot;data&quot;].asString()</code> 没做字段类型检查和异常捕获——要是客户端故意发个 <code>{&quot;id&quot;:&quot;abc&quot;}</code> 过来,逻辑线程直接就抛异常挂了.下一期就把 JSON 解析和异常隔离补齐.</p>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/embedded/protocol-can/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">嵌入式通信协议学习笔记(四)——CAN与CANFD总线实战</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/network/tcp-async_server-11/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十一)</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 网络编程</h2>
+            <a class="ms-link-chevron" href="/categories/network-programming/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-11/">
+                <time class="ms-post-date" datetime="2026-12-28T10:00:00.000Z">2026-12-28</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十一)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-10/">
+                <time class="ms-post-date" datetime="2026-12-27T04:00:00.000Z">2026-12-27</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-9/">
+                <time class="ms-post-date" datetime="2026-12-26T04:20:00.000Z">2026-12-26</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(九)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-8/">
+                <time class="ms-post-date" datetime="2026-12-25T04:00:00.000Z">2026-12-25</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(八)</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%94%A8Boost-Endian%E6%9B%BF%E6%8D%A2Asio%E5%86%85%E9%83%A8%E7%A7%81%E6%9C%89%E5%AD%97%E8%8A%82%E5%BA%8F%E5%A4%B4%E6%96%87%E4%BB%B6"><span class="toc-text">用Boost.Endian替换Asio内部私有字节序头文件</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E7%BB%A7%E7%BB%AD%E7%94%A8-socket-ops-hpp"><span class="toc-text">为什么不能继续用 socket_ops.hpp</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8D%A2%E6%88%90-Boost-%E5%AE%98%E6%96%B9%E5%85%AC%E5%BC%80%E7%9A%84-Boost-Endian"><span class="toc-text">换成 Boost 官方公开的 Boost.Endian</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="toc-text">修改后的代码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#MsgNode-cpp"><span class="toc-text">MsgNode.cpp</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CSession-cpp-%E5%8C%85%E5%A4%B4%E8%A7%A3%E6%9E%90%E9%83%A8%E5%88%86"><span class="toc-text">CSession.cpp(包头解析部分)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (7)</a></li>
+          
+            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 134 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
