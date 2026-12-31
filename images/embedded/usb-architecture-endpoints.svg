@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" width="880" height="380">
+  <defs>
+    <style>
+      .title { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #475569; }
+      .lbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .sm { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+      .xs { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 10.5px; fill: #64748b; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .mono-sm { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .wlbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .sig { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { fill: none; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 4; }
+      .box { rx: 8; ry: 8; stroke-width: 1.8; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="380" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="34" class="title">USB 主从逻辑分层（设备/配置/接口/端点）与四大传输类型</text>
+  <text x="28" y="54" class="sub">注意方向永远以主机为视角：IN = 设备发给主机，OUT = 主机发给设备</text>
+  <line x1="28" y1="66" x2="852" y2="66" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="28" y="84" width="440" height="272" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="44" y="108" class="lbl" style="fill:#1d4ed8;">USB 严格主从架构与逻辑分层</text>
+  <rect x="44" y="128" width="112" height="196" class="box" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="100" y="156" text-anchor="middle" class="lbl">USB Host</text>
+  <text x="100" y="176" text-anchor="middle" class="xs">PC / 手机主机</text>
+  <text x="100" y="210" text-anchor="middle" class="xs">掌握全部调度权</text>
+  <text x="100" y="230" text-anchor="middle" class="xs">发出 Token 令牌</text>
+  <text x="100" y="250" text-anchor="middle" class="xs">Device 绝不能</text>
+  <text x="100" y="268" text-anchor="middle" class="xs">主动发起传输！</text>
+  <rect x="208" y="124" width="244" height="214" class="box" fill="#f0fdfa" stroke="#0d9488"/>
+  <text x="220" y="144" class="sm" style="font-weight:700;fill:#0f766e;">USB Device（如 STM32）</text>
+  <rect x="220" y="154" width="220" height="172" rx="6" fill="#ffffff" stroke="#14b8a6"/>
+  <text x="230" y="172" class="xs" style="font-weight:700;fill:#0f766e;">Configuration（配置）</text>
+  <rect x="232" y="182" width="196" height="32" rx="5" fill="#fef3c7" stroke="#d97706"/>
+  <text x="330" y="202" text-anchor="middle" class="mono-sm" style="fill:#92400e;">EP0 控制端点（双向，枚举必有）</text>
+  <rect x="232" y="222" width="196" height="94" rx="5" fill="#f8fafc" stroke="#64748b"/>
+  <text x="242" y="240" class="xs" style="font-weight:700;">Interface（接口，如 CDC 虚拟串口）</text>
+  <rect x="242" y="248" width="176" height="26" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="330" y="265" text-anchor="middle" class="mono-sm">EP1 IN  (设备 → 主机)</text>
+  <rect x="242" y="282" width="176" height="26" rx="4" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="330" y="299" text-anchor="middle" class="mono-sm">EP1 OUT (主机 → 设备)</text>
+  <line x1="156" y1="198" x2="230" y2="198" stroke="#d97706" stroke-width="2" marker-end="url(#arr-orange)" marker-start="url(#arr-orange)"/>
+  <line x1="240" y1="261" x2="158" y2="261" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="156" y1="295" x2="240" y2="295" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="184" y="191" text-anchor="middle" class="xs">D+/D-</text>
+  <rect x="488" y="84" width="364" height="272" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="504" y="108" class="lbl" style="fill:#0f172a;">USB 四大传输类型速览</text>
+  <rect x="504" y="122" width="332" height="48" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="516" y="142" class="lbl" style="font-size:12.5px;">控制传输 (Control)</text>
+  <text x="824" y="142" text-anchor="end" class="xs" style="font-weight:700;fill:#d97706;">必经 EP0</text>
+  <text x="516" y="160" class="xs">可靠 + 有重传 · 枚举、配置命令</text>
+  <rect x="504" y="179" width="332" height="48" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="516" y="199" class="lbl" style="font-size:12.5px;">中断传输 (Interrupt)</text>
+  <text x="824" y="199" text-anchor="end" class="xs" style="font-weight:700;fill:#dc2626;">非硬件中断!</text>
+  <text x="516" y="217" class="xs">周期轮询保证低延迟 · 键鼠、HID</text>
+  <rect x="504" y="236" width="332" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="516" y="256" class="lbl" style="font-size:12.5px;">批量传输 (Bulk)</text>
+  <text x="824" y="256" text-anchor="end" class="xs" style="font-weight:700;fill:#2563eb;">最常用</text>
+  <text x="516" y="274" class="xs">可靠大吞吐无延迟保证 · U盘、CDC串口</text>
+  <rect x="504" y="293" width="332" height="48" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="516" y="313" class="lbl" style="font-size:12.5px;">等时传输 (Isochronous)</text>
+  <text x="824" y="313" text-anchor="end" class="xs" style="font-weight:700;fill:#16a34a;">实时流</text>
+  <text x="516" y="331" class="xs">保证固定带宽，不重传 · 音频、摄像头</text>
+</svg>

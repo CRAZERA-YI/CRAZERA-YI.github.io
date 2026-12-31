@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390">
+  <defs>
+    <style>
+      .title { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #475569; }
+      .lbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .sm { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #334155; }
+      .xs { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 10.5px; fill: #64748b; }
+      .mono { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .mono-sm { font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; font-size: 10.5px; fill: #334155; }
+      .wlbl { font-family: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .sig { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { fill: none; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 4; }
+      .box { rx: 8; ry: 8; stroke-width: 1.8; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="390" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="34" class="title">USB 插入与枚举（Enumeration）完整交互流程</text>
+  <text x="28" y="54" class="sub">插入电脑后，主机通过 EP0 控制传输完成「识别速度 → 查身份 → 分配地址 → 载入驱动」</text>
+  <line x1="28" y1="66" x2="852" y2="66" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="130" y="82" width="180" height="36" class="box" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="220" y="105" text-anchor="middle" class="lbl" style="fill:#1d4ed8;">USB Host（主机）</text>
+  <rect x="570" y="82" width="180" height="36" class="box" fill="#ccfbf1" stroke="#0d9488"/>
+  <text x="660" y="105" text-anchor="middle" class="lbl" style="fill:#0f766e;">USB Device（如 STM32）</text>
+  <line x1="220" y1="118" x2="220" y2="365" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="660" y1="118" x2="660" y2="365" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="654" y1="148" x2="228" y2="148" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="235" y="130" width="410" height="17" rx="3" fill="#f8fafc"/>
+  <text x="440" y="143" text-anchor="middle" class="xs" style="fill:#0d9488;font-weight:600;">1. 设备插入，D+ 接 1.5kΩ 上拉电阻（识别为 Full-Speed 全速设备）</text>
+  <line x1="226" y1="180" x2="652" y2="180" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="235" y="162" width="410" height="17" rx="3" fill="#f8fafc"/>
+  <text x="440" y="175" text-anchor="middle" class="xs" style="fill:#2563eb;font-weight:600;">2. 主机发 Bus Reset 复位信号，设备进入默认地址 0</text>
+  <line x1="226" y1="212" x2="652" y2="212" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="235" y="194" width="410" height="17" rx="3" fill="#f8fafc"/>
+  <text x="440" y="207" text-anchor="middle" class="xs" style="fill:#2563eb;font-weight:600;">3. GET_DESCRIPTOR (Device)：向地址 0 询问「你是谁？VID/PID 与 EP0 包长」</text>
+  <line x1="654" y1="244" x2="228" y2="244" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="235" y="226" width="410" height="17" rx="3" fill="#f8fafc"/>
+  <text x="440" y="239" text-anchor="middle" class="xs" style="fill:#0d9488;font-weight:600;">4. 返回设备描述符（含厂商 ID、产品 ID、bMaxPacketSize0）</text>
+  <line x1="226" y1="276" x2="652" y2="276" stroke="#ea580c" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="235" y="258" width="410" height="17" rx="3" fill="#f8fafc"/>
+  <text x="440" y="271" text-anchor="middle" class="xs" style="fill:#ea580c;font-weight:600;">5. SET_ADDRESS (Addr=N)：给设备分配唯一总线地址（1~127）</text>
+  <line x1="226" y1="308" x2="652" y2="308" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="235" y="290" width="410" height="17" rx="3" fill="#f8fafc"/>
+  <text x="440" y="303" text-anchor="middle" class="xs" style="fill:#2563eb;font-weight:600;">6. GET_DESCRIPTOR (Configuration / String)：读取全部接口与端点信息</text>
+  <line x1="226" y1="340" x2="652" y2="340" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="235" y="322" width="410" height="17" rx="3" fill="#f8fafc"/>
+  <text x="440" y="335" text-anchor="middle" class="xs" style="fill:#16a34a;font-weight:600;">7. SET_CONFIGURATION (Cfg=1)：激活配置，OS 加载对应驱动（如 CDC/HID）</text>
+  <text x="28" y="378" class="xs">排坑提示：Windows 报「无法识别的 USB 设备(描述符请求失败)」90% 是第 1~4 步出问题（时钟不是精确 48MHz / D+上拉异常 / 描述符长度写错）。</text>
+</svg>

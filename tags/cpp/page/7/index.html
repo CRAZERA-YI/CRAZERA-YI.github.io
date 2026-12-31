@@ -115,6 +115,34 @@
   <div class="ms-post-table">
     
       
+<a class="ms-post-row has-excerpt" href="/reading/emc-4-22/">
+  <time class="ms-post-date" datetime="2026-11-18T10:00:00.000Z">2026-11-18</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---Effective Modern C++(四)：条款22 Pimpl 与特殊成员函数</span>
+    
+      <p class="ms-post-excerpt">条款22：用 Pimpl 惯用法时，在实现文件里定义特殊成员函数 一句话：Pimpl 用 std::unique_ptr 指向不完整类型时，析构、移动、拷贝这些特殊成员函数不能依赖编译器在头文件里隐式生成；要在…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">4 min</span>
+</a>
+
+    
+      
+<a class="ms-post-row has-excerpt" href="/reading/emc-4-21/">
+  <time class="ms-post-date" datetime="2026-11-16T10:00:00.000Z">2026-11-16</time>
+  <div class="ms-post-main">
+    <span class="ms-post-title">读书笔记---Effective Modern C++(四)：条款21 优先用 make 函数</span>
+    
+      <p class="ms-post-excerpt">条款21：优先用 std::make_unique 和 std::make_shared make 函数让你少写一遍类型、避免异常安全问题， make_shared 还能把对象和控制块放在一次内存分配里。只有在…</p>
+    
+  </div>
+  <span class="ms-post-cat">阅读</span>
+  <span class="ms-post-read">4 min</span>
+</a>
+
+    
+      
 <a class="ms-post-row has-excerpt" href="/reading/emc-4-20/">
   <time class="ms-post-date" datetime="2026-11-16T04:00:00.000Z">2026-11-16</time>
   <div class="ms-post-main">
@@ -226,34 +254,6 @@
 </a>
 
     
-      
-<a class="ms-post-row has-excerpt" href="/reading/emc-3-14/">
-  <time class="ms-post-date" datetime="2026-11-13T10:00:00.000Z">2026-11-13</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(三)：条款14 不抛异常就声明 noexcept</span>
-    
-      <p class="ms-post-excerpt">条款14：如果函数不会抛异常，就声明 noexcept noexcept 不只是“说明”，它是函数接口的一部分；调用方可以查询它，编译器也能据此生成更好的代码，移动操作和 swap 尤其受益。可以使得代码运行的…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">4 min</span>
-</a>
-
-    
-      
-<a class="ms-post-row has-excerpt" href="/reading/emc-3-13/">
-  <time class="ms-post-date" datetime="2026-11-13T04:00:00.000Z">2026-11-13</time>
-  <div class="ms-post-main">
-    <span class="ms-post-title">读书笔记---Effective Modern C++(三)：条款13 优先用 const_iterator</span>
-    
-      <p class="ms-post-excerpt">条款13：优先用 const_iterator，而不是 iterator 只读遍历就用 const_iterator 。C++98 里它又难创建又难使用，C++11 的 cbegin / cend 才让这件事真…</p>
-    
-  </div>
-  <span class="ms-post-cat">阅读</span>
-  <span class="ms-post-read">2 min</span>
-</a>
-
-    
   </div>
 
   
@@ -294,15 +294,15 @@
           
             <li><a href="/categories/reading/">阅读 (68)</a></li>
           
-            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+            <li><a href="/categories/network-programming/">网络编程 (14)</a></li>
           
-            <li><a href="/categories/network-programming/">网络编程 (13)</a></li>
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
           
             <li><a href="/categories/python/">python (13)</a></li>
           
-            <li><a href="/categories/qt/">Qt (7)</a></li>
+            <li><a href="/categories/qt/">Qt (8)</a></li>
           
-            <li><a href="/categories/jotting/">杂谈 (6)</a></li>
+            <li><a href="/categories/embedded/">嵌入式 (6)</a></li>
           
         </ul>
       </div>
@@ -352,7 +352,7 @@
       />
       <kbd class="search-esc">ESC</kbd>
     </div>
-    <div class="search-meta" id="search-meta">输入关键词即时检索全站 134 篇文章</div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 137 篇文章</div>
     <div class="search-results" id="search-results" role="listbox"></div>
   </div>
 </div>

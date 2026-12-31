@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qwt入门教程(七)：柱状图与多系列分组/堆叠柱图 - 陈某人的个人空间</title>
+<meta name="description" content="柱状图与多系列分组/堆叠柱图 引言 Qwt 的柱状图体系由抽象基类 QwtPlotAbstractBarChart 派生出两个核心图元： QwtPlotBarChart ：每个 X 刻度画一根柱子（单系列）； QwtPlotMultiBarChart ：每个 X 刻度画一组柱子，…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/qt/">Qt</a>
+          
+        </nav>
+
+        <h1 class="article-title">Qwt入门教程(七)：柱状图与多系列分组/堆叠柱图</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-31T04:00:00.000Z">2026-12-31</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.1k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 4 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/cpp/">#C++</a>
+            
+              <a class="ms-tag" href="/tags/Qwt/">#Qwt</a>
+            
+              <a class="ms-tag" href="/tags/Qt/">#Qt</a>
+            
+              <a class="ms-tag" href="/tags/readingnote/">#读书笔记</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9F%B1%E7%8A%B6%E5%9B%BE%E4%B8%8E%E5%A4%9A%E7%B3%BB%E5%88%97%E5%88%86%E7%BB%84-%E5%A0%86%E5%8F%A0%E6%9F%B1%E5%9B%BE"><span class="toc-text">柱状图与多系列分组&#x2F;堆叠柱图</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E8%A8%80"><span class="toc-text">引言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E6%9F%B1%E7%8A%B6%E5%9B%BE%E4%B8%8E%E5%9F%BA%E7%BA%BF%E8%AE%BE%E7%BD%AE"><span class="toc-text">1. 基础柱状图与基线设置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E6%9E%81%E7%AE%80%E5%8D%95%E7%B3%BB%E5%88%97%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">1.1 极简单系列柱状图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E4%BF%AE%E6%94%B9%E5%9F%BA%E7%BA%BF%EF%BC%88setBaseline%EF%BC%89"><span class="toc-text">1.2 修改基线（setBaseline）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%9F%B1%E5%AE%BD%E3%80%81%E9%97%B4%E8%B7%9D%E4%B8%8E%E4%B8%89%E5%A4%A7%E5%B8%83%E5%B1%80%E7%AD%96%E7%95%A5%EF%BC%88LayoutPolicy%EF%BC%89"><span class="toc-text">2. 柱宽、间距与三大布局策略（LayoutPolicy）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%9F%B1%E5%AD%90%E5%A4%96%E8%A7%82%EF%BC%88QwtColumnSymbol%EF%BC%89%E4%B8%8E%E8%B0%83%E8%89%B2%E6%9D%BF%E8%A7%92%E8%89%B2"><span class="toc-text">3. 柱子外观（QwtColumnSymbol）与调色板角色</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%88%86%E7%B1%BB%E6%96%87%E5%AD%97-X-%E8%BD%B4%EF%BC%9A%E5%8E%BB%E6%8E%89%E5%88%BB%E5%BA%A6%E7%BA%BF-%E6%B4%BE%E7%94%9F-QwtScaleDraw%EF%BC%88%E5%90%AB%E7%BC%A9%E6%94%BE-Bug-%E4%BF%AE%E5%A4%8D%EF%BC%89"><span class="toc-text">4. 分类文字 X 轴：去掉刻度线 + 派生 QwtScaleDraw（含缩放 Bug 修复）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%8A-X-%E8%BD%B4%E7%9A%84-0-1-2-%E6%9B%BF%E6%8D%A2%E6%88%90%E6%96%87%E5%AD%97%E6%A0%87%E7%AD%BE%EF%BC%88%E5%9F%8E%E5%B8%82%E5%90%8D-%E7%B1%BB%E5%90%8D%EF%BC%89"><span class="toc-text">把 X 轴的 0, 1, 2... 替换成文字标签（城市名&#x2F;类名）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E6%AF%8F%E6%A0%B9%E6%9F%B1%E5%AD%90%E7%8B%AC%E7%AB%8B%E9%85%8D%E8%89%B2-%E7%8B%AC%E7%AB%8B%E5%9B%BE%E4%BE%8B%E9%A1%B9%EF%BC%88%E5%B7%A5%E5%8E%82%E6%A8%A1%E5%BC%8F%E9%87%8D%E5%86%99%EF%BC%89"><span class="toc-text">5. 每根柱子独立配色 + 独立图例项（工厂模式重写）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E8%BF%9B%E9%98%B6%E5%8D%95%E6%9F%B1%E5%9C%BA%E6%99%AF%EF%BC%9A%E4%B8%8D%E7%AD%89%E8%B7%9D-X-%E5%9D%90%E6%A0%87-%E5%90%8C%E5%9B%BE%E5%A4%9A%E7%BB%84-QwtPlotBarChart"><span class="toc-text">6. 进阶单柱场景：不等距 X 坐标 &amp; 同图多组 QwtPlotBarChart</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%B8%A6%E7%A9%BA%E7%BC%BA%E6%88%96%E4%B8%8D%E7%AD%89%E8%B7%9D-X-%E5%9D%90%E6%A0%87%E7%9A%84%E6%9F%B1%E5%AD%90"><span class="toc-text">6.1 带空缺或不等距 X 坐标的柱子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E5%9C%A8%E5%90%8C%E4%B8%80%E4%B8%AA-QwtPlot-%E5%8F%A0%E5%8A%A0%E5%A4%9A%E4%B8%AA-QwtPlotBarChart"><span class="toc-text">6.2 在同一个 QwtPlot 叠加多个 QwtPlotBarChart</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E5%A4%9A%E7%B3%BB%E5%88%97%E5%88%86%E7%BB%84-%E5%A0%86%E5%8F%A0%E6%9F%B1%E7%8A%B6%E5%9B%BE%EF%BC%88QwtPlotMultiBarChart%EF%BC%89"><span class="toc-text">7. 多系列分组&#x2F;堆叠柱状图（QwtPlotMultiBarChart）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E7%AB%A0%E7%BB%93%E8%AE%BA"><span class="toc-text">本章结论</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="柱状图与多系列分组-堆叠柱图"><a href="#柱状图与多系列分组-堆叠柱图" class="headerlink" title="柱状图与多系列分组&#x2F;堆叠柱图"></a>柱状图与多系列分组&#x2F;堆叠柱图</h1><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p>Qwt 的柱状图体系由抽象基类 <strong><code>QwtPlotAbstractBarChart</code></strong> 派生出两个核心图元：</p>
+<ul>
+<li><strong><code>QwtPlotBarChart</code></strong>：每个 X 刻度画一根柱子（单系列）；</li>
+<li><strong><code>QwtPlotMultiBarChart</code></strong>：每个 X 刻度画一组柱子，支持<strong>并排分组（Grouped）<strong>或</strong>上下堆叠（Stacked）</strong>。</li>
+</ul>
+<p>这一章不只是讲柱状图 API，更是<strong>学习 Qwt 多态定制的绝佳范本</strong>——包括怎么重写 <code>QwtScaleDraw::label()</code> 把 X 轴数字换成文字分类（以及修掉放大时的重复标签 Bug），怎么重写 <code>specialSymbol()</code> 工厂函数给每根柱子单独配色。</p>
+<hr>
+<h2 id="1-基础柱状图与基线设置"><a href="#1-基础柱状图与基线设置" class="headerlink" title="1. 基础柱状图与基线设置"></a>1. 基础柱状图与基线设置</h2><h3 id="1-1-极简单系列柱状图"><a href="#1-1-极简单系列柱状图" class="headerlink" title="1.1 极简单系列柱状图"></a>1.1 极简单系列柱状图</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;qwt_plot_barchart.h&gt;</span></span></span><br><span class="line"></span><br><span class="line">QwtPlotBarChart *barChart = <span class="keyword">new</span> <span class="built_in">QwtPlotBarChart</span>();</span><br><span class="line">QVector&lt;<span class="type">double</span>&gt; y&#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">15</span>, <span class="number">14</span>, <span class="number">18</span>, <span class="number">12</span>&#125;;</span><br><span class="line">barChart-&gt;<span class="built_in">setSamples</span>(y);      <span class="comment">// 自动生成 X = 0, 1, 2, 3, 4, 5 的等距采样点</span></span><br><span class="line">barChart-&gt;<span class="built_in">attach</span>(&amp;plot);      <span class="comment">// Plot 接管所有权</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="1-2-修改基线（setBaseline）"><a href="#1-2-修改基线（setBaseline）" class="headerlink" title="1.2 修改基线（setBaseline）"></a>1.2 修改基线（<code>setBaseline</code>）</h3><p>柱子默认从 $y &#x3D; 0$ 长出；若想展示相对某基准值（例如 $y &#x3D; 15$）的正负偏差：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">barChart-&gt;<span class="built_in">setBaseline</span>(<span class="number">15</span>);    <span class="comment">// 大于 15 向上长，小于 15 向下长</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>注：原书 7.2 节正文笔误写作 <code>setBaseLine</code>，代码中为正确的 <strong><code>setBaseline</code></strong>（小写 <code>l</code>）。</p>
+</blockquote>
+<hr>
+<h2 id="2-柱宽、间距与三大布局策略（LayoutPolicy）"><a href="#2-柱宽、间距与三大布局策略（LayoutPolicy）" class="headerlink" title="2. 柱宽、间距与三大布局策略（LayoutPolicy）"></a>2. 柱宽、间距与三大布局策略（LayoutPolicy）</h2><p>控制柱状图排版的四个核心函数：</p>
+<ul>
+<li><code>setMargin(pixels)</code>：最左&#x2F;最右柱子到画布边缘的像素留白；</li>
+<li><code>setSpacing(pixels)</code>：相邻柱子间的像素间距；</li>
+<li><code>setLayoutPolicy(policy)</code> + <code>setLayoutHint(hint)</code>：决定柱子宽度在窗口缩放或图表放大时如何变化。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">布局策略（<code>QwtPlotAbstractBarChart::</code>）</th>
+<th align="left"><code>setLayoutHint(v)</code> 的含义</th>
+<th align="left">放大图表时的行为</th>
+<th align="left">适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>AutoAdjustSamples</code></strong>（默认）</td>
+<td align="left">柱子<strong>最小像素宽度</strong>（防缩小时消失）</td>
+<td align="left">柱子+间距+边距始终撑满画布</td>
+<td align="left">无论缩放到多大都要保持固定像素间距</td>
+</tr>
+<tr>
+<td align="left"><strong><code>ScaleSamplesToAxes</code></strong>（<strong>强烈推荐</strong>）</td>
+<td align="left">柱宽占 <strong>X 轴数据刻度单位</strong>的比例（如 <code>0.8</code>）</td>
+<td align="left">柱宽随 X 轴缩放同比变宽&#x2F;变窄，完全符合直觉</td>
+<td align="left"><strong>绝大多数常规与不等距柱状图</strong></td>
+</tr>
+<tr>
+<td align="left"><strong><code>ScaleSampleToCanvas</code></strong></td>
+<td align="left">柱宽占<strong>画布总宽度的百分比</strong>（如 <code>0.1</code> &#x3D; 10%）</td>
+<td align="left">放大时柱宽不变，仅随窗口尺寸变化</td>
+<td align="left">仅希望柱宽按窗口百分比固定</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>推荐默认模板</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">barChart-&gt;<span class="built_in">setLayoutPolicy</span>(QwtPlotAbstractBarChart::ScaleSamplesToAxes);</span><br><span class="line">barChart-&gt;<span class="built_in">setLayoutHint</span>(<span class="number">0.8</span>);  <span class="comment">// 每根柱子宽 0.8 个 X 刻度单位（左右各留 0.1 间隙）</span></span><br><span class="line">barChart-&gt;<span class="built_in">setMargin</span>(<span class="number">10</span>);       <span class="comment">// 左右边缘留 10 像素</span></span><br></pre></td></tr></table></figure>
+<p><strong>注意</strong>：在 <code>ScaleSamplesToAxes</code> 模式下，柱子间隙完全由 <code>layoutHint</code> 决定（例如设为 <code>1.0</code> 柱子就会紧挨在一起），<code>setSpacing()</code> 不起作用，但 <code>setMargin()</code> 依然有效。</p>
+</blockquote>
+<hr>
+<h2 id="3-柱子外观（QwtColumnSymbol）与调色板角色"><a href="#3-柱子外观（QwtColumnSymbol）与调色板角色" class="headerlink" title="3. 柱子外观（QwtColumnSymbol）与调色板角色"></a>3. 柱子外观（<code>QwtColumnSymbol</code>）与调色板角色</h2><p>柱子由 <strong><code>QwtColumnSymbol</code></strong> 绘制，支持 3 种边框风格：<code>Raised</code>（立体凸起）、<code>Plain</code>（平面边框）、<code>NoFrame</code>（无边框）。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;qwt_column_symbol.h&gt;</span></span></span><br><span class="line"></span><br><span class="line">QwtColumnSymbol *symbol = <span class="keyword">new</span> <span class="built_in">QwtColumnSymbol</span>(QwtColumnSymbol::Box);</span><br><span class="line">symbol-&gt;<span class="built_in">setFrameStyle</span>(QwtColumnSymbol::Plain);</span><br><span class="line">symbol-&gt;<span class="built_in">setLineWidth</span>(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 用单一颜色构造 QPalette 时，Qt 会自动推导 Window / Light / Dark 三个角色：</span></span><br><span class="line"><span class="comment">// - QPalette::Window -&gt; 柱体填充色</span></span><br><span class="line"><span class="comment">// - QPalette::Dark   -&gt; Plain 模式下的边框色（以及 Raised 的暗边）</span></span><br><span class="line"><span class="comment">// - QPalette::Light  -&gt; Raised 模式的亮边</span></span><br><span class="line"><span class="function">QPalette <span class="title">palette</span><span class="params">(QColor(<span class="number">0xc1e311</span>))</span></span>;</span><br><span class="line">palette.<span class="built_in">setBrush</span>(QPalette::Dark, Qt::black); <span class="comment">// 单独把边框改成纯黑色</span></span><br><span class="line">symbol-&gt;<span class="built_in">setPalette</span>(palette);</span><br><span class="line"></span><br><span class="line">barChart-&gt;<span class="built_in">setSymbol</span>(symbol);                 <span class="comment">// BarChart 接管所有权</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="4-分类文字-X-轴：去掉刻度线-派生-QwtScaleDraw（含缩放-Bug-修复）"><a href="#4-分类文字-X-轴：去掉刻度线-派生-QwtScaleDraw（含缩放-Bug-修复）" class="headerlink" title="4. 分类文字 X 轴：去掉刻度线 + 派生 QwtScaleDraw（含缩放 Bug 修复）"></a>4. 分类文字 X 轴：去掉刻度线 + 派生 <code>QwtScaleDraw</code>（含缩放 Bug 修复）</h2><p>柱状图的 X 轴通常不需要主轴线（Backbone）和小刻度齿（Ticks），而且希望 Y 轴别死贴在 $x &#x3D; 0$（否则 Y 轴会切穿第 0 根柱子）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;qwt_scale_draw.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;qwt_plot_layout.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 1. 隐藏 X 轴主干线和刻度齿</span></span><br><span class="line">QwtScaleDraw *sd = plot.<span class="built_in">axisScaleDraw</span>(QwtPlot::xBottom);</span><br><span class="line">sd-&gt;<span class="built_in">enableComponent</span>(QwtScaleDraw::Backbone, <span class="literal">false</span>);</span><br><span class="line">sd-&gt;<span class="built_in">enableComponent</span>(QwtScaleDraw::Ticks, <span class="literal">false</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 留出合理边距，并且取消 Y 轴强行对齐画布左边缘</span></span><br><span class="line">barChart-&gt;<span class="built_in">setMargin</span>(<span class="number">20</span>);</span><br><span class="line">plot.<span class="built_in">plotLayout</span>()-&gt;<span class="built_in">setCanvasMargin</span>(<span class="number">10</span>);</span><br><span class="line">plot.<span class="built_in">plotLayout</span>()-&gt;<span class="built_in">setAlignCanvasToScale</span>(QwtPlot::yLeft, <span class="literal">false</span>);</span><br><span class="line">plot.<span class="built_in">updateCanvasMargins</span>();</span><br></pre></td></tr></table></figure>
+
+<h3 id="把-X-轴的-0-1-2-替换成文字标签（城市名-类名）"><a href="#把-X-轴的-0-1-2-替换成文字标签（城市名-类名）" class="headerlink" title="把 X 轴的 0, 1, 2... 替换成文字标签（城市名&#x2F;类名）"></a>把 X 轴的 <code>0, 1, 2...</code> 替换成文字标签（城市名&#x2F;类名）</h3><p>派生 <strong><code>QwtScaleDraw</code></strong> 并重写虚函数 <strong><code>label(double value)</code></strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">CategoryScaleDraw</span> : <span class="keyword">public</span> QwtScaleDraw &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">CategoryScaleDraw</span><span class="params">(<span class="type">const</span> QStringList &amp;labels)</span> : m_labels(labels) &#123;</span></span><br><span class="line">        <span class="built_in">enableComponent</span>(QwtScaleDraw::Ticks, <span class="literal">false</span>);</span><br><span class="line">        <span class="built_in">enableComponent</span>(QwtScaleDraw::Backbone, <span class="literal">false</span>);</span><br><span class="line">        <span class="built_in">setLabelAlignment</span>(Qt::AlignHCenter | Qt::AlignVCenter);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">QwtText <span class="title">label</span><span class="params">(<span class="type">double</span> value)</span> <span class="type">const</span> <span class="keyword">override</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> index = <span class="built_in">qRound</span>(value);</span><br><span class="line">        <span class="comment">// ⚠️ 关键防呆：必须判断 qAbs(index - value) &lt; 1e-6！</span></span><br><span class="line">        <span class="comment">// 否则用户用 Zoomer 放大后，X 轴会出现 2.5、3.5 这样的小数刻度，</span></span><br><span class="line">        <span class="comment">// 仅靠 qRound(2.5)==3 会导致同一个城市名在轴上重复出现两次！</span></span><br><span class="line">        <span class="keyword">if</span> (index &gt;= <span class="number">0</span> &amp;&amp; index &lt; m_labels.<span class="built_in">size</span>() &amp;&amp; <span class="built_in">qAbs</span>(index - value) &lt; <span class="number">1e-6</span>)</span><br><span class="line">            <span class="keyword">return</span> m_labels[index];</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">QwtText</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    QStringList m_labels;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 挂到 X 轴上（Plot 接管所有权）</span></span><br><span class="line"><span class="keyword">auto</span> *scaleDraw = <span class="keyword">new</span> <span class="built_in">CategoryScaleDraw</span>(</span><br><span class="line">    &#123;<span class="string">&quot;Dresden&quot;</span>, <span class="string">&quot;Berlin&quot;</span>, <span class="string">&quot;Leipzig&quot;</span>, <span class="string">&quot;Hamburg&quot;</span>, <span class="string">&quot;Wolgast&quot;</span>, <span class="string">&quot;Saalfeld&quot;</span>&#125;);</span><br><span class="line">plot.<span class="built_in">setAxisScaleDraw</span>(QwtPlot::xBottom, scaleDraw);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-每根柱子独立配色-独立图例项（工厂模式重写）"><a href="#5-每根柱子独立配色-独立图例项（工厂模式重写）" class="headerlink" title="5. 每根柱子独立配色 + 独立图例项（工厂模式重写）"></a>5. 每根柱子独立配色 + 独立图例项（工厂模式重写）</h2><p>如果想让每根柱子颜色不同、而且在图例里分别列出每根柱子的名字，需要派生 <strong><code>QwtPlotBarChart</code></strong> 重写两个虚函数：<strong><code>specialSymbol()</code></strong> 和 <strong><code>barTitle()</code></strong>。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MultiColorBarChart</span> : <span class="keyword">public</span> QwtPlotBarChart &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">MultiColorBarChart</span>() &#123;</span><br><span class="line">        <span class="built_in">setLayoutPolicy</span>(QwtPlotBarChart::ScaleSamplesToAxes);</span><br><span class="line">        <span class="built_in">setLayoutHint</span>(<span class="number">0.8</span>);</span><br><span class="line">        <span class="comment">// 切换图例模式为“每根柱子单独一条图例”（默认是整张柱图共占一条）</span></span><br><span class="line">        <span class="built_in">setLegendMode</span>(QwtPlotBarChart::LegendBarTitles);</span><br><span class="line">        <span class="built_in">setLegendIconSize</span>(<span class="built_in">QSize</span>(<span class="number">10</span>, <span class="number">14</span>));</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">QwtColumnSymbol* <span class="title">specialSymbol</span><span class="params">(<span class="type">int</span> sampleIndex, <span class="type">const</span> QPointF&amp;)</span> <span class="type">const</span> <span class="keyword">override</span> </span>&#123;</span><br><span class="line">        <span class="comment">// ⚠️ 工厂方法所有权铁律：</span></span><br><span class="line">        <span class="comment">// 每次调用都必须 new 一个全新的 QwtColumnSymbol 返回！</span></span><br><span class="line">        <span class="comment">// 调用方画完这根柱子后会立刻自动 delete 它，绝对不要返回成员变量指针或自己 delete！</span></span><br><span class="line">        <span class="comment">// （如果某根柱子只想用默认样式，返回 nullptr 即可）</span></span><br><span class="line">        <span class="keyword">auto</span> *symbol = <span class="keyword">new</span> <span class="built_in">QwtColumnSymbol</span>(QwtColumnSymbol::Box);</span><br><span class="line">        symbol-&gt;<span class="built_in">setLineWidth</span>(<span class="number">2</span>);</span><br><span class="line">        symbol-&gt;<span class="built_in">setFrameStyle</span>(QwtColumnSymbol::Raised);</span><br><span class="line"></span><br><span class="line">        <span class="function">QColor <span class="title">c</span><span class="params">(Qt::white)</span></span>;</span><br><span class="line">        <span class="keyword">if</span> (sampleIndex &gt;= <span class="number">0</span> &amp;&amp; sampleIndex &lt; m_colors.<span class="built_in">size</span>())</span><br><span class="line">            c = m_colors[sampleIndex];</span><br><span class="line">        symbol-&gt;<span class="built_in">setPalette</span>(c);</span><br><span class="line">        <span class="keyword">return</span> symbol;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">QwtText <span class="title">barTitle</span><span class="params">(<span class="type">int</span> sampleIndex)</span> <span class="type">const</span> <span class="keyword">override</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (sampleIndex &gt;= <span class="number">0</span> &amp;&amp; sampleIndex &lt; m_titles.<span class="built_in">size</span>())</span><br><span class="line">            <span class="keyword">return</span> m_titles[sampleIndex];</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">QwtText</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    QStringList m_titles;</span><br><span class="line">    QList&lt;QColor&gt; m_colors;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>配合右侧图例时，还可以直接隐藏 X 轴（颜色+图例本身就完成了分类标识）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">plot.<span class="built_in">setAxisVisible</span>(QwtPlot::xBottom, <span class="literal">false</span>);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="6-进阶单柱场景：不等距-X-坐标-同图多组-QwtPlotBarChart"><a href="#6-进阶单柱场景：不等距-X-坐标-同图多组-QwtPlotBarChart" class="headerlink" title="6. 进阶单柱场景：不等距 X 坐标 &amp; 同图多组 QwtPlotBarChart"></a>6. 进阶单柱场景：不等距 X 坐标 &amp; 同图多组 <code>QwtPlotBarChart</code></h2><h3 id="6-1-带空缺或不等距-X-坐标的柱子"><a href="#6-1-带空缺或不等距-X-坐标的柱子" class="headerlink" title="6.1 带空缺或不等距 X 坐标的柱子"></a>6.1 带空缺或不等距 X 坐标的柱子</h3><p>不要传 <code>QVector&lt;double&gt;</code>，而是用 <code>QwtArraySeriesData&lt;QPointF&gt;</code> 显式指定每根柱子的 <code>(x, y)</code>，并且<strong>务必切换为 <code>ScaleSamplesToAxes</code></strong>（默认的 <code>AutoAdjustSamples</code> 会导致不等距柱子严重重叠）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> *series = <span class="keyword">new</span> <span class="built_in">QwtArraySeriesData</span>&lt;QPointF&gt;();</span><br><span class="line">series-&gt;<span class="built_in">setSamples</span>(&#123; <span class="built_in">QPointF</span>(<span class="number">1</span>, <span class="number">5</span>), <span class="built_in">QPointF</span>(<span class="number">3</span>, <span class="number">10</span>), <span class="built_in">QPointF</span>(<span class="number">4</span>, <span class="number">4</span>) &#125;);</span><br><span class="line">barChart-&gt;<span class="built_in">setSamples</span>(series); <span class="comment">// BarChart 接管 series 所有权</span></span><br><span class="line">barChart-&gt;<span class="built_in">setLayoutPolicy</span>(QwtPlotBarChart::ScaleSamplesToAxes);</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-2-在同一个-QwtPlot-叠加多个-QwtPlotBarChart"><a href="#6-2-在同一个-QwtPlot-叠加多个-QwtPlotBarChart" class="headerlink" title="6.2 在同一个 QwtPlot 叠加多个 QwtPlotBarChart"></a>6.2 在同一个 <code>QwtPlot</code> 叠加多个 <code>QwtPlotBarChart</code></h3><p>直接 <code>attach</code> 多个 <code>QwtPlotBarChart</code> 对象即可独立绘制（例如一个橙色对象画正值柱、一个蓝色对象画负值柱），叠放顺序同样用 <code>setZ()</code> 控制。</p>
+<hr>
+<h2 id="7-多系列分组-堆叠柱状图（QwtPlotMultiBarChart）"><a href="#7-多系列分组-堆叠柱状图（QwtPlotMultiBarChart）" class="headerlink" title="7. 多系列分组&#x2F;堆叠柱状图（QwtPlotMultiBarChart）"></a>7. 多系列分组&#x2F;堆叠柱状图（<code>QwtPlotMultiBarChart</code>）</h2><p>当数据是三维表格（例如：4 个城市 × 3 个年份的销量）时，使用 <strong><code>QwtPlotMultiBarChart</code></strong>。</p>
+<p>数据结构约定：<strong>外层 <code>QVector</code> 代表各个分组（X 位置），内层 <code>QVector</code> 代表该分组内的多根柱子（系列）</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;qwt_plot_multi_barchart.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 4 个城市（分组），每个城市 3 个年份（2021, 2022, 2023）</span></span><br><span class="line">QVector&lt;QVector&lt;<span class="type">double</span>&gt;&gt; samples;</span><br><span class="line">samples &lt;&lt; QVector&lt;<span class="type">double</span>&gt;&#123;<span class="number">10</span>, <span class="number">15</span>, <span class="number">12</span>&#125;; <span class="comment">// Dresden</span></span><br><span class="line">samples &lt;&lt; QVector&lt;<span class="type">double</span>&gt;&#123;<span class="number">20</span>, <span class="number">18</span>, <span class="number">22</span>&#125;; <span class="comment">// Berlin</span></span><br><span class="line">samples &lt;&lt; QVector&lt;<span class="type">double</span>&gt;&#123; <span class="number">5</span>, <span class="number">13</span>,  <span class="number">7</span>&#125;; <span class="comment">// Leipzig</span></span><br><span class="line">samples &lt;&lt; QVector&lt;<span class="type">double</span>&gt;&#123; <span class="number">4</span>, <span class="number">16</span>, <span class="number">19</span>&#125;; <span class="comment">// Hamburg</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">auto</span> *barChart = <span class="keyword">new</span> <span class="built_in">QwtPlotMultiBarChart</span>();</span><br><span class="line"><span class="comment">// Grouped = 并排分组柱；Stacked = 上下堆叠柱（注意：堆叠模式要求数据全为正值或全为负值）</span></span><br><span class="line">barChart-&gt;<span class="built_in">setStyle</span>(QwtPlotMultiBarChart::Grouped);</span><br><span class="line">barChart-&gt;<span class="built_in">setSamples</span>(samples);</span><br><span class="line"></span><br><span class="line"><span class="type">const</span> QColor colors[] = &#123; <span class="built_in">QColor</span>(<span class="number">0x5b9bd5</span>), <span class="built_in">QColor</span>(<span class="number">0x70ad47</span>), <span class="built_in">QColor</span>(<span class="number">0xed7d31</span>) &#125;;</span><br><span class="line"><span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">3</span>; ++i) &#123;</span><br><span class="line">    <span class="keyword">auto</span> *sym = <span class="keyword">new</span> <span class="built_in">QwtColumnSymbol</span>(QwtColumnSymbol::Box);</span><br><span class="line">    sym-&gt;<span class="built_in">setFrameStyle</span>(QwtColumnSymbol::Plain); <span class="comment">// 提示：Stacked 模式下 Plain 会出现双分隔线，改用 NoFrame 或 Raised 更美观！</span></span><br><span class="line">    sym-&gt;<span class="built_in">setLineWidth</span>(<span class="number">1</span>);</span><br><span class="line">    <span class="function">QPalette <span class="title">pal</span><span class="params">(colors[i].lighter(<span class="number">130</span>))</span></span>;</span><br><span class="line">    pal.<span class="built_in">setBrush</span>(QPalette::Dark, colors[i].<span class="built_in">darker</span>(<span class="number">140</span>));</span><br><span class="line">    sym-&gt;<span class="built_in">setPalette</span>(pal);</span><br><span class="line">    barChart-&gt;<span class="built_in">setSymbol</span>(i, sym);                <span class="comment">// 按系列索引 i 设置符号（接管所有权）</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 为每个系列设置图例标题</span></span><br><span class="line">barChart-&gt;<span class="built_in">setBarTitles</span>(&#123; <span class="built_in">QwtText</span>(<span class="string">&quot;2021&quot;</span>), <span class="built_in">QwtText</span>(<span class="string">&quot;2022&quot;</span>), <span class="built_in">QwtText</span>(<span class="string">&quot;2023&quot;</span>) &#125;);</span><br><span class="line">barChart-&gt;<span class="built_in">setLegendIconSize</span>(<span class="built_in">QSize</span>(<span class="number">10</span>, <span class="number">14</span>));</span><br><span class="line">barChart-&gt;<span class="built_in">attach</span>(&amp;plot);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 配合自定义城市标签 X 轴，把 X 范围设为 [-0.5, 3.5] 让 4 组居中对齐</span></span><br><span class="line">plot.<span class="built_in">setAxisScaleDraw</span>(QwtPlot::xBottom,</span><br><span class="line">    <span class="keyword">new</span> <span class="built_in">CategoryScaleDraw</span>(&#123;<span class="string">&quot;Dresden&quot;</span>, <span class="string">&quot;Berlin&quot;</span>, <span class="string">&quot;Leipzig&quot;</span>, <span class="string">&quot;Hamburg&quot;</span>&#125;));</span><br><span class="line">plot.<span class="built_in">setAxisScale</span>(QwtPlot::xBottom, <span class="number">-0.5</span>, <span class="number">3.5</span>);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="本章结论"><a href="#本章结论" class="headerlink" title="本章结论"></a>本章结论</h2><ul>
+<li>单柱用 <code>QwtPlotBarChart</code>，多系列分组&#x2F;堆叠用 <code>QwtPlotMultiBarChart</code>；绝大多数情况下推荐把布局策略设为 <strong><code>ScaleSamplesToAxes</code></strong>（<code>layoutHint</code> 设 0.7~0.8）。</li>
+<li>柱体风格由 <code>QwtColumnSymbol</code> 控制，<code>QPalette::Window</code> 控填充、<code>QPalette::Dark</code> 控边框；堆叠柱状图优先用 <code>NoFrame</code> 或 <code>Raised</code> 避免相邻柱之间出现双倍黑边。</li>
+<li>文字分类 X 轴靠重写 <strong><code>QwtScaleDraw::label()</code></strong> 实现，务必加上 <strong><code>qAbs(index - value) &lt; 1e-6</code></strong> 过滤掉放大后产生的小数刻度，否则标签会重复。</li>
+<li>单系列多色柱靠重写 <strong><code>QwtPlotBarChart::specialSymbol()</code></strong> 实现，牢记它是<strong>工厂方法</strong>——每次必须 <code>new</code> 新对象返回，由 Qwt 画完自动释放。</li>
+</ul>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/network/tcp-async_server-13/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十三)</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/embedded/protocol-can/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">嵌入式通信协议学习笔记(四)——CAN与CANFD总线实战</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · Qt</h2>
+            <a class="ms-link-chevron" href="/categories/qt/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/qt/qwt-06/">
+                <time class="ms-post-date" datetime="2026-12-25T10:00:00.000Z">2026-12-25</time>
+                <span class="ms-post-title">Qwt入门教程(六)：区间曲线与堆叠面积图</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/qt/qwt-05/">
+                <time class="ms-post-date" datetime="2026-12-25T04:00:00.000Z">2026-12-25</time>
+                <span class="ms-post-title">Qwt入门教程(五)---曲线图进阶（大数据性能优化与曲线拟合）</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/qt/qwt-04/">
+                <time class="ms-post-date" datetime="2026-12-02T04:00:00.000Z">2026-12-02</time>
+                <span class="ms-post-title">Qwt入门教程(四)---曲线图基础（数据、样式、符号与填充）</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/qt/qwt-03/">
+                <time class="ms-post-date" datetime="2026-12-01T04:00:00.000Z">2026-12-01</time>
+                <span class="ms-post-title">Qwt入门教程(三)---QwtPlot 核心架构与底层机制</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9F%B1%E7%8A%B6%E5%9B%BE%E4%B8%8E%E5%A4%9A%E7%B3%BB%E5%88%97%E5%88%86%E7%BB%84-%E5%A0%86%E5%8F%A0%E6%9F%B1%E5%9B%BE"><span class="toc-text">柱状图与多系列分组&#x2F;堆叠柱图</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E8%A8%80"><span class="toc-text">引言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E6%9F%B1%E7%8A%B6%E5%9B%BE%E4%B8%8E%E5%9F%BA%E7%BA%BF%E8%AE%BE%E7%BD%AE"><span class="toc-text">1. 基础柱状图与基线设置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E6%9E%81%E7%AE%80%E5%8D%95%E7%B3%BB%E5%88%97%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">1.1 极简单系列柱状图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E4%BF%AE%E6%94%B9%E5%9F%BA%E7%BA%BF%EF%BC%88setBaseline%EF%BC%89"><span class="toc-text">1.2 修改基线（setBaseline）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%9F%B1%E5%AE%BD%E3%80%81%E9%97%B4%E8%B7%9D%E4%B8%8E%E4%B8%89%E5%A4%A7%E5%B8%83%E5%B1%80%E7%AD%96%E7%95%A5%EF%BC%88LayoutPolicy%EF%BC%89"><span class="toc-text">2. 柱宽、间距与三大布局策略（LayoutPolicy）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%9F%B1%E5%AD%90%E5%A4%96%E8%A7%82%EF%BC%88QwtColumnSymbol%EF%BC%89%E4%B8%8E%E8%B0%83%E8%89%B2%E6%9D%BF%E8%A7%92%E8%89%B2"><span class="toc-text">3. 柱子外观（QwtColumnSymbol）与调色板角色</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%88%86%E7%B1%BB%E6%96%87%E5%AD%97-X-%E8%BD%B4%EF%BC%9A%E5%8E%BB%E6%8E%89%E5%88%BB%E5%BA%A6%E7%BA%BF-%E6%B4%BE%E7%94%9F-QwtScaleDraw%EF%BC%88%E5%90%AB%E7%BC%A9%E6%94%BE-Bug-%E4%BF%AE%E5%A4%8D%EF%BC%89"><span class="toc-text">4. 分类文字 X 轴：去掉刻度线 + 派生 QwtScaleDraw（含缩放 Bug 修复）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%8A-X-%E8%BD%B4%E7%9A%84-0-1-2-%E6%9B%BF%E6%8D%A2%E6%88%90%E6%96%87%E5%AD%97%E6%A0%87%E7%AD%BE%EF%BC%88%E5%9F%8E%E5%B8%82%E5%90%8D-%E7%B1%BB%E5%90%8D%EF%BC%89"><span class="toc-text">把 X 轴的 0, 1, 2... 替换成文字标签（城市名&#x2F;类名）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E6%AF%8F%E6%A0%B9%E6%9F%B1%E5%AD%90%E7%8B%AC%E7%AB%8B%E9%85%8D%E8%89%B2-%E7%8B%AC%E7%AB%8B%E5%9B%BE%E4%BE%8B%E9%A1%B9%EF%BC%88%E5%B7%A5%E5%8E%82%E6%A8%A1%E5%BC%8F%E9%87%8D%E5%86%99%EF%BC%89"><span class="toc-text">5. 每根柱子独立配色 + 独立图例项（工厂模式重写）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E8%BF%9B%E9%98%B6%E5%8D%95%E6%9F%B1%E5%9C%BA%E6%99%AF%EF%BC%9A%E4%B8%8D%E7%AD%89%E8%B7%9D-X-%E5%9D%90%E6%A0%87-%E5%90%8C%E5%9B%BE%E5%A4%9A%E7%BB%84-QwtPlotBarChart"><span class="toc-text">6. 进阶单柱场景：不等距 X 坐标 &amp; 同图多组 QwtPlotBarChart</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%B8%A6%E7%A9%BA%E7%BC%BA%E6%88%96%E4%B8%8D%E7%AD%89%E8%B7%9D-X-%E5%9D%90%E6%A0%87%E7%9A%84%E6%9F%B1%E5%AD%90"><span class="toc-text">6.1 带空缺或不等距 X 坐标的柱子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E5%9C%A8%E5%90%8C%E4%B8%80%E4%B8%AA-QwtPlot-%E5%8F%A0%E5%8A%A0%E5%A4%9A%E4%B8%AA-QwtPlotBarChart"><span class="toc-text">6.2 在同一个 QwtPlot 叠加多个 QwtPlotBarChart</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E5%A4%9A%E7%B3%BB%E5%88%97%E5%88%86%E7%BB%84-%E5%A0%86%E5%8F%A0%E6%9F%B1%E7%8A%B6%E5%9B%BE%EF%BC%88QwtPlotMultiBarChart%EF%BC%89"><span class="toc-text">7. 多系列分组&#x2F;堆叠柱状图（QwtPlotMultiBarChart）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E7%AB%A0%E7%BB%93%E8%AE%BA"><span class="toc-text">本章结论</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (14)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (8)</a></li>
+          
+            <li><a href="/categories/embedded/">嵌入式 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 137 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>

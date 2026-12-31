@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>如何用Boost.Asio库写一个自己的TCP异步服务器(十三) - 陈某人的个人空间</title>
+<meta name="description" content="替换弃用Json::Reader并补齐字段校验与异常隔离 上一篇把字节序换成了 Boost 官方的 Boost.Endian ,接着往下查 LogicSystem.cpp ,发现里面的 JSON 解析和异常处理其实藏着一个挺致命的问题——只要客户端故意发一条带坑的 JSON 过来…" />
+<meta name="author" content="crazera" />
+<meta name="color-scheme" content="light dark" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('editorial-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var scheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', scheme);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.dataset.currentColorScheme = scheme;
+      });
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css" />
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if (window.renderMathInElement) { renderMathInElement(document.querySelector('.article-body') || document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], ignoredTags: ['script','noscript','style','textarea','pre','code'], throwOnError: false }); }"></script>
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body class="is-post" data-current-color-scheme="light">
+  
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  
+
+  
+<header class="ms-header " id="site-header">
+  <div class="ms-header-inner">
+    <a class="ms-brand" href="/">
+      <svg class="ms-brand-grid" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" fill="currentColor"/>
+        <rect x="11" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="1" y="11" width="8" height="8" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="11" y="11" width="8" height="8" fill="var(--ms-blue)"/>
+      </svg>
+      <span>陈某人的个人空间</span>
+    </a>
+
+    <nav class="ms-nav" aria-label="主导航">
+      
+        <a class="ms-nav-link " href="/">首页</a>
+      
+        <a class="ms-nav-link " href="/categories/">主题分区</a>
+      
+        <a class="ms-nav-link " href="/archives/">归档</a>
+      
+        <a class="ms-nav-link " href="/tags/">标签</a>
+      
+      
+        <a class="ms-nav-link " href="/2026/10/20/aboutme/">关于</a>
+      
+    </nav>
+
+    <div class="ms-header-actions">
+      
+        <button class="ms-action-btn" id="search-trigger" type="button" aria-label="搜索">
+          <span class="ms-action-label">搜索</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      
+
+      <button class="ms-action-btn" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button class="ms-action-btn ms-mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="菜单" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="7" y2="7"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ms-mobile-nav" id="mobile-nav" hidden>
+    
+      <a class="ms-mobile-link" href="/">首页</a>
+    
+      <a class="ms-mobile-link" href="/categories/">主题分区</a>
+    
+      <a class="ms-mobile-link" href="/archives/">归档</a>
+    
+      <a class="ms-mobile-link" href="/tags/">标签</a>
+    
+    
+      <a class="ms-mobile-link" href="/2026/10/20/aboutme/">关于</a>
+    
+  </div>
+</header>
+
+
+  <main class="site-main" id="main-content">
+    
+
+<div class="ms-container ms-article-container">
+  <div class="article-layout has-toc">
+    <article class="article-main">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          
+            <span class="crumb-sep">/</span>
+            <a href="/categories/network-programming/">网络编程</a>
+          
+        </nav>
+
+        <h1 class="article-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十三)</h1>
+
+        <div class="article-meta">
+          <time datetime="2026-12-31T04:00:00.000Z">2026-12-31</time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>1.0k 字</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>约 3 分钟阅读</span>
+        </div>
+
+        
+          <div class="article-tags">
+            
+              <a class="ms-tag" href="/tags/cpp/">#C++</a>
+            
+              <a class="ms-tag" href="/tags/Boost/">#Boost</a>
+            
+              <a class="ms-tag" href="/tags/Asio/">#Asio</a>
+            
+              <a class="ms-tag" href="/tags/jsoncpp/">#jsoncpp</a>
+            
+              <a class="ms-tag" href="/tags/%E6%9C%8D%E5%8A%A1%E5%99%A8/">#服务器</a>
+            
+              <a class="ms-tag" href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/">#网络编程</a>
+            
+          </div>
+        
+      </header>
+
+      
+        <details class="mobile-toc">
+          <summary>文章目录</summary>
+          <div class="mobile-toc-body"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9B%BF%E6%8D%A2%E5%BC%83%E7%94%A8Json-Reader%E5%B9%B6%E8%A1%A5%E9%BD%90%E5%AD%97%E6%AE%B5%E6%A0%A1%E9%AA%8C%E4%B8%8E%E5%BC%82%E5%B8%B8%E9%9A%94%E7%A6%BB"><span class="toc-text">替换弃用Json::Reader并补齐字段校验与异常隔离</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E6%9D%A5%E5%86%99%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%A2%AB%E4%B8%80%E5%8C%85%E6%89%93%E6%8C%82"><span class="toc-text">原来写法为什么会被一包打挂</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E6%94%B9"><span class="toc-text">怎么改</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E5%85%B3%E9%94%AE%E4%BB%A3%E7%A0%81"><span class="toc-text">修改后的关键代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-%E7%BB%84%E2%80%9C%E6%AF%92%E8%8D%AF-JSON%E2%80%9D%E5%AD%98%E6%B4%BB%E6%B5%8B%E8%AF%95"><span class="toc-text">12 组“毒药 JSON”存活测试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li></ol></div>
+        </details>
+      
+
+      <div class="article-body prose" id="article-body">
+        <h1 id="替换弃用Json-Reader并补齐字段校验与异常隔离"><a href="#替换弃用Json-Reader并补齐字段校验与异常隔离" class="headerlink" title="替换弃用Json::Reader并补齐字段校验与异常隔离"></a>替换弃用Json::Reader并补齐字段校验与异常隔离</h1><p>上一篇把字节序换成了 Boost 官方的 <code>Boost.Endian</code>,接着往下查 <code>LogicSystem.cpp</code>,发现里面的 JSON 解析和异常处理其实藏着一个挺致命的问题——只要客户端故意发一条带坑的 JSON 过来,甚至不需要什么高深攻击手段,一包就能把整个服务器进程直接打挂.这篇就来把这块补牢.</p>
+<h2 id="原来写法为什么会被一包打挂"><a href="#原来写法为什么会被一包打挂" class="headerlink" title="原来写法为什么会被一包打挂"></a>原来写法为什么会被一包打挂</h2><p>回头看之前写的 <code>HelloWordCallBack</code>:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Json::Reader reader;</span><br><span class="line">Json::Value root;</span><br><span class="line"><span class="keyword">if</span> (!reader.<span class="built_in">parse</span>(msg_data, root)) &#123;</span><br><span class="line">    <span class="keyword">return</span>;</span><br><span class="line">&#125;</span><br><span class="line">std::cout &lt;&lt; <span class="string">&quot;收到的消息ID为 : &quot;</span> &lt;&lt; root[<span class="string">&quot;id&quot;</span>].<span class="built_in">asInt</span>()</span><br><span class="line">          &lt;&lt; <span class="string">&quot; 消息数据为 : &quot;</span> &lt;&lt; root[<span class="string">&quot;data&quot;</span>].<span class="built_in">asString</span>() &lt;&lt; endl;</span><br></pre></td></tr></table></figure>
+
+<p>这里面至少埋着三个雷:</p>
+<ol>
+<li><strong><code>Json::Reader</code> 已经被弃用了.</strong> 新版 JsonCpp(我这里装的是 1.9.5)早就推荐换成 <code>Json::CharReaderBuilder</code> 来解析、<code>Json::StreamWriterBuilder</code> 来序列化.</li>
+<li><strong>合法的 JSON 不一定是 JSON 对象,字段类型也可能完全不对.</strong><ul>
+<li>要是客户端发个 <code>&quot;[1, 2, 3]&quot;</code> 过来,它是完全合法的 JSON 数组,<code>parse()</code> 会返回 <code>true</code>,但紧接着 <code>root[&quot;id&quot;]</code> 拿字符串键去索引一个数组,JsonCpp 当场抛 <code>Json::LogicError</code>!</li>
+<li>要是发个 <code>{&quot;id&quot;:&quot;abc&quot;,&quot;data&quot;:{&quot;nested&quot;:true}}</code>,或者 <code>{&quot;id&quot;:-5}</code>、<code>{&quot;id&quot;:999999}</code>,调 <code>asInt()</code> &#x2F; <code>asString()</code> 同样直接抛异常或者数值溢出.</li>
+</ul>
+</li>
+<li><strong>子线程里未捕获的异常直接 <code>std::terminate()</code>.</strong><br><code>DealMsg()</code> 是跑在独立 <code>std::thread _worker_thread</code> 里的,外面连个 <code>try-catch</code> 都没有.C++ 标准规定,任何未捕获异常逃出线程入口函数都会立刻触发 <code>std::terminate()</code>,整个服务端直接崩溃退出,所有正常在线客户端跟着一起掉线.</li>
+</ol>
+<h2 id="怎么改"><a href="#怎么改" class="headerlink" title="怎么改"></a>怎么改</h2><ol>
+<li><strong>封装 <code>ParseJsonObject()</code> 和 <code>SerializeJson()</code>(匿名命名空间内部工具函数).</strong><ul>
+<li>解析换 <code>Json::CharReaderBuilder</code> + <code>unique_ptr&lt;Json::CharReader&gt;</code>,解析完立刻补一句 <code>if (!root.isObject()) return false;</code>,把数组、纯数字、<code>null</code>、<code>true</code> 这种非对象根节点挡在门外.</li>
+<li>序列化换 <code>Json::StreamWriterBuilder</code>,把 <code>indentation</code> 设成 <code>&quot;&quot;</code>(去掉 <code>toStyledString()</code> 那堆多余换行缩进),再顺手把 <code>emitUTF8</code> 设成 <code>true</code>——实测发现默认 <code>emitUTF8=false</code> 会把每个汉字转义成 6 字节的 <code>\uXXXX</code>,打开以后直接输出原始 UTF-8 中文,中文消息省一半带宽,抓包也一眼看得懂.</li>
+</ul>
+</li>
+<li><strong>业务回调里先查字段存在性、类型和范围.</strong><br>在 <code>HelloWordCallBack</code> 里取值前先验 <code>root.isMember(&quot;id&quot;) &amp;&amp; root[&quot;id&quot;].isUInt()</code> 且 <code>&lt;= uint16_t 最大值</code>(顺手把负数和字符串全拦掉),再验 <code>root.isMember(&quot;data&quot;) &amp;&amp; root[&quot;data&quot;].isString()</code>.</li>
+<li><strong><code>DispatchMsg()</code> 统一加 <code>try-catch</code> 异常隔离.</strong><br>光在 <code>HelloWordCallBack</code> 里小心还不够,以后会不断加新业务回调,谁也不能保证以后写的新回调永远不抛异常.所以在总分发口 <code>DispatchMsg</code> 外面统一套一层 <code>try-catch(const std::exception &amp;)</code> 和 <code>catch(...)</code>,顺手入口加个空指针检查.就算某条消息真触发了异常,也只是打印一条日志丢掉这一条消息,逻辑线程照样活蹦乱跳继续处理后面的请求.</li>
+</ol>
+<h2 id="修改后的关键代码"><a href="#修改后的关键代码" class="headerlink" title="修改后的关键代码"></a>修改后的关键代码</h2><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">namespace</span> &#123;</span><br><span class="line"><span class="comment">// 用新版 Json::CharReaderBuilder 解析 JSON,顺手校验根节点必须是 JSON 对象(&#123;&#125;)</span></span><br><span class="line"><span class="function"><span class="type">bool</span> <span class="title">ParseJsonObject</span><span class="params">(<span class="type">const</span> std::string &amp;raw, Json::Value &amp;root,</span></span></span><br><span class="line"><span class="params"><span class="function">                     std::string &amp;err)</span> </span>&#123;</span><br><span class="line">    Json::CharReaderBuilder builder;</span><br><span class="line">    builder[<span class="string">&quot;collectComments&quot;</span>] = <span class="literal">false</span>;</span><br><span class="line">    <span class="function">std::unique_ptr&lt;Json::CharReader&gt; <span class="title">reader</span><span class="params">(builder.newCharReader())</span></span>;</span><br><span class="line">    <span class="keyword">if</span> (!reader-&gt;<span class="built_in">parse</span>(raw.<span class="built_in">data</span>(), raw.<span class="built_in">data</span>() + raw.<span class="built_in">size</span>(), &amp;root, &amp;err)) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">if</span> (!root.<span class="built_in">isObject</span>()) &#123;</span><br><span class="line">        err = <span class="string">&quot;JSON 根节点不是对象&quot;</span>;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 序列化成紧凑 UTF-8 JSON(不带多余换行缩进,也不把中文转义成 \uXXXX,更省带宽)</span></span><br><span class="line"><span class="function">std::string <span class="title">SerializeJson</span><span class="params">(<span class="type">const</span> Json::Value &amp;root)</span> </span>&#123;</span><br><span class="line">    Json::StreamWriterBuilder writer;</span><br><span class="line">    writer[<span class="string">&quot;indentation&quot;</span>] = <span class="string">&quot;&quot;</span>;</span><br><span class="line">    writer[<span class="string">&quot;emitUTF8&quot;</span>] = <span class="literal">true</span>;</span><br><span class="line">    <span class="keyword">return</span> Json::<span class="built_in">writeString</span>(writer, root);</span><br><span class="line">&#125;</span><br><span class="line">&#125; <span class="comment">// namespace</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">LogicSystem::DispatchMsg</span><span class="params">(<span class="type">const</span> std::shared_ptr&lt;LogicNode&gt; &amp;msg_node)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (!msg_node || !msg_node-&gt;_recvnode || !msg_node-&gt;_session) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="type">const</span> <span class="type">uint16_t</span> msg_id = msg_node-&gt;_recvnode-&gt;_msg_id;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;收到的消息ID为 : &quot;</span> &lt;&lt; msg_id &lt;&lt; std::endl;</span><br><span class="line">    <span class="comment">// _fun_callbacks 在构造函数(启动 _worker_thread 之前)就注册完了,后面只读不改,</span></span><br><span class="line">    <span class="comment">// 所以在锁外直接 find 也没啥线程安全问题</span></span><br><span class="line">    <span class="keyword">auto</span> call_back_iter = _fun_callbacks.<span class="built_in">find</span>(msg_id);</span><br><span class="line">    <span class="comment">// 要是这个 msg_id 没注册过,说明数据不合法,直接丢掉</span></span><br><span class="line">    <span class="keyword">if</span> (call_back_iter == _fun_callbacks.<span class="built_in">end</span>()) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// 给业务回调套一层异常隔离:就算某条消息触发了异常,也只丢这一条,</span></span><br><span class="line">    <span class="comment">// 不会让未捕获异常逃出工作线程触发 std::terminate 把整个服务器干挂</span></span><br><span class="line">    <span class="keyword">try</span> &#123;</span><br><span class="line">        call_back_iter-&gt;<span class="built_in">second</span>(</span><br><span class="line">            msg_node-&gt;_session, msg_id,</span><br><span class="line">            std::<span class="built_in">string</span>(msg_node-&gt;_recvnode-&gt;_data,</span><br><span class="line">                        msg_node-&gt;_recvnode-&gt;_cur_len));</span><br><span class="line">    &#125; <span class="keyword">catch</span> (<span class="type">const</span> std::exception &amp;e) &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;处理消息(ID=&quot;</span> &lt;&lt; msg_id &lt;&lt; <span class="string">&quot;)时抛异常 : &quot;</span> &lt;&lt; e.<span class="built_in">what</span>()</span><br><span class="line">                  &lt;&lt; std::endl;</span><br><span class="line">    &#125; <span class="keyword">catch</span> (...) &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;处理消息(ID=&quot;</span> &lt;&lt; msg_id &lt;&lt; <span class="string">&quot;)时抛未知异常,已拦截&quot;</span></span><br><span class="line">                  &lt;&lt; std::endl;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">LogicSystem::HelloWordCallBack</span><span class="params">(shared_ptr&lt;CSession&gt; session,</span></span></span><br><span class="line"><span class="params"><span class="function">                                    <span class="type">uint16_t</span>,</span></span></span><br><span class="line"><span class="params"><span class="function">                                    <span class="type">const</span> string &amp;msg_data)</span> </span>&#123;</span><br><span class="line">    Json::Value root;</span><br><span class="line">    std::string parse_err;</span><br><span class="line">    <span class="keyword">if</span> (!<span class="built_in">ParseJsonObject</span>(msg_data, root, parse_err)) &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;消息不是合法的 JSON 对象,直接丢弃 : &quot;</span> &lt;&lt; parse_err</span><br><span class="line">                  &lt;&lt; std::endl;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 校验字段存在性和类型,防止客户端发 &#123;&quot;id&quot;:&quot;abc&quot;&#125; / &#123;&quot;id&quot;:-1&#125; / &#123;&quot;data&quot;:123&#125;</span></span><br><span class="line">    <span class="comment">// 导致 JsonCpp 的 asUInt()/asString() 抛异常或数值越界</span></span><br><span class="line">    <span class="keyword">if</span> (!root.<span class="built_in">isMember</span>(<span class="string">&quot;id&quot;</span>) || !root[<span class="string">&quot;id&quot;</span>].<span class="built_in">isUInt</span>() ||</span><br><span class="line">        root[<span class="string">&quot;id&quot;</span>].<span class="built_in">asUInt</span>() &gt; std::numeric_limits&lt;<span class="type">uint16_t</span>&gt;::<span class="built_in">max</span>()) &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;消息字段 id 缺失或类型/范围不合法,直接丢弃&quot;</span> &lt;&lt; std::endl;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">if</span> (!root.<span class="built_in">isMember</span>(<span class="string">&quot;data&quot;</span>) || !root[<span class="string">&quot;data&quot;</span>].<span class="built_in">isString</span>()) &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;消息字段 data 缺失或不是字符串,直接丢弃&quot;</span> &lt;&lt; std::endl;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="type">const</span> <span class="type">uint16_t</span> reply_id = <span class="keyword">static_cast</span>&lt;<span class="type">uint16_t</span>&gt;(root[<span class="string">&quot;id&quot;</span>].<span class="built_in">asUInt</span>());</span><br><span class="line">    <span class="type">const</span> std::string payload_data = root[<span class="string">&quot;data&quot;</span>].<span class="built_in">asString</span>();</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;收到的消息ID为 : &quot;</span> &lt;&lt; reply_id</span><br><span class="line">              &lt;&lt; <span class="string">&quot; 消息数据为 : &quot;</span> &lt;&lt; payload_data &lt;&lt; endl;</span><br><span class="line">    root[<span class="string">&quot;data&quot;</span>] = <span class="string">&quot;服务器已收到数据 :  &quot;</span> + payload_data;</span><br><span class="line">    <span class="type">const</span> std::string return_str = <span class="built_in">SerializeJson</span>(root);</span><br><span class="line">    session-&gt;<span class="built_in">Send</span>(return_str, reply_id);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-组“毒药-JSON”存活测试"><a href="#12-组“毒药-JSON”存活测试" class="headerlink" title="12 组“毒药 JSON”存活测试"></a>12 组“毒药 JSON”存活测试</h2><p>改完写了个测试脚本,连上真实 <code>./Server</code> 的 <code>10086</code> 端口,一口气连续灌了 12 种异常 JSON:</p>
+<ul>
+<li>残缺 JSON：<code>{broken json</code></li>
+<li>非对象根节点：<code>[1, 2, 3]</code>、<code>12345</code>、<code>null</code>、<code>true</code></li>
+<li>缺字段：<code>{}</code></li>
+<li>错类型&#x2F;越界：<code>{&quot;id&quot;:&quot;abc&quot;,&quot;data&quot;:&quot;hi&quot;}</code>、<code>{&quot;id&quot;:-5,&quot;data&quot;:&quot;hi&quot;}</code>、<code>{&quot;id&quot;:999999,&quot;data&quot;:&quot;hi&quot;}</code>、<code>{&quot;id&quot;:1001,&quot;data&quot;:12345}</code>、<code>{&quot;id&quot;:1001,&quot;data&quot;:{&quot;nested&quot;:true}}</code>、<code>{&quot;id&quot;:true,&quot;data&quot;:&quot;hi&quot;}</code></li>
+</ul>
+<p>发完这 12 个之后,立刻在同一条连接上再发一条合法请求 <code>{&quot;id&quot;:1001,&quot;data&quot;:&quot;survived_s6&quot;}</code>:</p>
+<ul>
+<li>Release 版和 ASan + UBSan 版全部顺利撑过 12 条异常包,紧接着准确返回紧凑 UTF-8 JSON <code>{&quot;data&quot;:&quot;服务器已收到数据 :  survived_s6&quot;,&quot;id&quot;:1001}</code>,<code>Ctrl+C</code> 优雅退出码 0,0 内存泄漏、0 编译警告.</li>
+</ul>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>服务端写业务逻辑时有个很实用的原则:<strong>永远做防御式解析,且在任务分发边界做统一异常隔离</strong>.这样单条脏数据最多被丢弃记一条日志,绝不会演变成全服宕机.</p>
+<p>接下来看 <code>LogicSystem::PostMsgToQue</code> 和 <code>main.cpp</code>,还有两个收尾隐患:<code>const.h</code> 里定义了 <code>MAX_RECVQUE = 1000</code> 但一直没用上(缺少接收队列背压),另外 <code>LogicSystem</code> 现在是靠静态单例在 <code>main()</code> 结束后才析构,停机顺序不太可控.下一期就来补上背压限制和显式顺序优雅停机.</p>
+
+      </div>
+
+      
+        <nav class="post-nav" aria-label="上一篇与下一篇">
+          
+            <a class="post-nav-item is-prev" href="/embedded/protocol-usb/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">嵌入式通信协议学习笔记(五)——USB协议入门与嵌入式开发</span>
+            </a>
+          
+
+          
+            <a class="post-nav-item is-next" href="/qt/qwt-07/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">Qwt入门教程(七)：柱状图与多系列分组/堆叠柱图</span>
+            </a>
+          
+        </nav>
+      
+
+      
+        <section class="related-section">
+          <div class="ms-section-head">
+            <h2 class="related-heading">同分区更多文章 · 网络编程</h2>
+            <a class="ms-link-chevron" href="/categories/network-programming/">全部 ›</a>
+          </div>
+          <div class="ms-post-table">
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-12/">
+                <time class="ms-post-date" datetime="2026-12-29T04:00:00.000Z">2026-12-29</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十二)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-11/">
+                <time class="ms-post-date" datetime="2026-12-28T10:00:00.000Z">2026-12-28</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十一)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-10/">
+                <time class="ms-post-date" datetime="2026-12-27T04:00:00.000Z">2026-12-27</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(十)</span>
+              </a>
+            
+              <a class="ms-post-row is-simple" href="/network/tcp-async_server-9/">
+                <time class="ms-post-date" datetime="2026-12-26T04:20:00.000Z">2026-12-26</time>
+                <span class="ms-post-title">如何用Boost.Asio库写一个自己的TCP异步服务器(九)</span>
+              </a>
+            
+          </div>
+        </section>
+      
+    </article>
+
+    
+      <aside class="article-toc" aria-label="文章目录">
+        <div class="toc-heading">本页目录</div>
+        <div class="toc-content" id="toc-content">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9B%BF%E6%8D%A2%E5%BC%83%E7%94%A8Json-Reader%E5%B9%B6%E8%A1%A5%E9%BD%90%E5%AD%97%E6%AE%B5%E6%A0%A1%E9%AA%8C%E4%B8%8E%E5%BC%82%E5%B8%B8%E9%9A%94%E7%A6%BB"><span class="toc-text">替换弃用Json::Reader并补齐字段校验与异常隔离</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E6%9D%A5%E5%86%99%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%A2%AB%E4%B8%80%E5%8C%85%E6%89%93%E6%8C%82"><span class="toc-text">原来写法为什么会被一包打挂</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E6%94%B9"><span class="toc-text">怎么改</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E5%85%B3%E9%94%AE%E4%BB%A3%E7%A0%81"><span class="toc-text">修改后的关键代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-%E7%BB%84%E2%80%9C%E6%AF%92%E8%8D%AF-JSON%E2%80%9D%E5%AD%98%E6%B4%BB%E6%B5%8B%E8%AF%95"><span class="toc-text">12 组“毒药 JSON”存活测试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li></ol>
+        </div>
+      </aside>
+    
+  </div>
+</div>
+
+  </main>
+
+  
+<footer class="ms-footer">
+  <div class="ms-container">
+    <div class="ms-footer-grid">
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">站点导航</div>
+        <ul>
+          <li><a href="/">首页</a></li>
+          <li><a href="/categories/">全部主题分区</a></li>
+          <li><a href="/archives/">时间归档</a></li>
+          <li><a href="/tags/">标签索引</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">核心主题</div>
+        <ul>
+          
+            <li><a href="/categories/reading/">阅读 (68)</a></li>
+          
+            <li><a href="/categories/network-programming/">网络编程 (14)</a></li>
+          
+            <li><a href="/categories/algorithm/">算法 (13)</a></li>
+          
+            <li><a href="/categories/python/">python (13)</a></li>
+          
+            <li><a href="/categories/qt/">Qt (8)</a></li>
+          
+            <li><a href="/categories/embedded/">嵌入式 (6)</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="ms-footer-col">
+        <div class="ms-footer-title">开发者链接</div>
+        <ul>
+          
+            <li><a href="https://github.com/CRAZERA-YI" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          
+          
+            <li><a href="https://gitee.com/crazera" target="_blank" rel="noopener noreferrer">Gitee</a></li>
+          
+          
+            <li><a href="mailto:3529978541@qq.com">发送邮件</a></li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <div class="ms-footer-bottom">
+      <span>© 2026 crazera · 陈某人的个人空间</span>
+      <div class="ms-footer-bottom-links">
+        
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+        
+        <span>Powered by Hexo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+  
+    <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-backdrop" id="search-backdrop"></div>
+  <div class="search-dialog">
+    <div class="search-input-wrap">
+      <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        class="search-input"
+        id="search-input"
+        placeholder="搜索文章标题、主题分区、标签或正文关键词…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-esc">ESC</kbd>
+    </div>
+    <div class="search-meta" id="search-meta">输入关键词即时检索全站 137 篇文章</div>
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</div>
+
+  
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" title="返回顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    window.__BLOG_CONFIG__ = {
+      root: "/",
+      searchIndex: "/search-index.json"
+    };
+  </script>
+  <script src="/js/main.js" defer></script>
+<!-- hexo injector body_end start -->
+<style>
+  .mermaid { margin: 1.5em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid:not([data-processed]) { visibility: hidden; min-height: 2em; }
+</style>
+<script>
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('.mermaid'));
+    if (!nodes.length) return;
+
+    var isDark = document.body.dataset.currentColorScheme === 'dark';
+    var script = document.createElement('script');
+    script.src = '/vendor/mermaid.min.js';
+    script.onload = function () {
+      try {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+          fontFamily: 'inherit'
+        });
+        window.mermaid.run({ nodes: nodes });
+      } catch (err) {
+        console.error('[mermaid] 渲染失败', err);
+        nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+      }
+    };
+    script.onerror = function () {
+      console.error('[mermaid] 无法加载 ' + script.src);
+      nodes.forEach(function (n) { n.style.visibility = 'visible'; });
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+<!-- hexo injector body_end end --></body>
+</html>
